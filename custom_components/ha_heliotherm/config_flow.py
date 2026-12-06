@@ -16,27 +16,55 @@ from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 
-from .const import DOMAIN, DEFAULT_NAME, DEFAULT_PORT
+from .const import (
+    DOMAIN,
+    DEFAULT_NAME,
+    DEFAULT_PORT,
+    CONF_PROTOCOL,
+    PROTOCOL_MODBUS,
+    PROTOCOL_NATIVE,
+    DEFAULT_PROTOCOL,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 DATA_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_NAME, default=DEFAULT_NAME): cv.string,
-        vol.Required(CONF_HOST): cv.string,
-        vol.Required(CONF_PORT, default=DEFAULT_PORT): cv.string,
+        vol.Required(
+            CONF_NAME, default=DEFAULT_NAME
+        ): cv.string,
+
+        vol.Required(
+            CONF_HOST
+        ): cv.string,
+
+        vol.Required(
+            CONF_PORT, default=DEFAULT_PORT
+        ): cv.port,
+
+        vol.Required(
+            CONF_PROTOCOL, default=DEFAULT_PROTOCOL
+        ): vol.In({
+            PROTOCOL_MODBUS: "Modbus TCP",
+            PROTOCOL_NATIVE: "Native Heliotherm TCP",
+        }),
     }
 )
 
-
 def host_valid(host):
     """Return True if hostname or IP address is valid."""
+
     try:
-        if ipaddress.ip_address(host).version == (4 or 6):
-            return True
+        ipaddress.ip_address(host)
+        return True
+
     except ValueError:
         disallowed = re.compile(r"[^a-zA-Z\d\-]")
-        return all(x and not disallowed.search(x) for x in host.split("."))
+
+        return all(
+            x and not disallowed.search(x)
+            for x in host.split(".")
+        )
 
 
 @callback
@@ -83,42 +111,50 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
     @staticmethod
-    @callback
-    def async_get_options_flow(
-        config_entry: config_entries.ConfigEntry,
-    ) -> config_entries.OptionsFlow:
-        """Create the options flow."""
-        return OptionsFlowHandler(config_entry)
+    def async_get_options_flow(config_entry):
+        return OptionsFlowHandler()
 
 
 class OptionsFlowHandler(config_entries.OptionsFlow):
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        """Manage the options."""
 
         if user_input is not None:
-            user_input[CONF_NAME] = self.config_entry.data[CONF_NAME]
+
+            new_data = {
+                **self.config_entry.data,
+                **user_input,
+            }
+
             self.hass.config_entries.async_update_entry(
-                self.config_entry, data=user_input, options=self.config_entry.options
+                self.config_entry,
+                data=new_data,
+                options=self.config_entry.options,
             )
-            await self.hass.config_entries.async_reload(self.config_entry.entry_id)
-            return self.async_create_entry(title="", data={})
+
+            await self.hass.config_entries.async_reload(
+                self.config_entry.entry_id
+            )
+
+            return self.async_create_entry(
+                title="", data={}
+            )
 
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
                 {
                     vol.Required(
-                        CONF_HOST, default=self.config_entry.data[CONF_HOST]
+                        CONF_HOST,
+                        default=self.config_entry.data[CONF_HOST],
                     ): cv.string,
+
                     vol.Required(
-                        CONF_PORT, default=self.config_entry.data[CONF_PORT]
-                    ): cv.string,
+                        CONF_PORT,
+                        default=self.config_entry.data[CONF_PORT],
+                    ): cv.port,
                 }
             ),
         )

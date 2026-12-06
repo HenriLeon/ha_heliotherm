@@ -1,3 +1,4 @@
+from .native_hub import NATIVE_PARAMETER_MAP
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.components.sensor import SensorEntity
@@ -30,6 +31,11 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
     entities = []
     for sensor_description in SENSOR_TYPES.values():
+
+        if getattr(hub, "is_native", False):
+            if sensor_description.key not in NATIVE_PARAMETER_MAP:
+                continue
+
         sensor = HaHeliothermModbusSensor(
             hub_name,
             hub,
@@ -77,6 +83,29 @@ class HaHeliothermModbusSensor(SensorEntity):
     @property
     def unique_id(self) -> Optional[str]:
         return f"{self._platform_name}_{self.entity_description.key}"
+
+    @property
+    def available(self):
+        """Return whether the sensor is available."""
+
+        if getattr(self._hub, "is_native", False):
+
+            return (
+                self._hub.available
+                and self.entity_description.key
+                in self._hub.data
+            )
+
+        return super().available
+
+    @property
+    def should_poll(self):
+        """Native sensors are updated by the hub."""
+
+        if getattr(self._hub, "is_native", False):
+            return False
+
+        return super().should_poll
 
     @property
     def native_value(self):

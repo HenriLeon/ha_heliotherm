@@ -26,12 +26,35 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.event import async_track_time_interval
 
 
-from .const import DEFAULT_NAME, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import (
+    DEFAULT_NAME,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    CONF_PROTOCOL,
+    PROTOCOL_NATIVE,
+    DEFAULT_PROTOCOL,
+    DEFAULT_NATIVE_SCAN_INTERVAL,
+)
+
+from .native_hub import HaHeliothermNativeHub
+from homeassistant.exceptions import ConfigEntryNotReady
 
 _LOGGER = logging.getLogger(__name__)
 
 # PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SELECT]
 PLATFORMS = [Platform.SELECT, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.CLIMATE]
+NATIVE_PLATFORMS = [Platform.SENSOR]
+
+
+def get_platforms(entry):
+    """Return platforms supported by the selected protocol."""
+
+    if entry.data.get(
+        CONF_PROTOCOL, DEFAULT_PROTOCOL
+    ) == PROTOCOL_NATIVE:
+        return NATIVE_PLATFORMS
+
+    return PLATFORMS
 
 
 async def async_setup(hass, config):
@@ -40,40 +63,77 @@ async def async_setup(hass, config):
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
-    """Set up a HaHeliotherm modbus."""
+async def async_setup_entry(
+    hass: HomeAssistant, entry: ConfigEntry
+):
+    """Set up a Heliotherm config entry."""
+
     host = entry.data[CONF_HOST]
     name = entry.data[CONF_NAME]
-    port = entry.data[CONF_PORT]
-    scan_interval = DEFAULT_SCAN_INTERVAL
+    port = int(entry.data[CONF_PORT])
 
-    _LOGGER.debug("Setup %s.%s", DOMAIN, name)
+    protocol = entry.data.get(
+        CONF_PROTOCOL, DEFAULT_PROTOCOL
+    )
 
-    hub = HaHeliothermModbusHub(hass, name, host, port, scan_interval)
-    # """Register the hub."""
-    hass.data[DOMAIN][name] = {"hub": hub}
+    _LOGGER.info(
+        "Setting up Heliotherm %s using %s at %s:%s",
+        name, protocol, host, port
+    )
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    if protocol == PROTOCOL_NATIVE:
+
+        hub = HaHeliothermNativeHub(
+            hass,
+            name,
+            host,
+            port,
+            DEFAULT_NATIVE_SCAN_INTERVAL,
+        )
+
+        if not await hub.async_refresh_modbus_data():
+            raise ConfigEntryNotReady(
+                f"Cannot communicate with heat pump at {host}:{port}"
+            )
+
+    else:
+
+        hub = HaHeliothermModbusHub(
+            hass,
+            name,
+            host,
+            port,
+            DEFAULT_SCAN_INTERVAL,
+        )
+
+    hass.data.setdefault(DOMAIN, {})[name] = {
+        "hub": hub
+    }
+
+    await hass.config_entries.async_forward_entry_setups(
+        entry,
+        get_platforms(entry),
+    )
 
     return True
-
 
 async def async_unload_entry(hass, entry):
-    """Unload HaHeliotherm mobus entry."""
-    unload_ok = all(
-        await asyncio.gather(
-            *[
-                hass.config_entries.async_forward_entry_unload(entry, component)
-                for component in PLATFORMS
-            ]
+    """Unload a Heliotherm config entry."""
+
+    unload_ok = (
+        await hass.config_entries.async_unload_platforms(
+            entry,
+            get_platforms(entry),
         )
     )
-    if not unload_ok:
-        return False
 
-    hass.data[DOMAIN].pop(entry.data["name"])
-    return True
+    if unload_ok:
 
+        hass.data[DOMAIN].pop(
+            entry.data[CONF_NAME], None
+        )
+
+    return unload_ok
 
 class HaHeliothermModbusHub:
     """Thread safe wrapper class for pymodbus."""

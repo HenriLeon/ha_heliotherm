@@ -6,7 +6,8 @@
           "name": "Name",
           "host": "Host",
           "port": "Port",
-          "scan_interval": "Scan interval"
+          "scan_interval": "Scan interval",
+          "protocol": "Communication protocol"
         }
       }
     }
