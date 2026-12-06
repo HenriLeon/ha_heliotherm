@@ -1,15 +1,20 @@
+
 {
   "domain": "ha_heliotherm",
   "name": "HaHeliotherm",
-  "codeowners": ["@mbuchber"],
+  "codeowners": ["@mbuchber", "@HenriLeon"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/mbuchber/ha_heliotherm/",
+  "documentation": "https://github.com/HenriLeon/ha_heliotherm/",
   "homekit": {},
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/mbuchber/ha_heliotherm/issues",
-  "requirements": ["pymodbus"],
+  "issue_tracker": "https://github.com/HenriLeon/ha_heliotherm/issues",
+  "requirements": [
+    "pymodbus",
+    "htheatpump==1.3.2",
+    "pyserial==3.5"
+  ],
   "ssdp": [],
-  "version": "v1.0.43",
+  "version": "1.0.44-dev.1",
   "zeroconf": []
 }

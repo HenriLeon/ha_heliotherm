@@ -393,3 +393,13 @@ BINARYSENSOR_TYPES: dict[str, list[HaHeliothermBinarySensorEntityDescription]] =
         key="kuehlen_umv_passiv",
     ),
 }
+# Native Heliotherm TCP configuration
+
+CONF_PROTOCOL = "protocol"
+
+PROTOCOL_MODBUS = "modbus"
+PROTOCOL_NATIVE = "native_tcp"
+
+DEFAULT_PROTOCOL = PROTOCOL_MODBUS
+DEFAULT_NATIVE_PORT = 502
+DEFAULT_NATIVE_SCAN_INTERVAL = 60
