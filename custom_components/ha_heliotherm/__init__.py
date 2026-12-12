@@ -43,7 +43,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SELECT]
 PLATFORMS = [Platform.SELECT, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.CLIMATE]
-NATIVE_PLATFORMS = [Platform.SENSOR]
+NATIVE_PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 
 def get_platforms(entry):

@@ -14,9 +14,44 @@ from .native_client import NativeClient
 
 _LOGGER = logging.getLogger(__name__)
 
-NATIVE_PARAMETER_MAP = {
+
+# Numerical sensors
+
+NATIVE_SENSOR_MAP = {
     "temp_aussen": "Temp. Aussen",
+    "temp_aussen_verzoegert": "Temp. Aussen verzoegert",
     "temp_brauchwasser": "Temp. Brauchwasser",
+    "temp_vorlauf": "Temp. Vorlauf",
+    "temp_ruecklauf": "Temp. Ruecklauf",
+    "temp_eq_eintritt": "Temp. EQ_Eintritt",
+    "temp_eq_austritt": "Temp. EQ_Austritt",
+    "temp_sauggas": "Temp. Sauggas",
+    "temp_verdampfung": "Temp. Verdampfung",
+    "temp_kodensation": "Temp. Kondensation",
+    "temp_heissgas": "Temp. Heissgas",
+    "bar_niederdruck": "Niederdruck (bar)",
+    "bar_hochdruck": "Hochdruck (bar)",
+    "verdichteranforderung": "Verdichteranforderung",
+    "hkr_solltemperatur": "HKR_Sollwert",
+}
+
+
+# Binary sensors
+
+NATIVE_BINARY_SENSOR_MAP = {
+    "on_off_heizkreispumpe": "Heizkreispumpe",
+    "on_off_eq_ventilator": "EQ Pumpe (Ventilator)",
+    "ww_vorrang": "Warmwasservorrang",
+    "on_off_verdichter": "Verdichter",
+    "on_off_stoerung": "Stoerung",
+}
+
+
+# Combined parameter mapping
+
+NATIVE_PARAMETER_MAP = {
+    **NATIVE_SENSOR_MAP,
+    **NATIVE_BINARY_SENSOR_MAP,
 }
 
 
@@ -33,6 +68,7 @@ class HaHeliothermNativeHub:
         port,
         scan_interval=60,
     ):
+
         self._hass = hass
         self._name = name
 
@@ -58,17 +94,37 @@ class HaHeliothermNativeHub:
         return self._name
 
     def read_native_parameters(self):
-        """Read parameters through the native TCP client."""
+        """Read and convert native heat pump parameters."""
 
         values = self._client.read_parameters(
             list(NATIVE_PARAMETER_MAP.values())
         )
 
-        return {
-            key: values[parameter]
-            for key, parameter
-            in NATIVE_PARAMETER_MAP.items()
-        }
+        result = {}
+
+        for key, parameter in NATIVE_SENSOR_MAP.items():
+
+            if parameter in values:
+                result[key] = values[parameter]
+
+        for key, parameter in NATIVE_BINARY_SENSOR_MAP.items():
+
+            if parameter not in values:
+                continue
+
+            value = values[parameter]
+
+            if isinstance(value, bool):
+                result[key] = "on" if value else "off"
+
+            else:
+                _LOGGER.warning(
+                    "Unexpected binary value for %s: %r",
+                    parameter,
+                    value,
+                )
+
+        return result
 
     @callback
     def async_add_haheliotherm_modbus_sensor(
@@ -98,6 +154,7 @@ class HaHeliothermNativeHub:
             self._sensors.remove(update_callback)
 
         if not self._sensors:
+
             if self._unsub_interval_method:
                 self._unsub_interval_method()
                 self._unsub_interval_method = None
@@ -107,23 +164,41 @@ class HaHeliothermNativeHub:
     ):
         """Refresh heat pump measurements."""
 
+        if self._refresh_lock.locked():
+            return self.available
+
         async with self._refresh_lock:
 
             try:
+
                 self.data = (
                     await self._hass.async_add_executor_job(
                         self.read_native_parameters
                     )
                 )
 
-                self.available = True
+                self.available = bool(self.data)
+
+                _LOGGER.debug(
+                    "Native Heliotherm: %s/%s parameters "
+                    "retrieved successfully",
+                    len(self.data),
+                    len(NATIVE_PARAMETER_MAP),
+                )
 
                 _LOGGER.debug(
                     "Native Heliotherm data: %s",
                     self.data,
                 )
 
+                if not self.available:
+                    _LOGGER.warning(
+                        "No native heat pump parameters received"
+                    )
+
             except Exception:
+
+                self.data = {}
                 self.available = False
 
                 _LOGGER.exception(
@@ -131,6 +206,13 @@ class HaHeliothermNativeHub:
                 )
 
             for update_callback in tuple(self._sensors):
-                update_callback()
+
+                try:
+                    update_callback()
+
+                except Exception:
+                    _LOGGER.exception(
+                        "Sensor update callback failed"
+                    )
 
             return self.available

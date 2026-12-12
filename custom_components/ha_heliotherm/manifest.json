@@ -1,8 +1,10 @@
-
 {
   "domain": "ha_heliotherm",
   "name": "HaHeliotherm",
-  "codeowners": ["@mbuchber", "@HenriLeon"],
+  "codeowners": [
+    "@mbuchber",
+    "@HenriLeon"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/HenriLeon/ha_heliotherm/",
@@ -15,6 +17,6 @@
     "pyserial==3.5"
   ],
   "ssdp": [],
-  "version": "1.0.44-dev.1",
+  "version": "1.0.44-dev.2",
   "zeroconf": []
 }

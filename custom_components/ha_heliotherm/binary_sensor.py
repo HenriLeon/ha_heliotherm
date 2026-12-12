@@ -1,28 +1,29 @@
+
+"""Binary sensors for Heliotherm heat pumps."""
+
+from typing import Optional
+
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.components.binary_sensor import (
-    BinarySensorDeviceClass,
     BinarySensorEntity,
-    BinarySensorEntityDescription,
 )
-import logging
-from typing import Optional, Dict, Any
-
-
-import homeassistant.util.dt as dt_util
 
 from .const import (
     ATTR_MANUFACTURER,
     DOMAIN,
-    SENSOR_TYPES,
     BINARYSENSOR_TYPES,
     HaHeliothermBinarySensorEntityDescription,
 )
 
-_LOGGER = logging.getLogger(__name__)
+from .native_hub import NATIVE_BINARY_SENSOR_MAP
 
 
-async def async_setup_entry(hass, entry, async_add_entities):
+async def async_setup_entry(
+    hass, entry, async_add_entities
+):
+    """Set up Heliotherm binary sensors."""
+
     hub_name = entry.data[CONF_NAME]
     hub = hass.data[DOMAIN][hub_name]["hub"]
 
@@ -33,21 +34,33 @@ async def async_setup_entry(hass, entry, async_add_entities):
     }
 
     entities = []
+
     for sensor_description in BINARYSENSOR_TYPES.values():
+
+        if getattr(hub, "is_native", False):
+
+            if (
+                sensor_description.key
+                not in NATIVE_BINARY_SENSOR_MAP
+            ):
+                continue
+
         sensor = HaHeliothermModbusBinarySensor(
             hub_name,
             hub,
             device_info,
             sensor_description,
         )
+
         entities.append(sensor)
 
     async_add_entities(entities)
+
     return True
 
 
 class HaHeliothermModbusBinarySensor(BinarySensorEntity):
-    """Representation of an IamMeter Modbus sensor."""
+    """Representation of a Heliotherm binary sensor."""
 
     def __init__(
         self,
@@ -56,45 +69,92 @@ class HaHeliothermModbusBinarySensor(BinarySensorEntity):
         device_info,
         description: HaHeliothermBinarySensorEntityDescription,
     ):
-        """Initialize the sensor."""
+
         self._platform_name = platform_name
         self._attr_device_info = device_info
         self._hub = hub
-        self.entity_description: HaHeliothermBinarySensorEntityDescription = description
+        self.entity_description = description
 
     async def async_added_to_hass(self):
         """Register callbacks."""
-        self._hub.async_add_haheliotherm_modbus_sensor(self._modbus_data_updated)
 
-    async def async_will_remove_from_hass(self) -> None:
-        self._hub.async_remove_haheliotherm_modbus_sensor(self._modbus_data_updated)
+        if getattr(self._hub, "is_native", False):
+            self._update_state()
+
+        self._hub.async_add_haheliotherm_modbus_sensor(
+            self._modbus_data_updated
+        )
+
+    async def async_will_remove_from_hass(self):
+        """Remove callbacks."""
+
+        self._hub.async_remove_haheliotherm_modbus_sensor(
+            self._modbus_data_updated
+        )
 
     @callback
     def _modbus_data_updated(self):
+
         self._update_state()
         self.async_write_ha_state()
 
     @callback
     def _update_state(self):
-        if self.entity_description.key in self._hub.data:
+
+        key = self.entity_description.key
+
+        if key in self._hub.data:
+
             self._attr_is_on = (
-                True if self._hub.data[self.entity_description.key] == "on" else False
+                self._hub.data[key] == "on"
             )
+
+        elif getattr(self._hub, "is_native", False):
+
+            self._attr_is_on = None
 
     @property
     def name(self):
-        """Return the name."""
-        return f"{self._platform_name} {self.entity_description.name}"
+
+        return (
+            f"{self._platform_name} "
+            f"{self.entity_description.name}"
+        )
 
     @property
     def unique_id(self) -> Optional[str]:
-        return f"{self._platform_name}_{self.entity_description.key}"
+
+        return (
+            f"{self._platform_name}_"
+            f"{self.entity_description.key}"
+        )
+
+    @property
+    def available(self):
+        """Return binary sensor availability."""
+
+        if getattr(self._hub, "is_native", False):
+
+            return (
+                self._hub.available
+                and self.entity_description.key
+                in self._hub.data
+            )
+
+        return super().available
+
+    @property
+    def should_poll(self):
+        """Native sensors are updated by the hub."""
+
+        if getattr(self._hub, "is_native", False):
+            return False
+
+        return super().should_poll
 
     @property
     def native_value(self):
-        """Return the state of the sensor."""
-        return (
-            self._hub.data[self.entity_description.key]
-            if self.entity_description.key in self._hub.data
-            else None
+
+        return self._hub.data.get(
+            self.entity_description.key
         )
