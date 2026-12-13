@@ -42,6 +42,14 @@ class Parameter:
     label: str = ""
     unit: str | None = None
     default_enabled: bool = False
+    value_type: str = "float"
+    enum_values: tuple = ()
+
+    def describe(self, value, language="en"):
+        if value is None:
+            return None
+        return next((de if language == "de" else en for code, en, de in self.enum_values
+                     if code == value), f"Unknown ({value})")
 
     @property
     def address(self):
@@ -86,7 +94,10 @@ def load_catalogue(path=None):
         index[key] = Parameter(kind, number, name, controller_id, key, legacy,
                                entry.get("entity_type_proposed") or "sensor",
                                entry.get("description_en") or name,
-                               entry.get("unit_proposed"), default_enabled)
+                               entry.get("unit_proposed"), default_enabled,
+                               entry.get("value_type_proposed", "float"),
+                               tuple((int(code), labels["en"], labels["de"])
+                                     for code, labels in entry.get("enum_values", {}).items()))
     return MappingProxyType(index)
 
 

@@ -1471,7 +1471,8 @@
       "confirmation_required": true,
       "category_proposed": "counter",
       "entity_type_proposed": "sensor",
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "value_type_proposed": "integer"
     },
     {
       "type": "MP",
@@ -1979,12 +1980,12 @@
       },
       "known_in_htheatpump": true,
       "description_de": "Verdichteranforderung",
-      "description_en": "Compressor demand (scale to verify)",
+      "description_en": "Compressor demand code",
       "unit_proposed": null,
       "entity_key_proposed": "verdichteranforderung",
       "applicability_proposed": "refrigeration",
       "protocol_verified": true,
-      "semantic_status": "needs_review",
+      "semantic_status": "provisional",
       "exposure": "existing_native_entity",
       "write_policy": "read_only",
       "protocol_writable": null,
@@ -1996,7 +1997,40 @@
       "confirmation_required": true,
       "category_proposed": "output",
       "entity_type_proposed": "sensor",
-      "enabled_by_default_proposed": true
+      "enabled_by_default_proposed": true,
+      "enum_values": {
+        "0": {
+          "en": "No demand",
+          "de": "Keine Anforderung"
+        },
+        "1": {
+          "en": "Cooling",
+          "de": "Kühlen"
+        },
+        "2": {
+          "en": "Heating",
+          "de": "Heizen"
+        },
+        "3": {
+          "en": "Domestic hot water",
+          "de": "Warmwasser"
+        },
+        "4": {
+          "en": "External demand",
+          "de": "Extern"
+        },
+        "5": {
+          "en": "AH_ZP",
+          "de": "AH_ZP"
+        }
+      },
+      "enum_source": "https://www.loxforum.com/forum/hardware-zubeh%C3%B6r-sensorik/10565-heliotherm-rs232-anbindung/page3",
+      "enum_verification": "community_documented",
+      "enum_observed_on_DI_3_1_5": [
+        2
+      ],
+      "value_type_proposed": "integer",
+      "enum_note": "AH_ZP expansion unverified."
     },
     {
       "type": "MP",
@@ -2206,7 +2240,9 @@
       "confirmation_required": true,
       "category_proposed": "temperature_difference",
       "entity_type_proposed": "sensor",
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "semantic_note": "Observed on DI 3.1.5: return minus flow (negative during heating); preserve raw sign. Other firmware not verified.",
+      "semantic_note_de": "Beobachtet bei DI 3.1.5: Rücklauf minus Vorlauf (negativ im Heizbetrieb); Vorzeichen unverändert."
     },
     {
       "type": "MP",
@@ -4481,7 +4517,48 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": "sensor",
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "enum_values": {
+        "0": {
+          "en": "Off",
+          "de": "Aus"
+        },
+        "1": {
+          "en": "Automatic",
+          "de": "Automatik"
+        },
+        "2": {
+          "en": "Cooling",
+          "de": "Kühlen"
+        },
+        "3": {
+          "en": "Summer mode",
+          "de": "Sommer"
+        },
+        "4": {
+          "en": "Continuous operation",
+          "de": "Dauerbetrieb"
+        },
+        "5": {
+          "en": "Setback mode",
+          "de": "Absenkung"
+        },
+        "6": {
+          "en": "Holiday mode",
+          "de": "Urlaub"
+        },
+        "7": {
+          "en": "Party mode",
+          "de": "Party"
+        }
+      },
+      "enum_source": "https://htheatpump.readthedocs.io/en/latest/htparams.html",
+      "enum_verification": "library_documented",
+      "enum_observed_on_DI_3_1_5": [
+        1
+      ],
+      "value_type_proposed": "integer",
+      "enum_note": "Observed controller limits 0–7; other firmware codes remain unknown until verified."
     },
     {
       "type": "SP",
@@ -10011,7 +10088,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "value_type_proposed": "integer"
     },
     {
       "type": "SP",
@@ -10046,7 +10124,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "value_type_proposed": "integer"
     },
     {
       "type": "SP",
@@ -10081,7 +10160,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "value_type_proposed": "integer"
     },
     {
       "type": "SP",
@@ -17151,7 +17231,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "value_type_proposed": "integer"
     },
     {
       "type": "SP",

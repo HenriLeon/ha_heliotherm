@@ -62,6 +62,29 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hub.diagnostics['poll_status'], 'success')
         await hub.async_shutdown()
 
+    async def test_enum_descriptions_and_integer_counters(self):
+        hub, hp = self.make_hub()
+        index = hub.parameter_index
+        self.assertEqual(index['verdichteranforderung'].describe(2), 'Heating')
+        self.assertEqual(index['verdichteranforderung'].describe(2, 'de'), 'Heizen')
+        self.assertEqual(index['verdichteranforderung'].describe(5), 'AH_ZP')
+        self.assertEqual(index['verdichteranforderung'].describe(6), 'Unknown (6)')
+        self.assertIsNone(index['verdichteranforderung'].describe(None))
+        hp.overrides[('SP', 13)] = '1'
+        hp.overrides[('MP', 41)] = '1548'
+        for key in ('sp_013', 'mp_041'):
+            hub.async_add_parameter_sensor(key, lambda: None)
+        hub.async_add_parameter_sensor('sp_013', lambda: None)
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 22)
+        self.assertIs(type(hub.data['mp_041']), int)
+        self.assertIs(type(hub.data['sp_013']), int)
+        self.assertEqual(index['sp_013'].describe(hub.data['sp_013']), 'Automatic')
+        hp.overrides[('SP', 13)] = '12'
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(index['sp_013'].describe(hub.data['sp_013']), 'Unknown (12)')
+        await hub.async_shutdown()
+
     async def test_success_and_diagnostics(self):
         hub, hp = self.make_hub()
         notifications = []

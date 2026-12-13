@@ -127,6 +127,10 @@ class HaHeliothermNativeHub:
     def extra_parameters(self):
         return tuple(p for p in self._engine.index.values() if not p.legacy)
 
+    @property
+    def parameter_index(self):
+        return self._engine.index
+
     @callback
     def async_add_parameter_sensor(self, key, update_callback):
         if self._closed:
@@ -188,7 +192,7 @@ class HaHeliothermNativeHub:
                         values[key] = raw == "1"
                 else:
                     try:
-                        value = float(raw)
+                        value = int(raw) if parameter.value_type == "integer" else float(raw)
                         if math.isfinite(value):
                             values[key] = value
                     except (TypeError, ValueError):

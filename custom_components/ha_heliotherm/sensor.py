@@ -47,6 +47,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
     if getattr(hub, "is_native", False):
         entities.extend(NativeCatalogueSensor(hub_name, hub, device_info, p)
                         for p in hub.extra_parameters if p.entity_type == "sensor")
+        entities.extend(NativeDescriptionSensor(hub_name, hub, device_info, p)
+                        for p in hub.extra_parameters if p.enum_values)
+        entities.append(NativeDescriptionSensor(hub_name, hub, device_info,
+                                                hub.parameter_index["verdichteranforderung"]))
         entities.extend(NativePollingDiagnostic(hub_name, hub, device_info, key, label, unit)
                         for key, label, unit in NATIVE_DIAGNOSTICS)
 
@@ -214,3 +218,35 @@ class NativeCatalogueSensor(SensorEntity):
     @callback
     def _updated(self):
         self.async_write_ha_state()
+
+
+class NativeDescriptionSensor(NativeCatalogueSensor):
+    """Text representation of a shared numeric reading, without extra requests."""
+
+    def __init__(self, hub_name, hub, device_info, parameter):
+        super().__init__(hub_name, hub, device_info, parameter)
+        self._attr_unique_id = f"{hub_name}_{parameter.key}_description"
+        label = "Compressor demand" if parameter.legacy else "Operating mode description"
+        self._attr_name = f"{hub_name} {label}"
+        self._attr_entity_registry_enabled_default = True
+
+    @property
+    def native_value(self):
+        return self._parameter.describe(self._hub.data.get(self._parameter.key))
+
+    @property
+    def extra_state_attributes(self):
+        value = self._hub.data.get(self._parameter.key)
+        return {"code": value, "description_de": self._parameter.describe(value, "de")}
+
+    async def async_added_to_hass(self):
+        if self._parameter.legacy:
+            self._hub.async_add_haheliotherm_modbus_sensor(self._updated)
+        else:
+            await super().async_added_to_hass()
+
+    async def async_will_remove_from_hass(self):
+        if self._parameter.legacy:
+            self._hub.async_remove_haheliotherm_modbus_sensor(self._updated)
+        else:
+            await super().async_will_remove_from_hass()
