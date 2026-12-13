@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
@@ -134,33 +135,48 @@ class NativePollingEngine:
         self._factory = client_factory
         self._lock = Lock()
 
+    @contextmanager
+    def exclusive_session(self):
+        """Try to own this engine's communication slot for a synchronous session.
+
+        The caller must not perform I/O unless ownership was granted. Keep all
+        I/O and cleanup inside the context, in the same worker. Non-reentrant;
+        contention returns False immediately. This grants no write permission.
+        """
+        acquired = self._lock.acquire(blocking=False)
+        try:
+            yield acquired
+        finally:
+            if acquired:
+                self._lock.release()
+
     def poll(self, extra_keys=()):
         parameters = select_parameters(self.index, extra_keys)
         requested = len(parameters)
-        if not self._lock.acquire(blocking=False):
-            return PollResult("skipped", MappingProxyType({}), (), 0, requested, 0)
-        start = time.monotonic()
-        values, unsupported = {}, []
-        error_type = None
-        try:
-            hp = self._factory(self.settings.timeout)
-            requests = [(p.kind, p.number, p.name) for p in parameters]
-            fields = read_addresses(hp, requests, delay=self.settings.delay_ms / 1000)
-            for p in parameters:
-                item = fields[p.address]
-                if item is None:
-                    unsupported.append(p.key)
-                    continue
-                if item["ID"] != p.controller_id:
-                    raise ValueError("Controller parameter ID mismatch")
-                values[p.key] = item["VAL"]
-            status = "success" if not unsupported else "partial" if values else "failed"
-        except Exception as exc:
-            # Never include raw responses or parameter values in diagnostics.
-            status, values, unsupported = "failed", {}, []
-            error_type = type(exc).__name__
-        finally:
-            duration = time.monotonic() - start
-            self._lock.release()
-        return PollResult(status, MappingProxyType(values), tuple(unsupported), duration,
-                          requested, 100 * duration / self.settings.interval, error_type)
+        with self.exclusive_session() as acquired:
+            if not acquired:
+                return PollResult("skipped", MappingProxyType({}), (), 0, requested, 0)
+            start = time.monotonic()
+            values, unsupported = {}, []
+            error_type = None
+            try:
+                hp = self._factory(self.settings.timeout)
+                requests = [(p.kind, p.number, p.name) for p in parameters]
+                fields = read_addresses(hp, requests, delay=self.settings.delay_ms / 1000)
+                for p in parameters:
+                    item = fields[p.address]
+                    if item is None:
+                        unsupported.append(p.key)
+                        continue
+                    if item["ID"] != p.controller_id:
+                        raise ValueError("Controller parameter ID mismatch")
+                    values[p.key] = item["VAL"]
+                status = "success" if not unsupported else "partial" if values else "failed"
+            except Exception as exc:
+                # Never include raw responses or parameter values in diagnostics.
+                status, values, unsupported = "failed", {}, []
+                error_type = type(exc).__name__
+            finally:
+                duration = time.monotonic() - start
+            return PollResult(status, MappingProxyType(values), tuple(unsupported), duration,
+                              requested, 100 * duration / self.settings.interval, error_type)
