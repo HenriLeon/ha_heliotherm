@@ -10,6 +10,7 @@ COMMANDS = (
     ("test_native_efficiency.py",),
     ("test_parameter_reference.py",),
     ("test_modbus_regression.py",),
+    ("test_release_candidate.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 

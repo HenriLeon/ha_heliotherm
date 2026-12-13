@@ -6,7 +6,7 @@ Run from the repository root with Python 3.13 in a separate development environm
 python tools/run_offline_tests.py
 ```
 
-This invokes the five existing suites (12 polling, 14 hub, 4 efficiency, 4 reference, 6 Modbus) and verifies generated documentation. Expected simulated failure messages are not failures when the suite reports OK. Actual HA runtime, library decoding, configuration UI and hardware tests are separate.
+This invokes the six suites (12 polling, 14 hub, 4 efficiency, 4 reference, 6 Modbus, 4 packaging) and verifies generated documentation. Expected simulated failure messages are not failures when the suite reports OK. Actual HA runtime, library decoding, configuration UI and hardware tests are separate.
 
 ## Registry activation
 

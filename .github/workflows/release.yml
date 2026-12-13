@@ -1,30 +1,22 @@
-name: Release
-
+name: Validate release candidate (no publication)
 on:
-  release:
-    types: [published]
-
+  push:
+    branches: [native-tcp-dev3]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  release_zip_file:
-    name: Prepare release asset
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v3
-
-      - name: Get version
-        id: version
-        uses: home-assistant/actions/helpers/version@master
-        
-      - name: Create zip
-        run: |
-          cd custom_components/ha_heliotherm
-          zip ha_heliotherm.zip -r ./
-      - name: Upload zip to release
-        uses: svenstaro/upload-release-action@v2
+      - uses: actions/checkout@v4
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: ./custom_components/ha_heliotherm/ha_heliotherm.zip
-          asset_name: ha_heliotherm.zip
-          tag: ${{ github.ref }}
-          overwrite: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python tools/run_offline_tests.py
+      - run: python tools/build_release_candidate.py
+      # No upload, tag creation, release creation or publication.

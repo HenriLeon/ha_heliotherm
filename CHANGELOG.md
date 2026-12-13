@@ -9,7 +9,7 @@
 - Six optional COP/cycle estimates and provisional electrical energy statistics metadata.
 - Registry activation utility and reproducible Markdown/CSV documentation.
 - 40 offline regression tests passed on Windows and HA add-on Linux at commit `3bec409` (13 December 2026).
-- Earlier live build: 173 addresses, automatic recovery from Ethernet and RS232 disconnection, reload and Core restart. 24-hour test in progress; combined candidate not yet deployed.
+- Earlier live build: 173 addresses, automatic recovery from Ethernet and RS232 disconnection, reload and Core restart. three-hour test in progress; combined candidate not yet deployed.
 
 ## 1.0.44-dev.2
 
