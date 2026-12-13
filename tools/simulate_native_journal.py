@@ -50,6 +50,9 @@ class Journal:
     def _state(db):
         # Missing audit schema is a fail-closed condition, not an implicit migration.
         db.execute('SELECT sequence,token,number,requested,previous,observed,event,outcome,timestamp,reason FROM audit LIMIT 0')
+        triggers = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='audit'")}
+        if not {'audit_no_update','audit_no_delete'} <= triggers:
+            raise JournalBlocked('Missing audit protection')
         row = db.execute('SELECT token,number,requested,status,observed FROM state WHERE singleton=1').fetchone()
         if row is None or row[3] not in {'clear','pending','uncertain','mismatch'}:
             raise JournalBlocked('Missing or invalid journal state')

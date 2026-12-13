@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 import re
 from time import monotonic
+from simulate_bounded_transport import BoundedFixtureTransport, MemoryStream
 from simulate_native_write import Outcome, Result, validate_candidate, validate_installation_candidate
 
 NAMES = {69: 'HKR Soll_Raum', 71: 'HKR Aufheiztemp. (K)', 72: 'HKR Absenktemp. (K)'}
@@ -66,6 +67,13 @@ class FixtureWire:
         self.short_at = short_at
         self.fail_at = fail_at
         self.events = []
+        self._bounded = None
+
+    @classmethod
+    def bounded(cls, chunks, *, clock=monotonic):
+        wire = cls([])
+        wire._bounded = BoundedFixtureTransport(MemoryStream(chunks), clock=clock)
+        return wire
 
     def exchange(self, command, deadline, clock):
         if clock() >= deadline:
@@ -74,6 +82,12 @@ class FixtureWire:
         index = len(self.events)
         if index == self.short_at or index == self.fail_at:
             raise IOError('Simulated short transmission or transport failure')
+        if self._bounded is not None:
+            number = int(command.split(',')[1].split('=')[1])
+            def validate(raw):
+                parse_frame(raw, number)
+                return raw
+            return self._bounded.exchange(command.encode('ascii'), timeout=deadline-clock(), validate=validate)
         reply = self.replies.pop(0)
         if clock() >= deadline:
             raise TimeoutError('Deadline exceeded')
