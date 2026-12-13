@@ -7,13 +7,16 @@ import re
 import sys
 from websocket import create_connection
 
-GROUP_C = (71, 72, 73, 74, 75, 76, 77, 78, 79)
+GROUPS = {
+    'C': (71, 72, 73, 74, 75, 76, 77, 78, 79),
+    'D': (199, 200, 205, 206, 207, 208, 209, 210, 211, 213, 214, 221),
+}
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--url', default='ws://homeassistant:8123/api/websocket')
     p.add_argument('--device', default='garage_bswneo12', help='Entity ID device prefix')
-    p.add_argument('--group', choices=['C'], default='C')
+    p.add_argument('--group', choices=sorted(GROUPS), default='C')
     p.add_argument('--apply', action='store_true')
     args = p.parse_args()
     token = os.environ.get('HA_TOKEN') or getpass.getpass('HA administrator access token: ')
@@ -41,7 +44,7 @@ def main():
                     return msg.get('result')
         entries = request('config/entity_registry/list')
         selected = []
-        for address in GROUP_C:
+        for address in GROUPS[args.group]:
             matches = [e for e in entries if e.get('platform') == 'ha_heliotherm' and e['entity_id'].startswith('sensor.'+args.device+'_') and re.search(r'_sp_'+str(address)+r'$',e['entity_id'])]
             if len(matches) != 1:
                 raise RuntimeError(f'SP {address}: expected exactly one matching entity, found {len(matches)}; no updates made')
@@ -51,8 +54,13 @@ def main():
             selected.append(e)
         for e in selected:
             print(f"{e['entity_id']}: {e.get('disabled_by') or 'already enabled'}")
+        pending = sum(e.get('disabled_by') is not None for e in selected)
+        print(f'Group {args.group}: {len(selected)} matched, {len(selected)-pending} already enabled, {pending} to enable.')
         if not args.apply:
             print('Preview only. No changes made. Use --apply to enable these entities.')
+            return
+        if not pending:
+            print('Nothing to change.')
             return
         if input('Enable these monitoring entities? Type YES: ') != 'YES':
             print('Cancelled. No changes made.')
