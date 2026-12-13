@@ -15,6 +15,7 @@ COMMANDS = (
     ("test_native_write_transaction.py",),
     ("test_native_protocol.py",),
     ("test_native_session_lock.py",),
+    ("test_native_worker.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 
