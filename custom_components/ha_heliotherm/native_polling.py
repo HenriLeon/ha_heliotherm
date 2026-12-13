@@ -45,6 +45,7 @@ class Parameter:
     value_type: str = "float"
     enum_values: tuple = ()
     possible_saturation_value: int | None = None
+    applicability: str = "unknown"
 
     def describe(self, value, language="en"):
         if value is None:
@@ -99,7 +100,8 @@ def load_catalogue(path=None):
                                entry.get("value_type_proposed", "float"),
                                tuple((int(code), labels["en"], labels["de"])
                                      for code, labels in entry.get("enum_values", {}).items()),
-                               entry.get("possible_saturation_value"))
+                               entry.get("possible_saturation_value"),
+                               entry.get("applicability_proposed", "unknown"))
     return MappingProxyType(index)
 
 

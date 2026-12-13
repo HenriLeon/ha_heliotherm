@@ -141,6 +141,29 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hub.diagnostics['poll_requested'], 20)
         await hub.async_shutdown()
 
+    async def test_applicability_lifecycle(self):
+        await self.test_optional_description_sensors()
+        from _heliotherm_polling_test.sensor import NativeCatalogueSensor
+        hub, hp = self.make_hub()
+        entity = NativeCatalogueSensor('test', hub, {}, hub.parameter_index['mp_069'])
+        await entity.async_added_to_hass()
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 21)
+        self.assertEqual(entity.extra_state_attributes['applicability'], 'unknown')
+        config = NativeCatalogueSensor('test', hub, {}, hub.parameter_index['sp_222'])
+        hp.overrides[('SP', 222)] = '0'
+        await config.async_added_to_hass()
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 22)
+        self.assertTrue(entity.available)
+        self.assertEqual(entity.extra_state_attributes['applicability'], 'not_applicable')
+        await config.async_will_remove_from_hass()
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(entity.extra_state_attributes['applicability'], 'unknown')
+        self.assertEqual(hub.diagnostics['poll_requested'], 21)
+        await entity.async_will_remove_from_hass()
+        await hub.async_shutdown()
+
     async def test_runtime_saturation(self):
         await self.test_optional_description_sensors()  # initialise existing HA stubs
         from _heliotherm_polling_test.sensor import NativeCatalogueSensor

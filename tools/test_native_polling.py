@@ -60,6 +60,19 @@ class PollingTests(unittest.TestCase):
         self.hp = FakeHeatpump(self.index, **kwargs)
         return NativePollingEngine(lambda timeout: self.hp, self.settings)
 
+    def test_advisory_applicability(self):
+        from _heliotherm_polling_test.native_applicability import applicability_attributes as attrs
+        index = load_catalogue()
+        p = index['mp_069']
+        self.assertEqual(attrs(p, {'sp_222': 0})['applicability'], 'not_applicable')
+        self.assertEqual(attrs(p, {'sp_222': 2})['applicability'], 'unknown')
+        self.assertEqual(attrs(p, {})['applicability'], 'unknown')
+        self.assertEqual(attrs(index['sp_222'], {'sp_222': 0})['applicability'], 'applicable')
+        self.assertEqual(attrs(index['mkr1_flow_temperature'], {'sp_199': 2})['applicability'], 'applicable')
+        self.assertEqual(attrs(index['mp_105'], {'mp_105': 0})['applicability'], 'unconfirmed')
+        self.assertEqual(attrs(index['mp_105'], {'mp_105': 26})['applicability'], 'applicable')
+        self.assertEqual(attrs(index['mp_076'], {'mp_076': 0})['applicability'], 'unconfirmed')
+
     def test_legacy_selection(self):
         selected = select_parameters(self.index)
         self.assertEqual(len(selected), 20)

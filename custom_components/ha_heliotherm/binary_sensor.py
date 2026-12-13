@@ -17,6 +17,7 @@ from .const import (
 )
 
 from .native_hub import NATIVE_BINARY_SENSOR_MAP
+from .native_applicability import applicability_attributes
 
 
 async def async_setup_entry(
@@ -183,6 +184,10 @@ class NativeCatalogueBinarySensor(BinarySensorEntity):
     @property
     def is_on(self):
         return self._hub.data.get(self._parameter.key)
+
+    @property
+    def extra_state_attributes(self):
+        return applicability_attributes(self._parameter, self._hub.data if self._hub.available else {})
 
     async def async_added_to_hass(self):
         self._hub.async_add_parameter_sensor(self._parameter.key, self._updated)

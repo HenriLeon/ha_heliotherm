@@ -1,3 +1,4 @@
+from .native_applicability import applicability_attributes
 from .native_hub import NATIVE_PARAMETER_MAP
 from homeassistant.const import CONF_NAME, EntityCategory
 from homeassistant.core import callback
@@ -212,11 +213,12 @@ class NativeCatalogueSensor(SensorEntity):
     @property
     def extra_state_attributes(self):
         limit = self._parameter.possible_saturation_value
-        if limit is None:
-            return None
-        value = self.native_value if self.available else None
-        return {"possible_saturation": None if value is None else value == limit,
-                "observed_saturation_candidate": limit}
+        attrs = applicability_attributes(self._parameter, self._hub.data if self._hub.available else {})
+        if limit is not None:
+            value = self.native_value if self.available else None
+            attrs.update(possible_saturation=None if value is None else value == limit,
+                         observed_saturation_candidate=limit)
+        return attrs
 
     async def async_added_to_hass(self):
         self._hub.async_add_parameter_sensor(self._parameter.key, self._updated)
@@ -254,7 +256,8 @@ class NativeDescriptionSensor(NativeCatalogueSensor):
     @property
     def extra_state_attributes(self):
         value = self._hub.data.get(self._parameter.key)
-        return {"code": value, "description_de": self._parameter.describe(value, "de")}
+        return {**super().extra_state_attributes, "code": value,
+                "description_de": self._parameter.describe(value, "de")}
 
     async def async_added_to_hass(self):
         if self._parameter.legacy:
