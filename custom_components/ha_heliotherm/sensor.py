@@ -226,9 +226,17 @@ class NativeDescriptionSensor(NativeCatalogueSensor):
     def __init__(self, hub_name, hub, device_info, parameter):
         super().__init__(hub_name, hub, device_info, parameter)
         self._attr_unique_id = f"{hub_name}_{parameter.key}_description"
-        label = "Compressor demand" if parameter.legacy else "Operating mode description"
+        # Keep the original two descriptive entities unchanged. New ones are optional.
+        if parameter.legacy:
+            label = "Compressor demand"
+        elif parameter.address == ("SP", 13):
+            label = "Operating mode description"
+        else:
+            label = f"{parameter.label} description ({parameter.kind} {parameter.number})"
         self._attr_name = f"{hub_name} {label}"
-        self._attr_entity_registry_enabled_default = True
+        self._attr_entity_registry_enabled_default = parameter.legacy or parameter.address == ("SP", 13)
+        self._attr_native_unit_of_measurement = None
+        self._attr_device_class = None
 
     @property
     def native_value(self):

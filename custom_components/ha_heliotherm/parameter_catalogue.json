@@ -4203,7 +4203,14 @@
       "category_proposed": "system",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "enum_values": {
+        "1": {
+          "en": "Ground-source system",
+          "de": "Erdwärmesystem"
+        }
+      },
+      "enum_evidence": "Observed on DI 3.1.5 ground-source installation; other system codes unverified."
     },
     {
       "type": "SP",
@@ -4275,7 +4282,18 @@
       "category_proposed": "system",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "enum_values": {
+        "0": {
+          "en": "No fresh water station",
+          "de": "Keine Frischwasserstation"
+        },
+        "1": {
+          "en": "Fresh water station configured",
+          "de": "Frischwasserstation konfiguriert"
+        }
+      },
+      "enum_evidence": "Provisional binary interpretation from controller name, BIT=1 and observed absence at code 0; code 1 not hardware-tested."
     },
     {
       "type": "SP",
@@ -4418,7 +4436,34 @@
       "category_proposed": "compressor",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "enum_values": {
+        "0": {
+          "en": "Off or restart lockout",
+          "de": "Aus oder Sperrzeit"
+        },
+        "3": {
+          "en": "Compressor warm-up or pre-injection",
+          "de": "Kompressoraufheizung oder Voreinspritzung"
+        },
+        "6": {
+          "en": "Circulation pump pre-run",
+          "de": "Umwälzpumpenvorlauf"
+        },
+        "7": {
+          "en": "Starting or pre-regulation",
+          "de": "Start oder Vorregelung"
+        },
+        "9": {
+          "en": "Running or pump-down",
+          "de": "Lauf oder Absaugen"
+        },
+        "10": {
+          "en": "Overrun",
+          "de": "Nachlauf"
+        }
+      },
+      "enum_evidence": "Provisional community mapping; DI 3.1.5 observations corroborate codes 0 and 9 only. https://www.loxforum.com/forum/hardware-zubeh%C3%B6r-sensorik/10565-heliotherm-rs232-anbindung/page3 (13 January 2021)."
     },
     {
       "type": "SP",
@@ -11102,7 +11147,14 @@
       "category_proposed": "mixing_1",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "enum_values": {
+        "2": {
+          "en": "Enabled (type 2)",
+          "de": "Aktiviert (Typ 2)"
+        }
+      },
+      "enum_evidence": "Observed active mixing circuit 1 at code 2; type meaning and other codes not verified."
     },
     {
       "type": "SP",
@@ -11909,7 +11961,14 @@
       "category_proposed": "mixing_2",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "enum_values": {
+        "0": {
+          "en": "Not enabled",
+          "de": "Nicht aktiviert"
+        }
+      },
+      "enum_evidence": "Observed absent mixing circuit 2 at code 0; other codes not verified."
     },
     {
       "type": "SP",
@@ -13382,7 +13441,14 @@
       "category_proposed": "cooling",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "enum_values": {
+        "0": {
+          "en": "Not configured",
+          "de": "Nicht konfiguriert"
+        }
+      },
+      "enum_evidence": "Observed installation without cooling; other codes unverified."
     },
     {
       "type": "SP",
@@ -13628,7 +13694,14 @@
       "category_proposed": "solar",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "enum_values": {
+        "0": {
+          "en": "Not configured",
+          "de": "Nicht konfiguriert"
+        }
+      },
+      "enum_evidence": "Observed installation without solar thermal; other codes unverified."
     },
     {
       "type": "SP",
@@ -15175,7 +15248,18 @@
       "category_proposed": "system",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "enum_values": {
+        "0": {
+          "en": "Non-modulating compressor configured",
+          "de": "Nicht modulierender Verdichter konfiguriert"
+        },
+        "1": {
+          "en": "Modulating compressor configured",
+          "de": "Modulierender Verdichter konfiguriert"
+        }
+      },
+      "enum_evidence": "Provisional binary interpretation from controller name, BIT=1 and observed modulation at code 1; code 0 not hardware-tested."
     },
     {
       "type": "SP",

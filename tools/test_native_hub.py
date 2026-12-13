@@ -85,6 +85,62 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(index['sp_013'].describe(hub.data['sp_013']), 'Unknown (12)')
         await hub.async_shutdown()
 
+    async def test_optional_description_sensors(self):
+        # Import the actual sensor classes with minimal HA stubs, not a live HA instance.
+        stub('homeassistant.const', CONF_NAME='name', EntityCategory=types.SimpleNamespace(DIAGNOSTIC='diagnostic'))
+        stub('homeassistant.components')
+        classes = types.SimpleNamespace(**{k: k for k in ('TEMPERATURE', 'PRESSURE', 'ENERGY', 'POWER', 'VOLTAGE', 'CURRENT', 'FREQUENCY', 'TIMESTAMP')})
+        class FakeSensor:
+            def async_write_ha_state(self):
+                pass
+        stub('homeassistant.components.sensor', SensorEntity=FakeSensor, SensorDeviceClass=classes)
+        stub('homeassistant.components.input_number')
+        stub('homeassistant.util')
+        stub('homeassistant.util.dt')
+        stub('_heliotherm_polling_test.const', ATTR_MANUFACTURER='Heliotherm', DOMAIN='ha_heliotherm', SENSOR_TYPES={}, HaHeliothermSensorEntityDescription=object)
+        from _heliotherm_polling_test.sensor import NativeCatalogueSensor, NativeDescriptionSensor
+        hub, hp = self.make_hub()
+        index = hub.parameter_index
+        cases = {4: (1, 'Ground-source system'), 6: (0, 'No fresh water station'),
+                 10: (9, 'Running or pump-down'), 199: (2, 'Enabled (type 2)'),
+                 222: (0, 'Not enabled'), 264: (0, 'Not configured'),
+                 271: (0, 'Not configured'), 315: (1, 'Modulating compressor configured')}
+        descriptions = []
+        for number, (code, label) in cases.items():
+            p = index[f'sp_{number:03}']
+            self.assertEqual(p.describe(code), label)
+            self.assertEqual(p.describe(99), 'Unknown (99)')
+            self.assertIsNone(p.describe(None))
+            self.assertNotEqual(p.describe(code, 'de'), label)
+            entity = NativeDescriptionSensor('test', hub, {}, p)
+            self.assertFalse(entity._attr_entity_registry_enabled_default)
+            self.assertEqual(entity._attr_unique_id, f'test_sp_{number:03}_description')
+            self.assertIn(f'(SP {number})', entity._attr_name)
+            self.assertIsNone(entity._attr_native_unit_of_measurement)
+            hp.overrides[('SP', number)] = str(code)
+            numeric = NativeCatalogueSensor('test', hub, {}, p)
+            await numeric.async_added_to_hass()
+            await entity.async_added_to_hass()
+            descriptions.append((entity, numeric, label))
+        for key, label in [('sp_013', 'Operating mode description'), ('verdichteranforderung', 'Compressor demand')]:
+            entity = NativeDescriptionSensor('test', hub, {}, index[key])
+            self.assertTrue(entity._attr_entity_registry_enabled_default)
+            self.assertEqual(entity._attr_name, f'test {label}')
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 28)
+        for entity, numeric, label in descriptions:
+            self.assertTrue(entity.available)
+            self.assertEqual(entity.native_value, label)
+            self.assertEqual(entity.extra_state_attributes['code'], numeric.native_value)
+            await entity.async_will_remove_from_hass()
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 28)
+        for entity, numeric, label in descriptions:
+            await numeric.async_will_remove_from_hass()
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 20)
+        await hub.async_shutdown()
+
     async def test_refined_catalogue_numeric_types(self):
         hub, hp = self.make_hub()
         cases = {9: 8481, 10: 9, 11: 639, 153: 1183, 155: 4824,
