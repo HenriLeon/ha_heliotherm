@@ -1,0 +1,135 @@
+"""Offline tests: no Home Assistant, serial dependency or network required."""
+import sys
+import threading
+import types
+import unittest
+from pathlib import Path
+
+PACKAGE = Path(__file__).resolve().parents[1] / 'custom_components' / 'ha_heliotherm'
+package = types.ModuleType('_heliotherm_polling_test')
+package.__path__ = [str(PACKAGE)]
+sys.modules[package.__name__] = package
+from _heliotherm_polling_test.native_polling import (  # noqa: E402
+    NativePollingEngine, PollSettings, load_catalogue, select_parameters,
+)
+
+
+class FakeHeatpump:
+    def __init__(self, index, invalid=None, mismatch=None, wrong_id=None, gate=None):
+        self.index = {p.address: p for p in index.values()}
+        self.invalid, self.mismatch, self.wrong_id, self.gate = invalid, mismatch, wrong_id, gate
+        self.requests = []
+        self.closed = self.logged_out = False
+
+    def open_connection(self):
+        pass
+
+    def login(self):
+        if self.gate:
+            self.gate[0].set()
+            if not self.gate[1].wait(5):
+                raise TimeoutError()
+
+    def send_request(self, request):
+        self.requests.append(request)
+        kind, number = request.split(',NR=')
+        self.address = kind, int(number)
+
+    def read_response(self):
+        p = self.index[self.address]
+        if self.address == self.invalid:
+            return 'ERR,INVALID IDX'
+        kind = 'SP' if self.address == self.mismatch else p.kind
+        identifier = '99999' if self.address == self.wrong_id else p.controller_id
+        return f'{kind},NR={p.number},ID={identifier},NAME={p.name},VAL=1'
+
+    def logout(self):
+        self.logged_out = True
+
+    def close_connection(self):
+        self.closed = True
+
+
+class PollingTests(unittest.TestCase):
+    def setUp(self):
+        self.index = load_catalogue()
+        self.settings = PollSettings(delay_ms=0)
+
+    def engine(self, **kwargs):
+        self.hp = FakeHeatpump(self.index, **kwargs)
+        return NativePollingEngine(lambda timeout: self.hp, self.settings)
+
+    def test_legacy_selection(self):
+        selected = select_parameters(self.index)
+        self.assertEqual(len(selected), 20)
+        self.assertIn('temp_kodensation', [p.key for p in selected])
+        self.assertTrue(all(p.legacy for p in selected))
+
+    def test_sensitive_exclusion(self):
+        self.assertNotIn(('SP', 415), [p.address for p in self.index.values()])
+        with self.assertRaises(KeyError):
+            select_parameters(self.index, ['pairing_code'])
+
+    def test_settings_validation(self):
+        for kwargs in ({'interval': 29}, {'delay_ms': -1}, {'timeout': 16}, {'interval': True}):
+            with self.assertRaises(ValueError):
+                PollSettings(**kwargs)
+
+    def test_success_and_deduplication(self):
+        engine = self.engine()
+        result = engine.poll(['temp_pufferspeicher', 'hkr_curve_upper', 'temp_pufferspeicher'])
+        self.assertEqual(result.status, 'success')
+        self.assertEqual(result.requested, 22)
+        self.assertEqual(len(result.values), 22)
+        self.assertEqual(result.values['hkr_curve_upper'], '1')
+        self.assertTrue(self.hp.closed and self.hp.logged_out)
+        self.assertTrue(all(r.startswith(('MP,NR=', 'SP,NR=')) for r in self.hp.requests))
+
+    def test_invalid_index_is_partial(self):
+        result = self.engine(invalid=('MP', 0)).poll()
+        self.assertEqual(result.status, 'partial')
+        self.assertEqual(result.unsupported, ('temp_aussen',))
+        self.assertEqual(len(result.values), 19)
+
+    def test_mismatch_discards_cycle(self):
+        result = self.engine(mismatch=('MP', 3)).poll()
+        self.assertEqual(result.status, 'failed')
+        self.assertFalse(result.values)
+        self.assertLess(len(self.hp.requests), 20)
+        self.assertTrue(self.hp.closed)
+
+    def test_wrong_id_discards_cycle(self):
+        result = self.engine(wrong_id=('MP', 3)).poll()
+        self.assertEqual(result.status, 'failed')
+        self.assertFalse(result.values)
+
+    def test_concurrent_poll_skipped(self):
+        entered, release = threading.Event(), threading.Event()
+        engine = self.engine(gate=(entered, release))
+        worker = threading.Thread(target=engine.poll)
+        worker.start()
+        try:
+            self.assertTrue(entered.wait(2))
+            self.assertEqual(engine.poll().status, 'skipped')
+        finally:
+            release.set()
+            worker.join(5)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(len(self.hp.requests), 20)
+
+    def test_factory_failure_and_recovery(self):
+        hp = FakeHeatpump(self.index)
+        calls = []
+        def factory(timeout):
+            calls.append(timeout)
+            if len(calls) == 1:
+                raise OSError()
+            return hp
+        engine = NativePollingEngine(factory, self.settings)
+        self.assertEqual(engine.poll().status, 'failed')
+        self.assertEqual(engine.poll().status, 'success')
+        self.assertEqual(calls, [5, 5])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
