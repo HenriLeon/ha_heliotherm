@@ -4482,7 +4482,7 @@
       "known_in_htheatpump": true,
       "description_de": "Aktuelle Verdichterlaufzeit",
       "description_en": "Current compressor runtime",
-      "unit_proposed": null,
+      "unit_proposed": "s",
       "entity_key_proposed": "sp_011",
       "applicability_proposed": "compressor",
       "protocol_verified": true,
@@ -4499,7 +4499,8 @@
       "category_proposed": "compressor",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "runtime_unit_evidence": "Provisional seconds: live DI 3.1.5 runtime readings and relative pump pre-run timing; unit not explicitly stated in observed metadata. Same-family inference for SP 160 and SP 166."
     },
     {
       "type": "SP",
@@ -9532,7 +9533,7 @@
       "known_in_htheatpump": false,
       "description_de": "Heizkreispumpe aktuelle Laufzeit",
       "description_en": "Heating circuit pump current runtime",
-      "unit_proposed": null,
+      "unit_proposed": "s",
       "entity_key_proposed": "sp_154",
       "applicability_proposed": "general",
       "protocol_verified": true,
@@ -9549,7 +9550,8 @@
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "runtime_unit_evidence": "Provisional seconds: live DI 3.1.5 runtime readings and relative pump pre-run timing; unit not explicitly stated in observed metadata. Same-family inference for SP 160 and SP 166."
     },
     {
       "type": "SP",
@@ -9640,7 +9642,7 @@
       "known_in_htheatpump": false,
       "description_de": "Pufferpumpe aktuelle Laufzeit",
       "description_en": "Buffer pump current runtime",
-      "unit_proposed": null,
+      "unit_proposed": "s",
       "entity_key_proposed": "sp_157",
       "applicability_proposed": "general",
       "protocol_verified": true,
@@ -9657,7 +9659,8 @@
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "runtime_unit_evidence": "Provisional seconds: live DI 3.1.5 runtime readings and relative pump pre-run timing; unit not explicitly stated in observed metadata. Same-family inference for SP 160 and SP 166."
     },
     {
       "type": "SP",
@@ -9748,7 +9751,7 @@
       "known_in_htheatpump": false,
       "description_de": "Mischkreispumpe 1 aktuelle Laufzeit",
       "description_en": "Mixing circuit 1 pump current runtime",
-      "unit_proposed": null,
+      "unit_proposed": "s",
       "entity_key_proposed": "sp_160",
       "applicability_proposed": "general",
       "protocol_verified": true,
@@ -9765,7 +9768,10 @@
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "runtime_unit_evidence": "Provisional seconds: live DI 3.1.5 runtime readings and relative pump pre-run timing; unit not explicitly stated in observed metadata. Same-family inference for SP 160 and SP 166.",
+      "possible_saturation_value": 999999,
+      "saturation_evidence": "Repeated live reading equals observed metadata MAX; saturation is possible, not confirmed. Preserve numeric reading."
     },
     {
       "type": "SP",
@@ -9856,7 +9862,7 @@
       "known_in_htheatpump": false,
       "description_de": "Wärmequelle aktuelle Laufzeit",
       "description_en": "Heat source current runtime",
-      "unit_proposed": null,
+      "unit_proposed": "s",
       "entity_key_proposed": "sp_163",
       "applicability_proposed": "general",
       "protocol_verified": true,
@@ -9873,7 +9879,8 @@
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "runtime_unit_evidence": "Provisional seconds: live DI 3.1.5 runtime readings and relative pump pre-run timing; unit not explicitly stated in observed metadata. Same-family inference for SP 160 and SP 166."
     },
     {
       "type": "SP",
@@ -9964,7 +9971,7 @@
       "known_in_htheatpump": false,
       "description_de": "Brauchwasservorrang aktuelle Laufzeit",
       "description_en": "Domestic hot water priority current runtime",
-      "unit_proposed": null,
+      "unit_proposed": "s",
       "entity_key_proposed": "sp_166",
       "applicability_proposed": "general",
       "protocol_verified": true,
@@ -9981,7 +9988,8 @@
       "category_proposed": "counters",
       "entity_type_proposed": "sensor",
       "enabled_by_default_proposed": false,
-      "value_type_proposed": "integer"
+      "value_type_proposed": "integer",
+      "runtime_unit_evidence": "Provisional seconds: live DI 3.1.5 runtime readings and relative pump pre-run timing; unit not explicitly stated in observed metadata. Same-family inference for SP 160 and SP 166."
     },
     {
       "type": "SP",

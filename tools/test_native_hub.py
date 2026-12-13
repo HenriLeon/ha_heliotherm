@@ -141,6 +141,30 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hub.diagnostics['poll_requested'], 20)
         await hub.async_shutdown()
 
+    async def test_runtime_saturation(self):
+        await self.test_optional_description_sensors()  # initialise existing HA stubs
+        from _heliotherm_polling_test.sensor import NativeCatalogueSensor
+        hub, hp = self.make_hub()
+        entity = NativeCatalogueSensor('test', hub, {}, hub.parameter_index['sp_160'])
+        self.assertEqual(entity._attr_native_unit_of_measurement, 's')
+        await entity.async_added_to_hass()
+        for value in (0, 999998, 999999, 1000000):
+            hp.overrides[('SP', 160)] = str(value)
+            await hub.async_refresh_modbus_data()
+            self.assertEqual(entity.native_value, value)
+            self.assertIs(type(entity.native_value), int)
+            self.assertEqual(entity.extra_state_attributes['possible_saturation'], value == 999999)
+            self.assertEqual(hub.diagnostics['poll_requested'], 21)
+        hp.invalid = ('SP', 160)
+        await hub.async_refresh_modbus_data()
+        self.assertFalse(entity.available)
+        self.assertIsNone(entity.extra_state_attributes['possible_saturation'])
+        hp.invalid = None
+        await hub.async_refresh_modbus_data()
+        self.assertTrue(entity.available)
+        await entity.async_will_remove_from_hass()
+        await hub.async_shutdown()
+
     async def test_refined_catalogue_numeric_types(self):
         hub, hp = self.make_hub()
         cases = {9: 8481, 10: 9, 11: 639, 153: 1183, 155: 4824,

@@ -209,6 +209,15 @@ class NativeCatalogueSensor(SensorEntity):
     def native_value(self):
         return self._hub.data.get(self._parameter.key)
 
+    @property
+    def extra_state_attributes(self):
+        limit = self._parameter.possible_saturation_value
+        if limit is None:
+            return None
+        value = self.native_value if self.available else None
+        return {"possible_saturation": None if value is None else value == limit,
+                "observed_saturation_candidate": limit}
+
     async def async_added_to_hass(self):
         self._hub.async_add_parameter_sensor(self._parameter.key, self._updated)
 

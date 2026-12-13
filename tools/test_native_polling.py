@@ -72,8 +72,17 @@ class PollingTests(unittest.TestCase):
                              110: '°C', 125: 'K', 135: '°C', 214: 'K',
                              347: '°C'}.items():
             self.assertEqual(by_address[('SP', number)].unit, unit)
-        for number in (29, 130, 136, 160, 220, 361):
+        for number in (29, 130, 136, 220, 361):
             self.assertIsNone(by_address[('SP', number)].unit)
+
+    def test_runtime_metadata(self):
+        for number in (11, 154, 157, 160, 163, 166):
+            parameter = self.index[f'sp_{number:03}']
+            self.assertEqual(parameter.unit, 's')
+            self.assertEqual(parameter.value_type, 'integer')
+            self.assertEqual(parameter.possible_saturation_value,
+                             999999 if number == 160 else None)
+        self.assertIsNone(self.index['sp_174'].unit)
 
     def test_sensitive_exclusion(self):
         self.assertNotIn(('SP', 415), [p.address for p in self.index.values()])
