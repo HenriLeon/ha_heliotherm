@@ -1,7 +1,7 @@
 name: Validate release candidate (no publication)
 on:
   push:
-    branches: [native-tcp-dev3]
+    branches: [native-tcp-dev4]
   pull_request:
   workflow_dispatch:
 permissions:
