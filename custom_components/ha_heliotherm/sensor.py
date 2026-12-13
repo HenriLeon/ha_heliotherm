@@ -155,6 +155,13 @@ class NativePollingDiagnostic(SensorEntity):
             self._attr_device_class = SensorDeviceClass.TIMESTAMP
 
     @property
+    def extra_state_attributes(self):
+        if self._key != "poll_status":
+            return None
+        return {key: self._hub.diagnostics[key] for key in (
+            "unsupported_addresses", "conversion_failure_addresses", "poll_error_type")}
+
+    @property
     def native_value(self):
         value = self._hub.diagnostics[self._key]
         return round(value, 3) if isinstance(value, float) else value

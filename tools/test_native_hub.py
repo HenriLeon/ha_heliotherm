@@ -38,7 +38,29 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(convert_legacy_values({'temp_aussen': '-2.5', 'on_off_verdichter': '1',
             'ww_vorrang': '0', 'verdichteranforderung': '1', 'bar_hochdruck': 'NaN',
             'on_off_stoerung': '2', 'temp_vorlauf': 'broken'}),
-            {'temp_aussen': -2.5, 'on_off_verdichter': 'on', 'ww_vorrang': 'off', 'verdichteranforderung': True})
+            {'temp_aussen': -2.5, 'on_off_verdichter': 'on', 'ww_vorrang': 'off', 'verdichteranforderung': 1})
+
+    async def test_compressor_demand_codes(self):
+        hub, hp = self.make_hub()
+        for code in range(6):
+            hp.overrides[('MP', 56)] = str(code)
+            self.assertTrue(await hub.async_refresh_modbus_data())
+            self.assertEqual(hub.diagnostics['poll_status'], 'success')
+            self.assertIs(type(hub.data['verdichteranforderung']), int)
+            self.assertEqual(hub.data['verdichteranforderung'], code)
+        hp.overrides[('MP', 56)] = '6'
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.data['verdichteranforderung'], 6)
+        hp.overrides[('MP', 56)] = 'invalid'
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_status'], 'partial')
+        self.assertEqual(hub.diagnostics['conversion_failure_addresses'], ['MP 56'])
+        self.assertEqual(hub.diagnostics['unsupported_addresses'], [])
+        hp.overrides[('MP', 56)] = '2'
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['conversion_failure_addresses'], [])
+        self.assertEqual(hub.diagnostics['poll_status'], 'success')
+        await hub.async_shutdown()
 
     async def test_success_and_diagnostics(self):
         hub, hp = self.make_hub()
@@ -56,6 +78,7 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         hub, hp = self.make_hub(invalid=('MP', 0))
         self.assertTrue(await hub.async_refresh_modbus_data())
         self.assertNotIn('temp_aussen', hub.data)
+        self.assertEqual(hub.diagnostics['unsupported_addresses'], ['MP 0'])
         self.assertEqual(hub.diagnostics['poll_partials'], 1)
         hp.mismatch = ('MP', 3)
         self.assertFalse(await hub.async_refresh_modbus_data())

@@ -19,6 +19,7 @@ class FakeHeatpump:
         self.index = {p.address: p for p in index.values()}
         self.invalid, self.mismatch, self.wrong_id, self.gate = invalid, mismatch, wrong_id, gate
         self.requests = []
+        self.overrides = {}
         self.closed = self.logged_out = False
 
     def open_connection(self):
@@ -41,7 +42,7 @@ class FakeHeatpump:
             return 'ERR,INVALID IDX'
         kind = 'SP' if self.address == self.mismatch else p.kind
         identifier = '99999' if self.address == self.wrong_id else p.controller_id
-        return f'{kind},NR={p.number},ID={identifier},NAME={p.name},VAL=1'
+        return f'{kind},NR={p.number},ID={identifier},NAME={p.name},VAL={self.overrides.get(self.address, "1")}'
 
     def logout(self):
         self.logged_out = True

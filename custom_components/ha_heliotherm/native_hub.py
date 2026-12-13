@@ -60,10 +60,18 @@ def convert_legacy_values(values):
     for key, raw in values.items():
         if key not in NATIVE_PARAMETER_MAP:
             continue
-        if key in NATIVE_BINARY_SENSOR_MAP or key == "verdichteranforderung":
+        if key == "verdichteranforderung":
+            try:
+                value = int(raw)
+                if value >= 0:
+                    result[key] = value
+            except (TypeError, ValueError):
+                pass
+            continue
+        if key in NATIVE_BINARY_SENSOR_MAP:
             if raw in ("0", "1"):
                 value = raw == "1"
-                result[key] = ("on" if value else "off") if key in NATIVE_BINARY_SENSOR_MAP else value
+                result[key] = "on" if value else "off"
             continue
         try:
             value = float(raw)
@@ -97,6 +105,8 @@ class HaHeliothermNativeHub:
             "poll_utilisation": None, "poll_requested": 0, "poll_received": 0,
             "poll_successes": 0, "poll_partials": 0, "poll_failures": 0,
             "poll_skipped": 0, "poll_last_success": None,
+            "unsupported_addresses": [], "conversion_failure_addresses": [],
+            "poll_error_type": None,
         }
         self._duration_sum = 0.0
 
@@ -183,6 +193,14 @@ class HaHeliothermNativeHub:
                             values[key] = value
                     except (TypeError, ValueError):
                         pass
+            def addresses(keys):
+                return sorted(f"{self._engine.index[key].kind} {self._engine.index[key].number}"
+                              for key in keys)
+            self.diagnostics.update(
+                unsupported_addresses=addresses(result.unsupported),
+                conversion_failure_addresses=addresses(set(result.values) - set(values)),
+                poll_error_type=result.error_type,
+            )
             status = result.status
             if status in ("success", "partial") and len(values) != result.requested:
                 status = "partial" if values else "failed"
@@ -207,7 +225,9 @@ class HaHeliothermNativeHub:
             if result.utilisation > 70:
                 _LOGGER.debug("Native polling utilisation %.1f%% exceeds 70%%", result.utilisation)
             return self.available
-        except Exception:
+        except Exception as exc:
+            self.diagnostics.update(unsupported_addresses=[], conversion_failure_addresses=[],
+                                    poll_error_type=type(exc).__name__)
             self.data = {}
             self.available = False
             self.diagnostics["poll_status"] = "failed"
