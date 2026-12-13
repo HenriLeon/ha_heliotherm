@@ -93,7 +93,7 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         class FakeSensor:
             def async_write_ha_state(self):
                 pass
-        stub('homeassistant.components.sensor', SensorEntity=FakeSensor, SensorDeviceClass=classes)
+        stub('homeassistant.components.sensor', SensorEntity=FakeSensor, SensorDeviceClass=classes, SensorStateClass=types.SimpleNamespace(TOTAL_INCREASING="total_increasing", MEASUREMENT="measurement"))
         stub('homeassistant.components.input_number')
         stub('homeassistant.util')
         stub('homeassistant.util.dt')
@@ -277,6 +277,46 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(extras['mkr1_pump'].entity_type, 'binary_sensor')
         for p in extras.values():
             self.assertNotIn(p.address, {('SP', 8), ('SP', 14), ('SP', 286), ('SP', 415)})
+
+    async def test_efficiency_subscriptions_and_metadata(self):
+        await self.test_optional_description_sensors()
+        from _heliotherm_polling_test.sensor import NativeCalculatedSensor, NativeCatalogueSensor
+        from _heliotherm_polling_test.native_efficiency import CALCULATIONS
+        hub, hp = self.make_hub()
+        calc = NativeCalculatedSensor('test', hub, {}, CALCULATIONS[0])
+        raw = NativeCatalogueSensor('test', hub, {}, hub.parameter_index['mp_083'])
+        self.assertFalse(calc._attr_entity_registry_enabled_default)
+        self.assertEqual(calc._attr_unique_id, 'test_native_cop_instantaneous')
+        await raw.async_added_to_hass()
+        await calc.async_added_to_hass()
+        hp.overrides.update({('MP', 83): '2170', ('MP', 89): '9.2', ('MP', 30): '1'})
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 22)
+        self.assertEqual(calc.native_value, 4.24)
+        self.assertTrue(calc.available)
+        hp.overrides[('MP', 83)] = '0'
+        await hub.async_refresh_modbus_data()
+        self.assertFalse(calc.available)
+        hp.overrides[('MP', 83)] = '2170'
+        hp.invalid = ('MP', 89)
+        await hub.async_refresh_modbus_data()
+        self.assertFalse(calc.available)
+        hp.invalid = None
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(calc.native_value, 4.24)
+        await calc.async_will_remove_from_hass()
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 21)
+        await raw.async_will_remove_from_hass()
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 20)
+        for n in (53, 55, 75):
+            entity = NativeCatalogueSensor('test', hub, {}, hub.parameter_index[f'mp_{n:03}'])
+            self.assertEqual(entity._attr_state_class, 'total_increasing')
+        for n in (52, 54, 84):
+            entity = NativeCatalogueSensor('test', hub, {}, hub.parameter_index[f'mp_{n:03}'])
+            self.assertIsNone(getattr(entity, '_attr_state_class', None))
+        await hub.async_shutdown()
 
     async def test_cancelled_caller_shutdown_waits_for_worker(self):
         entered, release = threading.Event(), threading.Event()

@@ -133,11 +133,17 @@ class HaHeliothermNativeHub:
 
     @callback
     def async_add_parameter_sensor(self, key, update_callback):
+        self.async_add_parameter_sensors((key,), update_callback)
+
+    @callback
+    def async_add_parameter_sensors(self, keys, update_callback):
+        """Subscribe one entity to multiple optional points atomically."""
         if self._closed:
             return
-        if key not in self._engine.index or self._engine.index[key].legacy:
+        keys = tuple(dict.fromkeys(keys))
+        if not keys or any(key not in self._engine.index or self._engine.index[key].legacy for key in keys):
             raise ValueError("Invalid extra parameter")
-        self._extra_subscriptions[update_callback] = key
+        self._extra_subscriptions[update_callback] = keys
         self.async_add_haheliotherm_modbus_sensor(update_callback)
 
     @callback
@@ -176,7 +182,7 @@ class HaHeliothermNativeHub:
 
     async def _poll_once(self):
         try:
-            keys = tuple(dict.fromkeys(self._extra_subscriptions.values()))
+            keys = tuple(dict.fromkeys(key for keys in self._extra_subscriptions.values() for key in keys))
             result = await self._hass.async_add_executor_job(self._engine.poll, keys)
             if result.status == "skipped":
                 self.diagnostics["poll_skipped"] += 1

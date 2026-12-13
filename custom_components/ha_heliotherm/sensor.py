@@ -1,8 +1,9 @@
 from .native_applicability import applicability_attributes
+from .native_efficiency import CALCULATIONS, ELECTRICAL_TOTALS
 from .native_hub import NATIVE_PARAMETER_MAP
 from homeassistant.const import CONF_NAME, EntityCategory
 from homeassistant.core import callback
-from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
+from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
 from homeassistant.components.input_number import *
 import logging
 from typing import Optional, Dict, Any
@@ -52,6 +53,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
                         for p in hub.extra_parameters if p.enum_values)
         entities.append(NativeDescriptionSensor(hub_name, hub, device_info,
                                                 hub.parameter_index["verdichteranforderung"]))
+        entities.extend(NativeCalculatedSensor(hub_name, hub, device_info, c)
+                        for c in CALCULATIONS if all(k in hub.parameter_index for k in c.sources))
         entities.extend(NativePollingDiagnostic(hub_name, hub, device_info, key, label, unit)
                         for key, label, unit in NATIVE_DIAGNOSTICS)
 
@@ -194,13 +197,17 @@ class NativeCatalogueSensor(SensorEntity):
         self._attr_name = f"{hub_name} {parameter.label} ({parameter.kind} {parameter.number})"
         self._attr_entity_registry_enabled_default = parameter.default_enabled
         self._attr_native_unit_of_measurement = parameter.unit
-        # No state class until cumulative/reset semantics are verified.
+        # Only explicitly selected electrical totals are statistical energy meters.
         classes = {"°C": SensorDeviceClass.TEMPERATURE, "bar": SensorDeviceClass.PRESSURE,
                    "kWh": SensorDeviceClass.ENERGY, "W": SensorDeviceClass.POWER,
                    "kW": SensorDeviceClass.POWER, "V": SensorDeviceClass.VOLTAGE,
                    "A": SensorDeviceClass.CURRENT, "Hz": SensorDeviceClass.FREQUENCY}
         if parameter.unit in classes:
             self._attr_device_class = classes[parameter.unit]
+        if parameter.address in ELECTRICAL_TOTALS and parameter.unit == "kWh":
+            self._attr_state_class = SensorStateClass.TOTAL_INCREASING
+        elif parameter.address in {("MP", 83), ("MP", 89)}:
+            self._attr_state_class = SensorStateClass.MEASUREMENT
 
     @property
     def available(self):
@@ -248,6 +255,7 @@ class NativeDescriptionSensor(NativeCatalogueSensor):
         self._attr_entity_registry_enabled_default = parameter.legacy or parameter.address == ("SP", 13)
         self._attr_native_unit_of_measurement = None
         self._attr_device_class = None
+        self._attr_state_class = None
 
     @property
     def native_value(self):
@@ -270,3 +278,42 @@ class NativeDescriptionSensor(NativeCatalogueSensor):
             self._hub.async_remove_haheliotherm_modbus_sensor(self._updated)
         else:
             await super().async_will_remove_from_hass()
+
+
+class NativeCalculatedSensor(SensorEntity):
+    """Optional calculation with shared subscriptions and no hardware writes."""
+    _attr_should_poll = False
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, hub_name, hub, device_info, calculation):
+        self._hub = hub
+        self._calculation = calculation
+        self._attr_device_info = device_info
+        self._attr_unique_id = f"{hub_name}_native_{calculation.key}"
+        self._attr_name = f"{hub_name} {calculation.label}"
+        self._attr_native_unit_of_measurement = calculation.unit
+        if calculation.instantaneous:
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+
+    @property
+    def native_value(self):
+        return self._calculation.calculate(self._hub.data) if self._hub.available else None
+
+    @property
+    def available(self):
+        return self.native_value is not None
+
+    @property
+    def extra_state_attributes(self):
+        return {"source_parameters": [f"{self._hub.parameter_index[k].kind} {self._hub.parameter_index[k].number}" for k in self._calculation.sources],
+                "calculation_scope": "current_poll" if self._calculation.instantaneous else "controller_counter_period_unverified"}
+
+    async def async_added_to_hass(self):
+        self._hub.async_add_parameter_sensors(self._calculation.sources, self._updated)
+
+    async def async_will_remove_from_hass(self):
+        self._hub.async_remove_parameter_sensor(self._updated)
+
+    @callback
+    def _updated(self):
+        self.async_write_ha_state()

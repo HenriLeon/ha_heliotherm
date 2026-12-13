@@ -61,3 +61,5 @@ Disclaimer: Use at own risk. As super user you can do quite some settings that s
 For the read-only native TCP development branch, see the generated [parameter reference](docs/PARAMETERS.md) and [CSV index](docs/PARAMETERS.csv). These describe the observed DI 3.1.5 catalogue, not guaranteed compatibility with every controller. Missing translations and provisional interpretations are explicitly retained for review. Proposed future access levels do not grant write access.
 
 From the repository root, regenerate with `python tools/generate_parameter_reference.py`, check freshness with `python tools/generate_parameter_reference.py --check`, and run the offline consistency tests with `python tools/test_parameter_reference.py`. These commands do not connect to Home Assistant or the heat pump.
+
+Native TCP energy calculations and provisional Energy Dashboard support are documented in [Energy and efficiency monitoring](docs/ENERGY.md).
