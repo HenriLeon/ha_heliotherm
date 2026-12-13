@@ -1,0 +1,10 @@
+# Modbus backward compatibility (Step 5G)
+
+Reference: original v1.0.43 manifest, commit `1d458a44017b2c9bf277ea9b0c98b36121db6a3a`.
+Compared development commit: `e304c84b51ca997f7ba799b02b08b994463be305`.
+
+The Modbus hub class is unchanged at AST level. The original constants and entity descriptions are unchanged (native configuration constants are appended). Climate, number and select modules are unchanged. Number is not in the original forwarded platform list and is not newly enabled. The modified sensor and binary sensor setup paths gate native-only entities behind `is_native`; legacy IDs and names are retained in source. The configuration flow and setup/unload logic have changed; missing protocol defaults to Modbus, and port is converted to an integer. The original 15-second Modbus polling interval is retained. The manifest still lists unpinned pymodbus and adds native dependencies.
+
+Run `python tools/test_modbus_regression.py` from the repository root. Tests execute selected actual source definitions using minimal stubs and a fake register client. AST fingerprints detect changes to the original hub, descriptions and unchanged platforms. Synthetic reads check register blocks, selected conversions, signed thermal power, missing temperature and binary states. Simulated writes check register addresses, values and unit ID; legacy and explicit Modbus setup/unload and native platform selection are exercised. No real network or hardware writes occur.
+
+Limitations: this is not a full Home Assistant runtime or pymodbus compatibility test. The fake decoder assumes the expected register order; actual library decoding, configuration flow UI, registry migration, entity lifecycle and hardware reads/writes require further testing. AST fingerprints are Python-version-sensitive and are intended for the current Python 3.13 environment. No claim is made that original Modbus bugs have been corrected. Physical Modbus validation is outstanding; do not describe the release as hardware-validated for Modbus. Native TCP remains read-only.
