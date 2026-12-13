@@ -1,0 +1,198 @@
+"""Actual preview entity classes with HA stubs; no real controller or HA runtime."""
+import unittest
+import types
+import test_native_hub as hub_tests
+from test_native_hub import stub
+from _heliotherm_polling_test.native_control_preview import (defaults, staged_configuration, preview_bounds, observed_value, deny_change)
+
+
+class FakeEntity:
+    def async_write_ha_state(self):
+        pass
+
+
+class HAError(Exception):
+    pass
+
+
+stub('homeassistant.components.number', NumberEntity=FakeEntity, NumberMode=types.SimpleNamespace(BOX='box'))
+stub('homeassistant.components.sensor', SensorEntity=FakeEntity)
+stub('homeassistant.const', EntityCategory=types.SimpleNamespace(DIAGNOSTIC='diagnostic'))
+stub('homeassistant.exceptions', HomeAssistantError=HAError)
+from _heliotherm_polling_test.native_preview_entities import build_previews, build_status
+
+
+def configured(n=69, low='18', high='22'):
+    return {'native_control_preview': True, f'native_stage_{n}': True,
+            f'native_min_{n}': low, f'native_max_{n}': high}
+
+
+class ConfigurationTests(unittest.TestCase):
+    def test_default_deny(self):
+        self.assertEqual(staged_configuration({}), (False, {}))
+        self.assertEqual(staged_configuration(defaults()), (False, {}))
+
+    def test_stage_explicit_limits(self):
+        preview, selected = staged_configuration(configured())
+        self.assertTrue(preview)
+        self.assertEqual(preview_bounds(69, selected), (18, 22, .1))
+        self.assertEqual(preview_bounds(71, selected), (1, 10, 1))
+
+    def test_negative_bounds(self):
+        _, selected = staged_configuration(configured(72, '-5', '-2'))
+        self.assertEqual(preview_bounds(72, selected), (-5, -2, 1))
+
+    def test_invalid_bounds(self):
+        for low, high in [('',''), ('18',''), ('22','18'), ('9','22'), ('18','26'), ('18.01','22'), ('NaN','22'), ('18','Infinity'), (18,'22'), ('1'*25,'22')]:
+            with self.subTest(low=low, high=high), self.assertRaises(ValueError):
+                staged_configuration(configured(69, low, high))
+
+    def test_boolean_strict(self):
+        for key in ('native_control_preview','native_stage_69'):
+            with self.assertRaises(ValueError):
+                staged_configuration({**configured(), key:'true'})
+
+    def test_unselected_partial_bounds_rejected(self):
+        with self.assertRaises(ValueError):
+            staged_configuration({'native_min_69':'18'})
+
+    def test_unselected_complete_bounds_not_approved(self):
+        self.assertEqual(staged_configuration({'native_min_69':'18','native_max_69':'22'}), (False, {}))
+
+    def test_denial_even_staged(self):
+        for n,v in [(69,20),(71,3),(72,-3),(415,0)]:
+            with self.assertRaises(PermissionError):
+                deny_change(n,v)
+
+    def test_invalid_observed_values(self):
+        for v in (None,True,'20',float('nan'),26,20.01):
+            self.assertIsNone(observed_value(69,v))
+        self.assertEqual(observed_value(69,20),20)
+
+
+class PreviewTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.hub,self.hp=hub_tests.HubTests().make_hub()
+        self.addAsyncCleanup(self.hub.async_shutdown)
+        self.device={'identifiers':{('ha_heliotherm','test')}}
+
+    def previews(self, data=None):
+        return build_previews('test',self.hub,self.device,configured() if data is None else data)
+
+    async def test_no_default_entities(self):
+        self.assertEqual(self.previews({}),[])
+        self.assertEqual(build_status('test',self.hub,self.device,{}),[])
+
+    async def test_metadata_and_unique_ids(self):
+        entities=self.previews()
+        self.assertEqual(len(entities),3)
+        self.assertEqual(len({e._attr_unique_id for e in entities}),3)
+        for e in entities:
+            self.assertFalse(e._attr_available)
+            self.assertFalse(e._attr_entity_registry_enabled_default)
+            self.assertFalse(e.extra_state_attributes['write_authorized'])
+        room=next(e for e in entities if e._parameter.number==69)
+        self.assertEqual((room._attr_native_min_value,room._attr_native_max_value,room._attr_native_step),(18,22,.1))
+        self.assertEqual(room._attr_native_unit_of_measurement,'°C')
+
+    async def test_setters_fail_without_io(self):
+        for e in self.previews():
+            with self.assertRaises(HAError):
+                await e.async_set_native_value(20)
+        self.assertEqual(self.hp.requests,[])
+
+    async def test_subscription_and_no_optimistic_state(self):
+        room=next(e for e in self.previews() if e._parameter.number==69)
+        await room.async_added_to_hass()
+        self.hp.overrides[('SP',69)]='20.5'
+        self.assertTrue(await self.hub.async_refresh_modbus_data())
+        self.assertEqual(room.native_value,20.5)
+        self.assertFalse(room._attr_available)
+        with self.assertRaises(HAError):
+            await room.async_set_native_value(21)
+        self.assertEqual(room.native_value,20.5)
+        await room.async_will_remove_from_hass()
+        self.assertNotIn(room._updated,self.hub._extra_subscriptions)
+
+    async def test_status_not_authorization(self):
+        status=build_status('test',self.hub,self.device,configured())[0]
+        self.assertEqual(status._attr_native_value,'disabled')
+        attrs=status._attr_extra_state_attributes
+        self.assertEqual(attrs['staged_parameters'],[69])
+        self.assertEqual(attrs['approved_parameters'],[])
+        self.assertIsNone(attrs['confirmed'])
+        self.assertEqual(attrs['journal_health'],'not_connected')
+
+    async def test_invalid_config_fails_closed(self):
+        data=configured(69,'9','22')
+        self.assertEqual(self.previews(data),[])
+        status=build_status('test',self.hub,self.device,data)[0]
+        self.assertFalse(status._attr_extra_state_attributes['configuration_valid'])
+
+    async def test_modbus_isolation(self):
+        hub=types.SimpleNamespace(is_native=False)
+        self.assertEqual(build_previews('test',hub,self.device,configured()),[])
+        self.assertEqual(build_status('test',hub,self.device,configured()),[])
+
+
+class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
+    """Execute the actual options method with explicit HA/voluptuous stubs.
+
+    This checks orchestration, not the real HA schema or frontend rendering.
+    """
+    def make_flow(self, protocol='native_tcp'):
+        import ast
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / 'custom_components/ha_heliotherm/config_flow.py'
+        tree = ast.parse(path.read_text(encoding='utf-8'))
+        klass = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'OptionsFlowHandler')
+        method = next(n for n in klass.body if getattr(n, 'name', None) == 'async_step_init')
+        module = ast.Module(body=[ast.ImportFrom(module='__future__', names=[ast.alias(name='annotations')], level=0),method],type_ignores=[])
+        vol = types.SimpleNamespace(Required=lambda key,default: key, Schema=lambda x:x,
+            All=lambda *a:a, Coerce=lambda x:x, Range=lambda **kw:kw)
+        ns = dict(vol=vol, cv=types.SimpleNamespace(string=str,port=int),
+            CONF_PROTOCOL='protocol', DEFAULT_PROTOCOL='modbus', PROTOCOL_NATIVE='native_tcp',
+            CONF_HOST='host', CONF_PORT='port', CONF_SCAN_INTERVAL='scan_interval',
+            CONF_NATIVE_DELAY_MS='native_delay_ms', CONF_NATIVE_TIMEOUT='native_timeout',
+            staged_configuration=staged_configuration, preview_defaults=defaults)
+        exec(compile(ast.fix_missing_locations(module),str(path),'exec'),ns)
+        events=[]
+        async def reload(entry_id):
+            events.append(('reload',entry_id))
+        entry=types.SimpleNamespace(data={'host':'offline','port':502,'protocol':protocol}, options={},entry_id='offline')
+        def update(entry, **kwargs):
+            events.append(('update',kwargs['data']))
+        flow=types.SimpleNamespace(config_entry=entry,
+            hass=types.SimpleNamespace(config_entries=types.SimpleNamespace(async_update_entry=update,async_reload=reload)),
+            async_show_form=lambda **kw:kw,async_create_entry=lambda **kw:kw)
+        return flow,ns['async_step_init'],events
+
+    async def test_native_form_has_staging_fields(self):
+        flow,step,events=self.make_flow()
+        result=await step(flow)
+        self.assertTrue(defaults().keys() <= result['data_schema'].keys())
+        self.assertFalse(events)
+
+    async def test_invalid_input_does_not_update_or_reload(self):
+        flow,step,events=self.make_flow()
+        result=await step(flow,configured(69,'','22'))
+        self.assertEqual(result['errors'],{'base':'invalid_native_limits'})
+        self.assertFalse(events)
+
+    async def test_valid_input_staged_then_reload(self):
+        flow,step,events=self.make_flow()
+        await step(flow,configured())
+        self.assertEqual(events[0][0],'update')
+        self.assertTrue(events[0][1]['native_stage_69'])
+        self.assertNotIn('approved_writes',events[0][1])
+        self.assertEqual(events[1],('reload','offline'))
+
+    async def test_modbus_form_unchanged(self):
+        flow,step,events=self.make_flow('modbus')
+        result=await step(flow)
+        self.assertEqual(set(result['data_schema']),{'host','port'})
+        self.assertFalse(events)
+
+
+if __name__=='__main__':
+    unittest.main(verbosity=2)

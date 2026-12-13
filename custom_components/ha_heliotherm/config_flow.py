@@ -28,6 +28,8 @@ from .const import (
     CONF_NATIVE_TIMEOUT,
 )
 
+from .native_control_preview import defaults as preview_defaults, staged_configuration
+
 _LOGGER = logging.getLogger(__name__)
 
 DATA_SCHEMA = vol.Schema(
@@ -121,8 +123,16 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
 
+        errors = {}
+        native = self.config_entry.data.get(CONF_PROTOCOL, DEFAULT_PROTOCOL) == PROTOCOL_NATIVE
         if user_input is not None:
+            if native:
+                try:
+                    staged_configuration({**self.config_entry.data, **user_input})
+                except ValueError:
+                    errors["base"] = "invalid_native_limits"
 
+        if user_input is not None and not errors:
             new_data = {
                 **self.config_entry.data,
                 **user_input,
@@ -153,4 +163,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 (CONF_NATIVE_TIMEOUT, 5, 2, 15),
             ):
                 fields[vol.Required(key, default=self.config_entry.data.get(key, default))] = vol.All(vol.Coerce(int), vol.Range(min=low, max=high))
-        return self.async_show_form(step_id="init", data_schema=vol.Schema(fields))
+            for key, default in preview_defaults().items():
+                value = (user_input or {}).get(key, self.config_entry.data.get(key, default))
+                fields[vol.Required(key, default=value)] = bool if type(default) is bool else cv.string
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(fields), errors=errors)

@@ -70,7 +70,7 @@ class ModbusTests(unittest.IsolatedAsyncioTestCase):
                   CONF_HOST='host', CONF_NAME='name', CONF_PORT='port', CONF_PROTOCOL='protocol',
                   DEFAULT_PROTOCOL='modbus', PROTOCOL_NATIVE='native_tcp', DOMAIN='ha_heliotherm',
                   DEFAULT_SCAN_INTERVAL=15, PLATFORMS=['select', 'sensor', 'binary_sensor', 'climate'],
-                  NATIVE_PLATFORMS=['sensor', 'binary_sensor'], _LOGGER=logging.getLogger(__name__))
+                  NATIVE_PLATFORMS=['sensor', 'binary_sensor', 'number'], _LOGGER=logging.getLogger(__name__))
         execute(definitions('__init__.py', 'HaHeliothermModbusHub', 'get_platforms', 'async_setup_entry', 'async_unload_entry'), ns)
         return ns
 
@@ -81,6 +81,12 @@ class ModbusTests(unittest.IsolatedAsyncioTestCase):
         # AST comparison ignores whitespace and comments, but detects code changes.
         for name, expected in BASELINE.items():
             node = definitions('__init__.py', 'HaHeliothermModbusHub')[0] if name == 'hub' else tree(name)
+            if name == 'number.py':
+                setup = next(n for n in node.body if getattr(n, 'name', None) == 'async_setup_entry')
+                branches = [n for n in setup.body if isinstance(n, ast.If)]
+                self.assertEqual(len(branches), 1)
+                self.assertEqual(ast.unparse(branches[0].test), "getattr(hub, 'is_native', False)")
+                setup.body.remove(branches[0])
             if name == 'const.py':
                 node = ast.Module(body=node.body[:CONST_LENGTH], type_ignores=[])
             self.assertEqual(fingerprint(node), expected, name)
@@ -141,7 +147,7 @@ class ModbusTests(unittest.IsolatedAsyncioTestCase):
 
     def test_native_platform_isolation(self):
         ns = self.namespace()
-        self.assertEqual(ns['get_platforms'](types.SimpleNamespace(data={'protocol':'native_tcp'})), ['sensor','binary_sensor'])
+        self.assertEqual(ns['get_platforms'](types.SimpleNamespace(data={'protocol':'native_tcp'})), ['sensor','binary_sensor','number'])
 
 
 BASELINE = {'const.py': 'cd98d0d03a2f141e7954dc1e993cbf367fd36948d69d4fdbc422ba52d5587b0f', 'climate.py': 'c0d159d51eeba688fceb1b22f567ab5afcbf345c3622b2fd7e0a23467c8a04bb', 'number.py': '4a31f908dfb943208946da0cd575105e93c2bf839b25422f6331c272c02f6fa2', 'select.py': '58f894a3d6007e25501a27708d858f125ef76df06f0ea5297e57abb0f8dc48c2', 'hub': 'a18d846cfca7242c354e343c2dd023c49b3011e120b7f0a38ce1f1d8e1720f39'}

@@ -20,9 +20,22 @@
           "port": "Porta",
           "scan_interval": "Intervalo de consulta (segundos)",
           "native_delay_ms": "Pausa entre pedidos (milissegundos)",
-          "native_timeout": "Tempo limite de comunicação (segundos)"
+          "native_timeout": "Tempo limite de comunicação (segundos)",
+          "native_control_preview": "Mostrar pré-visualização de controlos nativos desativados (sem escrita)",
+          "native_stage_69": "Preparar SP 69 para aprovação futura (sem autorização de escrita)",
+          "native_min_69": "Mínimo de SP 69 para a instalação (vazio se não preparado)",
+          "native_max_69": "Máximo de SP 69 para a instalação (vazio se não preparado)",
+          "native_stage_71": "Preparar SP 71 para aprovação futura (sem autorização de escrita)",
+          "native_min_71": "Mínimo de SP 71 para a instalação (vazio se não preparado)",
+          "native_max_71": "Máximo de SP 71 para a instalação (vazio se não preparado)",
+          "native_stage_72": "Preparar SP 72 para aprovação futura (sem autorização de escrita)",
+          "native_min_72": "Mínimo de SP 72 para a instalação (vazio se não preparado)",
+          "native_max_72": "Máximo de SP 72 para a instalação (vazio se não preparado)"
         }
       }
+    },
+    "error": {
+      "invalid_native_limits": "Limites inválidos. Indique ambos os limites dentro do intervalo e do incremento documentados."
     }
   }
 }

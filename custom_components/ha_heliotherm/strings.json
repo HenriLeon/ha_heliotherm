@@ -21,9 +21,22 @@
           "port": "Port",
           "scan_interval": "Polling interval (seconds)",
           "native_delay_ms": "Inter-request delay (milliseconds)",
-          "native_timeout": "Communication timeout (seconds)"
+          "native_timeout": "Communication timeout (seconds)",
+          "native_control_preview": "Show disabled native control previews (no writes)",
+          "native_stage_69": "Stage SP 69 for future approval (not write permission)",
+          "native_min_69": "SP 69 installation minimum (blank if not staged)",
+          "native_max_69": "SP 69 installation maximum (blank if not staged)",
+          "native_stage_71": "Stage SP 71 for future approval (not write permission)",
+          "native_min_71": "SP 71 installation minimum (blank if not staged)",
+          "native_max_71": "SP 71 installation maximum (blank if not staged)",
+          "native_stage_72": "Stage SP 72 for future approval (not write permission)",
+          "native_min_72": "SP 72 installation minimum (blank if not staged)",
+          "native_max_72": "SP 72 installation maximum (blank if not staged)"
         }
       }
+    },
+    "error": {
+      "invalid_native_limits": "Invalid staged limits. Supply both bounds within the documented range and increment."
     }
   }
 }

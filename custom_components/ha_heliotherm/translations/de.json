@@ -21,9 +21,22 @@
           "port": "Port",
           "scan_interval": "Abfrageintervall (Sekunden)",
           "native_delay_ms": "Pause zwischen Anfragen (Millisekunden)",
-          "native_timeout": "Kommunikationszeitlimit (Sekunden)"
+          "native_timeout": "Kommunikationszeitlimit (Sekunden)",
+          "native_control_preview": "Deaktivierte native Bedienelemente anzeigen (keine Schreibzugriffe)",
+          "native_stage_69": "SP 69 für spätere Freigabe vormerken (keine Schreibberechtigung)",
+          "native_min_69": "SP 69 anlagenspezifisches Minimum (leer, falls nicht vorgemerkt)",
+          "native_max_69": "SP 69 anlagenspezifisches Maximum (leer, falls nicht vorgemerkt)",
+          "native_stage_71": "SP 71 für spätere Freigabe vormerken (keine Schreibberechtigung)",
+          "native_min_71": "SP 71 anlagenspezifisches Minimum (leer, falls nicht vorgemerkt)",
+          "native_max_71": "SP 71 anlagenspezifisches Maximum (leer, falls nicht vorgemerkt)",
+          "native_stage_72": "SP 72 für spätere Freigabe vormerken (keine Schreibberechtigung)",
+          "native_min_72": "SP 72 anlagenspezifisches Minimum (leer, falls nicht vorgemerkt)",
+          "native_max_72": "SP 72 anlagenspezifisches Maximum (leer, falls nicht vorgemerkt)"
         }
       }
+    },
+    "error": {
+      "invalid_native_limits": "Ungültige Grenzwerte. Beide Grenzen müssen innerhalb des dokumentierten Bereichs und der Schrittweite liegen."
     }
   }
 }

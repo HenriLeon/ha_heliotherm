@@ -36,6 +36,11 @@ async def async_setup_entry(hass, entry, async_add_entities):
         "manufacturer": ATTR_MANUFACTURER,
     }
 
+    if getattr(hub, "is_native", False):
+        from .native_preview_entities import build_previews
+        async_add_entities(build_previews(hub_name, hub, device_info, entry.data))
+        return True
+
     entities = []
     for sensor_description in NUMBER_TYPES.values():
         sensor = HaHeliothermModbusNumber(

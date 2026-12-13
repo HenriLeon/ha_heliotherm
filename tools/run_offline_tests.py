@@ -21,6 +21,7 @@ COMMANDS = (
     ("test_native_audit.py",),
     ("test_native_write_diagnostics.py",),
     ("test_native_service.py",),
+    ("test_native_control_preview.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 

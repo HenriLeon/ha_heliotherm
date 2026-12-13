@@ -55,6 +55,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
                                                 hub.parameter_index["verdichteranforderung"]))
         entities.extend(NativeCalculatedSensor(hub_name, hub, device_info, c)
                         for c in CALCULATIONS if all(k in hub.parameter_index for k in c.sources))
+        from .native_preview_entities import build_status
+        entities.extend(build_status(hub_name, hub, device_info, entry.data))
         entities.extend(NativePollingDiagnostic(hub_name, hub, device_info, key, label, unit)
                         for key, label, unit in NATIVE_DIAGNOSTICS)
 
