@@ -55,3 +55,9 @@ The integration creates multiple entities for recieving that states of the heatp
 
 If you have setup HA device already the data should be getting in at this point
 Disclaimer: Use at own risk. As super user you can do quite some settings that should not be done if you do not know what you are doing. In other words: Don't change any settings unless you have been instructed to by a HT expert as super user.
+
+## Experimental native TCP parameter reference
+
+For the read-only native TCP development branch, see the generated [parameter reference](docs/PARAMETERS.md) and [CSV index](docs/PARAMETERS.csv). These describe the observed DI 3.1.5 catalogue, not guaranteed compatibility with every controller. Missing translations and provisional interpretations are explicitly retained for review. Proposed future access levels do not grant write access.
+
+From the repository root, regenerate with `python tools/generate_parameter_reference.py`, check freshness with `python tools/generate_parameter_reference.py --check`, and run the offline consistency tests with `python tools/test_parameter_reference.py`. These commands do not connect to Home Assistant or the heat pump.

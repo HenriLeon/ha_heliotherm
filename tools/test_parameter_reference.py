@@ -1,0 +1,50 @@
+"""Offline consistency tests for the generated public parameter reference."""
+import csv
+import io
+import json
+import unittest
+from generate_parameter_reference import (CATALOGUE, ROOT, reference_rows, render_csv,
+                                          render_markdown, csv_safe, load_catalogue)
+
+
+class ReferenceTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = reference_rows()
+        self.by_address = {r['address']: r for r in self.rows}
+
+    def test_coverage_and_privacy(self):
+        entries = json.loads(CATALOGUE.read_text(encoding='utf-8'))['parameters']
+        expected = {f'{e["type"]} {e["number"]}' for e in entries
+                    if e['category_proposed'] != 'credentials' and e['exposure'] != 'excluded_sensitive'
+                    and (e['type'], e['number']) != ('SP', 415)}
+        self.assertEqual(len(self.rows), len(self.by_address))
+        self.assertEqual(set(self.by_address), expected)
+        self.assertNotIn('SP 415', self.by_address)
+        self.assertNotIn('Pairingcode:', render_csv(self.rows))
+        self.assertTrue(all(r['current_write_policy'] == 'read_only' and not r['write_verified'] for r in self.rows))
+
+    def test_actual_loader(self):
+        index = load_catalogue()
+        self.assertEqual({r['entity_key'] for r in self.rows if r['entity_key']}, set(index))
+        for p in index.values():
+            row = self.by_address[f'{p.kind} {p.number}']
+            self.assertEqual(row['default_activation'], 'always_polled_legacy' if p.legacy else 'enabled' if p.default_enabled else 'disabled')
+        for address in ('SP 8', 'SP 14', 'SP 286'):
+            self.assertEqual(self.by_address[address]['entity_availability'], 'not_exposed')
+
+    def test_translation_gaps(self):
+        for row in self.rows:
+            self.assertEqual(row['translation_status'], 'present' if row['description_en'] and row['description_de'] else 'needs_review')
+            self.assertTrue(row['controller_name'])
+            self.assertTrue(row['functional_group'])
+
+    def test_deterministic_outputs(self):
+        for name, rendered in [('PARAMETERS.csv', render_csv(self.rows)), ('PARAMETERS.md', render_markdown(self.rows))]:
+            self.assertEqual((ROOT / 'docs' / name).read_text(encoding='utf-8'), rendered)
+        self.assertEqual(len(list(csv.DictReader(io.StringIO(render_csv(self.rows))))), len(self.rows))
+        self.assertEqual(csv_safe('=1+1'), "'=1+1")
+        self.assertEqual(csv_safe('  @test'), "'  @test")
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
