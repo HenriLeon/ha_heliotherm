@@ -1,0 +1,7 @@
+# Architecture
+
+Configuration selects Modbus or native TCP. Missing protocol defaults to Modbus. Original Modbus hub and forwarded sensor, binary sensor, climate and select platforms remain distinct from native sensor/binary sensor platforms. The original number module is retained but not forwarded.
+
+Native polling uses the address reader, parameter catalogue, polling engine and hub. Legacy addresses are polled regardless of optional entity activation; additional enabled entities register subscriptions. The engine deduplicates addresses, including dependencies shared by optional descriptive or calculated sensors, and reads sequentially in a session. An initial cycle may have only legacy subscriptions. The catalogue distinguishes protocol readability, interpretation and proposed future permissions. Configuration readings are not native write controls.
+
+Response identity mismatches abort the cycle rather than attaching a value to the wrong parameter. Partial reads and conversion failures are reported in diagnostics. Failed reads must not masquerade as fresh readings. Diagnostics track duration, utilisation, counts and last successful communication; counters are session-local and reset on reload/restart. Applicability attributes are advisory and use current-cycle evidence, not persistent hardware detection. Calculated values share a polling snapshot, which is not an atomic controller snapshot.

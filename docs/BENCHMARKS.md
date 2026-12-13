@@ -103,3 +103,16 @@ Other observations:
 ```
 
 Remove private IP addresses, credentials, pairing codes and unnecessary live parameter values before publishing reports.
+
+## Home Assistant Core validation (13 December 2026)
+
+Earlier operational dev.3, commit `acd0585`, reference workload 173 addresses.
+
+| Interval | Delay | Last complete cycle | Utilisation | Valid |
+| --- | --- | --- | --- | --- | --- |
+| 60 s | 50 ms | 16.787 s | 27.978% | 173/173 |
+| 30 s | 50 ms | 16.739 s | 55.797% | 173/173 |
+| 30 s | 25 ms | 12.418 s | 41.392% | 173/173 |
+| 30 s | 0 ms | 7.969 s | 26.562% | 173/173 |
+
+Ethernet failure 0/173, 13.572 s; recovery 173/173, 8.099 s. RS232 failure 0/173, 14.960 s; recovery 173/173, 7.921 s. Both recovered without reload, with retained failure counts and zero skipped cycles. Reload and Core restart restored 173/173. Intermediate stability checkpoint: 154 successful cycles, no failed/partial/skipped cycles, mean 7.979 s, maximum 9.777 s. Full 24-hour test and combined candidate live validation remain pending. These are individual observed cycle durations, not controlled multi-round averages. Conservative defaults remain 60 s/50 ms/5 s.

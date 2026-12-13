@@ -1,0 +1,23 @@
+"""Run each offline suite in its own process to isolate test stubs."""
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+COMMANDS = (
+    ("test_native_polling.py",),
+    ("test_native_hub.py",),
+    ("test_native_efficiency.py",),
+    ("test_parameter_reference.py",),
+    ("test_modbus_regression.py",),
+    ("generate_parameter_reference.py", "--check"),
+)
+
+def main():
+    for script, *args in COMMANDS:
+        print(f"=== {script} ===", flush=True)
+        subprocess.run([sys.executable, str(ROOT / "tools" / script), *args], cwd=ROOT, check=True)
+    print("All offline suites and reference check passed.")
+
+if __name__ == "__main__":
+    main()
