@@ -85,6 +85,29 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(index['sp_013'].describe(hub.data['sp_013']), 'Unknown (12)')
         await hub.async_shutdown()
 
+    async def test_refined_catalogue_numeric_types(self):
+        hub, hp = self.make_hub()
+        cases = {9: 8481, 10: 9, 11: 639, 153: 1183, 155: 4824,
+                 160: 999999, 199: 2, 222: 0, 315: 1}
+        for number, value in cases.items():
+            hp.overrides[("SP", number)] = str(value)
+            hub.async_add_parameter_sensor(f"sp_{number:03}", lambda: None)
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_status'], 'success')
+        self.assertEqual(hub.diagnostics['poll_requested'], 20 + len(cases))
+        for number, value in cases.items():
+            actual = hub.data[f"sp_{number:03}"]
+            self.assertIs(type(actual), int)
+            self.assertEqual(actual, value)
+        hp.overrides[("SP", 155)] = "1.5"
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_status'], 'partial')
+        self.assertEqual(hub.diagnostics['conversion_failure_addresses'], ['SP 155'])
+        hp.overrides[("SP", 155)] = "4825"
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_status'], 'success')
+        await hub.async_shutdown()
+
     async def test_success_and_diagnostics(self):
         hub, hp = self.make_hub()
         notifications = []

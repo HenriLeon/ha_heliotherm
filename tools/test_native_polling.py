@@ -66,6 +66,15 @@ class PollingTests(unittest.TestCase):
         self.assertIn('temp_kodensation', [p.key for p in selected])
         self.assertTrue(all(p.legacy for p in selected))
 
+    def test_refined_catalogue_units(self):
+        by_address = {p.address: p for p in self.index.values()}
+        for number, unit in {28: 'K', 74: 'K', 100: 'bar', 105: 'bar',
+                             110: '°C', 125: 'K', 135: '°C', 214: 'K',
+                             347: '°C'}.items():
+            self.assertEqual(by_address[('SP', number)].unit, unit)
+        for number in (29, 130, 136, 160, 220, 361):
+            self.assertIsNone(by_address[('SP', number)].unit)
+
     def test_sensitive_exclusion(self):
         self.assertNotIn(('SP', 415), [p.address for p in self.index.values()])
         with self.assertRaises(KeyError):
