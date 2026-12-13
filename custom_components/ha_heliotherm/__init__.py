@@ -97,6 +97,7 @@ async def async_setup_entry(
             HaHeliothermNativeHub.create, hass, name, host, port, settings
         )
         try:
+            hub.configure_write_runtime(entry.entry_id, host, port)
             if not await hub.async_refresh_modbus_data():
                 raise ConfigEntryNotReady(
                     f"Cannot communicate with heat pump at {host}:{port}"

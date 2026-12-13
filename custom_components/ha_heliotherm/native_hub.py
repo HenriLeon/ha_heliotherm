@@ -11,6 +11,7 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .native_client import NativeTcpHeatpump
 from .native_polling import NativePollingEngine, PollSettings
+from .native_write_runtime import NativeWriteRuntime
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -109,6 +110,7 @@ class HaHeliothermNativeHub:
             "poll_error_type": None,
         }
         self._duration_sum = 0.0
+        self.write_runtime = None
 
     @classmethod
     def create(cls, hass, name, host, port, settings: PollSettings):
@@ -118,6 +120,10 @@ class HaHeliothermNativeHub:
         def factory(timeout):
             return NativeTcpHeatpump(f"socket://{address}:{int(port)}", timeout=timeout)
         return cls(hass, name, NativePollingEngine(factory, settings))
+
+    def configure_write_runtime(self, entry_id, host, port):
+        """Attach disabled runtime; does not open or create storage."""
+        self.write_runtime = NativeWriteRuntime.create(self._hass, entry_id, host, port)
 
     @property
     def name(self):
@@ -265,5 +271,7 @@ class HaHeliothermNativeHub:
         self._stop_timer()
         if self._active_task is not None:
             await asyncio.shield(self._active_task)
+        if self.write_runtime is not None:
+            await self.write_runtime.async_shutdown()
         self._sensors.clear()
         self._extra_subscriptions.clear()

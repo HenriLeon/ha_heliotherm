@@ -36,6 +36,9 @@ class NativeControlPreview(NumberEntity):
 
     async def async_set_native_value(self, value):
         try:
+            runtime = getattr(self._hub, "write_runtime", None)
+            if runtime is not None:
+                await runtime.async_request_change(self._parameter.number, value)
             deny_change(self._parameter.number, value)
         except PermissionError as exc:
             raise HomeAssistantError('Native writes are disabled') from exc
@@ -56,15 +59,23 @@ class NativeWritePreviewStatus(SensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_native_value = 'disabled'
 
-    def __init__(self, hub_name, device_info, selected, valid=True):
+    def __init__(self, hub_name, device_info, selected, valid=True, runtime=None):
+        self._runtime = runtime
+        self._attr_should_poll = runtime is not None
         self._attr_device_info = device_info
         self._attr_unique_id = f'{hub_name}_native_write_preview_status'
         self._attr_name = f'{hub_name} Native write authorisation'
         self._attr_extra_state_attributes = {'configuration_valid': valid,
             'staged_parameters': sorted(selected), 'approved_parameters': [],
+            'write_authorized': False, 'transport_connected': False,
             'journal_health': 'not_connected', 'reconciliation_required': None,
             'last_outcome': None, 'confirmed': None, 'uncertain': None,
             'mismatch': None, 'rejected': None, 'unchanged': None, 'reconciled': None}
+
+    async def async_update(self):
+        if self._runtime is not None:
+            snapshot = await self._runtime.async_diagnostics()
+            self._attr_extra_state_attributes = {**self._attr_extra_state_attributes, **snapshot}
 
 
 def build_previews(hub_name, hub, device_info, data):
@@ -86,5 +97,5 @@ def build_status(hub_name, hub, device_info, data):
     try:
         preview, selected = staged_configuration(data)
     except ValueError:
-        return [NativeWritePreviewStatus(hub_name, device_info, {}, False)]
-    return [NativeWritePreviewStatus(hub_name, device_info, selected)] if preview else []
+        return [NativeWritePreviewStatus(hub_name, device_info, {}, False, getattr(hub, "write_runtime", None))]
+    return [NativeWritePreviewStatus(hub_name, device_info, selected, runtime=getattr(hub, "write_runtime", None))] if preview else []
