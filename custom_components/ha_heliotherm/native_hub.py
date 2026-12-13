@@ -1,19 +1,18 @@
-
-"""Native Heliotherm TCP communication hub."""
-
+"""Home Assistant lifecycle adapter for read-only native polling."""
 from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import timedelta
+import math
+from datetime import datetime, timedelta, timezone
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 
-from .native_client import NativeClient
+from .native_client import NativeTcpHeatpump
+from .native_polling import NativePollingEngine, PollSettings
 
 _LOGGER = logging.getLogger(__name__)
-
 
 # Numerical sensors
 
@@ -55,164 +54,150 @@ NATIVE_PARAMETER_MAP = {
 }
 
 
+def convert_legacy_values(values):
+    """Convert known legacy points without changing keys or units."""
+    result = {}
+    for key, raw in values.items():
+        if key not in NATIVE_PARAMETER_MAP:
+            continue
+        if key in NATIVE_BINARY_SENSOR_MAP or key == "verdichteranforderung":
+            if raw in ("0", "1"):
+                value = raw == "1"
+                result[key] = ("on" if value else "off") if key in NATIVE_BINARY_SENSOR_MAP else value
+            continue
+        try:
+            value = float(raw)
+            if math.isfinite(value):
+                result[key] = value
+        except (TypeError, ValueError):
+            continue
+    return result
+
+
 class HaHeliothermNativeHub:
-    """Read-only native Heliotherm communication hub."""
+    """Manage a single in-flight polling task and its lifecycle."""
 
     is_native = True
 
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        name,
-        host,
-        port,
-        scan_interval=60,
-    ):
-
+    def __init__(self, hass: HomeAssistant, name, engine: NativePollingEngine):
         self._hass = hass
         self._name = name
-
-        self._client = NativeClient(
-            host=host,
-            port=int(port),
-            timeout=5,
-        )
-
-        self._scan_interval = timedelta(
-            seconds=scan_interval
-        )
-
+        self._engine = engine
+        self._scan_interval = timedelta(seconds=engine.settings.interval)
         self._sensors = []
         self._unsub_interval_method = None
-        self._refresh_lock = asyncio.Lock()
-
+        self._active_task = None
+        self._closed = False
         self.data = {}
         self.available = False
+        self.diagnostics = {
+            "poll_status": "not_started", "poll_duration": None,
+            "poll_average_duration": None, "poll_max_duration": None,
+            "poll_utilisation": None, "poll_requested": 0, "poll_received": 0,
+            "poll_successes": 0, "poll_partials": 0, "poll_failures": 0,
+            "poll_skipped": 0, "poll_last_success": None,
+        }
+        self._duration_sum = 0.0
+
+    @classmethod
+    def create(cls, hass, name, host, port, settings: PollSettings):
+        """Load catalogue and create the engine in an executor thread."""
+        # pySerial socket URLs require brackets around IPv6 literals.
+        address = f"[{host}]" if ":" in host and not host.startswith("[") else host
+        def factory(timeout):
+            return NativeTcpHeatpump(f"socket://{address}:{int(port)}", timeout=timeout)
+        return cls(hass, name, NativePollingEngine(factory, settings))
 
     @property
     def name(self):
         return self._name
 
-    def read_native_parameters(self):
-        """Read and convert native heat pump parameters."""
-
-        values = self._client.read_parameters(
-            list(NATIVE_PARAMETER_MAP.values())
-        )
-
-        result = {}
-
-        for key, parameter in NATIVE_SENSOR_MAP.items():
-
-            if parameter in values:
-                result[key] = values[parameter]
-
-        for key, parameter in NATIVE_BINARY_SENSOR_MAP.items():
-
-            if parameter not in values:
-                continue
-
-            value = values[parameter]
-
-            if isinstance(value, bool):
-                result[key] = "on" if value else "off"
-
-            else:
-                _LOGGER.warning(
-                    "Unexpected binary value for %s: %r",
-                    parameter,
-                    value,
-                )
-
-        return result
-
     @callback
-    def async_add_haheliotherm_modbus_sensor(
-        self, update_callback
-    ):
-        """Register a sensor callback."""
-
+    def async_add_haheliotherm_modbus_sensor(self, update_callback):
+        if self._closed:
+            return
         self._sensors.append(update_callback)
-
         if self._unsub_interval_method is None:
-
-            self._unsub_interval_method = (
-                async_track_time_interval(
-                    self._hass,
-                    self.async_refresh_modbus_data,
-                    self._scan_interval,
-                )
-            )
+            self._unsub_interval_method = async_track_time_interval(
+                self._hass, self.async_refresh_modbus_data, self._scan_interval)
 
     @callback
-    def async_remove_haheliotherm_modbus_sensor(
-        self, update_callback
-    ):
-        """Remove a sensor callback."""
-
+    def async_remove_haheliotherm_modbus_sensor(self, update_callback):
         if update_callback in self._sensors:
             self._sensors.remove(update_callback)
-
         if not self._sensors:
+            self._stop_timer()
 
-            if self._unsub_interval_method:
-                self._unsub_interval_method()
-                self._unsub_interval_method = None
+    def _stop_timer(self):
+        if self._unsub_interval_method is not None:
+            self._unsub_interval_method()
+            self._unsub_interval_method = None
 
-    async def async_refresh_modbus_data(
-        self, _now=None
-    ):
-        """Refresh heat pump measurements."""
-
-        if self._refresh_lock.locked():
-            return self.available
-
-        async with self._refresh_lock:
-
-            try:
-
-                self.data = (
-                    await self._hass.async_add_executor_job(
-                        self.read_native_parameters
-                    )
-                )
-
-                self.available = bool(self.data)
-
-                _LOGGER.debug(
-                    "Native Heliotherm: %s/%s parameters "
-                    "retrieved successfully",
-                    len(self.data),
-                    len(NATIVE_PARAMETER_MAP),
-                )
-
-                _LOGGER.debug(
-                    "Native Heliotherm data: %s",
-                    self.data,
-                )
-
-                if not self.available:
-                    _LOGGER.warning(
-                        "No native heat pump parameters received"
-                    )
-
-            except Exception:
-
-                self.data = {}
-                self.available = False
-
-                _LOGGER.exception(
-                    "Native Heliotherm communication failed"
-                )
-
-            for update_callback in tuple(self._sensors):
-
+    def _notify(self):
+        if not self._closed:
+            for callback_fn in tuple(self._sensors):
                 try:
-                    update_callback()
-
+                    callback_fn()
                 except Exception:
-                    _LOGGER.exception(
-                        "Sensor update callback failed"
-                    )
+                    _LOGGER.exception("Native sensor callback failed")
 
+    async def _poll_once(self):
+        try:
+            result = await self._hass.async_add_executor_job(self._engine.poll)
+            if result.status == "skipped":
+                self.diagnostics["poll_skipped"] += 1
+                return self.available
+            values = convert_legacy_values(result.values)
+            status = result.status
+            if status in ("success", "partial") and len(values) != result.requested:
+                status = "partial" if values else "failed"
+            if status == "failed":
+                values = {}
+            self.data = values
+            self.available = bool(values)
+            d = self.diagnostics
+            counter = {"success": "poll_successes", "partial": "poll_partials", "failed": "poll_failures"}[status]
+            d[counter] += 1
+            self._duration_sum += result.duration
+            count = d["poll_successes"] + d["poll_partials"] + d["poll_failures"]
+            d.update(poll_status=status, poll_duration=result.duration,
+                     poll_average_duration=self._duration_sum / count,
+                     poll_max_duration=max(d["poll_max_duration"] or 0, result.duration),
+                     poll_utilisation=result.utilisation, poll_requested=result.requested,
+                     poll_received=len(values))
+            if self.available:
+                d["poll_last_success"] = datetime.now(timezone.utc)
+            if status == "failed":
+                _LOGGER.warning("Native polling failed (%s)", result.error_type or "no valid values")
+            if result.utilisation > 70:
+                _LOGGER.debug("Native polling utilisation %.1f%% exceeds 70%%", result.utilisation)
             return self.available
+        except Exception:
+            self.data = {}
+            self.available = False
+            self.diagnostics["poll_status"] = "failed"
+            self.diagnostics["poll_failures"] += 1
+            self.diagnostics["poll_received"] = 0
+            _LOGGER.exception("Native polling adapter failed")
+            return False
+        finally:
+            self._notify()
+
+    async def async_refresh_modbus_data(self, _now=None):
+        if self._closed:
+            return False
+        if self._active_task is not None and not self._active_task.done():
+            self.diagnostics["poll_skipped"] += 1
+            self._notify()
+            return self.available
+        # Shield the task from cancellation of the interval/setup caller.
+        self._active_task = asyncio.create_task(self._poll_once())
+        return await asyncio.shield(self._active_task)
+
+    async def async_shutdown(self):
+        """Stop scheduling and wait for the worker before a normal reload."""
+        self._closed = True
+        self._stop_timer()
+        if self._active_task is not None:
+            await asyncio.shield(self._active_task)
+        self._sensors.clear()

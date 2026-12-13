@@ -11,7 +11,7 @@ import homeassistant.helpers.config_validation as cv
 
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
+from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT, CONF_SCAN_INTERVAL
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
@@ -24,6 +24,8 @@ from .const import (
     PROTOCOL_MODBUS,
     PROTOCOL_NATIVE,
     DEFAULT_PROTOCOL,
+    CONF_NATIVE_DELAY_MS,
+    CONF_NATIVE_TIMEOUT,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -142,19 +144,15 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 title="", data={}
             )
 
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        CONF_HOST,
-                        default=self.config_entry.data[CONF_HOST],
-                    ): cv.string,
-
-                    vol.Required(
-                        CONF_PORT,
-                        default=self.config_entry.data[CONF_PORT],
-                    ): cv.port,
-                }
-            ),
-        )
+        fields = {
+            vol.Required(CONF_HOST, default=self.config_entry.data[CONF_HOST]): cv.string,
+            vol.Required(CONF_PORT, default=self.config_entry.data[CONF_PORT]): cv.port,
+        }
+        if self.config_entry.data.get(CONF_PROTOCOL, DEFAULT_PROTOCOL) == PROTOCOL_NATIVE:
+            for key, default, low, high in (
+                (CONF_SCAN_INTERVAL, 60, 30, 600),
+                (CONF_NATIVE_DELAY_MS, 50, 0, 500),
+                (CONF_NATIVE_TIMEOUT, 5, 2, 15),
+            ):
+                fields[vol.Required(key, default=self.config_entry.data.get(key, default))] = vol.All(vol.Coerce(int), vol.Range(min=low, max=high))
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(fields))

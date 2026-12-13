@@ -18,7 +18,9 @@
         "data": {
           "host": "Host",
           "port": "Porta",
-          "scan_interval": "Intervalo de pesquisa"
+          "scan_interval": "Intervalo de consulta (segundos)",
+          "native_delay_ms": "Pausa entre pedidos (milissegundos)",
+          "native_timeout": "Tempo limite de comunicação (segundos)"
         }
       }
     }

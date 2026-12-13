@@ -34,9 +34,12 @@ from .const import (
     PROTOCOL_NATIVE,
     DEFAULT_PROTOCOL,
     DEFAULT_NATIVE_SCAN_INTERVAL,
+    CONF_NATIVE_DELAY_MS,
+    CONF_NATIVE_TIMEOUT,
 )
 
 from .native_hub import HaHeliothermNativeHub
+from .native_polling import PollSettings
 from homeassistant.exceptions import ConfigEntryNotReady
 
 _LOGGER = logging.getLogger(__name__)
@@ -83,18 +86,22 @@ async def async_setup_entry(
 
     if protocol == PROTOCOL_NATIVE:
 
-        hub = HaHeliothermNativeHub(
-            hass,
-            name,
-            host,
-            port,
-            DEFAULT_NATIVE_SCAN_INTERVAL,
+        settings = PollSettings(
+            interval=entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_NATIVE_SCAN_INTERVAL),
+            delay_ms=entry.data.get(CONF_NATIVE_DELAY_MS, 50),
+            timeout=entry.data.get(CONF_NATIVE_TIMEOUT, 5),
         )
-
-        if not await hub.async_refresh_modbus_data():
-            raise ConfigEntryNotReady(
-                f"Cannot communicate with heat pump at {host}:{port}"
-            )
+        hub = await hass.async_add_executor_job(
+            HaHeliothermNativeHub.create, hass, name, host, port, settings
+        )
+        try:
+            if not await hub.async_refresh_modbus_data():
+                raise ConfigEntryNotReady(
+                    f"Cannot communicate with heat pump at {host}:{port}"
+                )
+        except (Exception, asyncio.CancelledError):
+            await hub.async_shutdown()
+            raise
 
     else:
 
@@ -110,10 +117,13 @@ async def async_setup_entry(
         "hub": hub
     }
 
-    await hass.config_entries.async_forward_entry_setups(
-        entry,
-        get_platforms(entry),
-    )
+    try:
+        await hass.config_entries.async_forward_entry_setups(entry, get_platforms(entry))
+    except (Exception, asyncio.CancelledError):
+        if protocol == PROTOCOL_NATIVE:
+            await hub.async_shutdown()
+            hass.data[DOMAIN].pop(name, None)
+        raise
 
     return True
 
@@ -128,6 +138,9 @@ async def async_unload_entry(hass, entry):
     )
 
     if unload_ok:
+        hub = hass.data[DOMAIN][entry.data[CONF_NAME]]["hub"]
+        if getattr(hub, "is_native", False):
+            await hub.async_shutdown()
 
         hass.data[DOMAIN].pop(
             entry.data[CONF_NAME], None

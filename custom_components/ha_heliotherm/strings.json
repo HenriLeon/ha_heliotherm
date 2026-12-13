@@ -19,7 +19,9 @@
         "data": {
           "host": "Host",
           "port": "Port",
-          "scan_interval": "Scan interval"
+          "scan_interval": "Polling interval (seconds)",
+          "native_delay_ms": "Inter-request delay (milliseconds)",
+          "native_timeout": "Communication timeout (seconds)"
         }
       }
     }

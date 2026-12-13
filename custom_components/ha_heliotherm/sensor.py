@@ -1,7 +1,7 @@
 from .native_hub import NATIVE_PARAMETER_MAP
-from homeassistant.const import CONF_NAME
+from homeassistant.const import CONF_NAME, EntityCategory
 from homeassistant.core import callback
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
 from homeassistant.components.input_number import *
 import logging
 from typing import Optional, Dict, Any
@@ -43,6 +43,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
             sensor_description,
         )
         entities.append(sensor)
+
+    if getattr(hub, "is_native", False):
+        entities.extend(NativePollingDiagnostic(hub_name, hub, device_info, key, label, unit)
+                        for key, label, unit in NATIVE_DIAGNOSTICS)
 
     async_add_entities(entities)
     return True
@@ -115,3 +119,50 @@ class HaHeliothermModbusSensor(SensorEntity):
             if self.entity_description.key in self._hub.data
             else None
         )
+
+
+NATIVE_DIAGNOSTICS = (
+    ("poll_status", "Polling status", None),
+    ("poll_duration", "Last polling duration", "s"),
+    ("poll_average_duration", "Average polling duration", "s"),
+    ("poll_max_duration", "Maximum polling duration", "s"),
+    ("poll_utilisation", "Polling utilisation", "%"),
+    ("poll_requested", "Requested parameters", None),
+    ("poll_received", "Received valid parameters", None),
+    ("poll_successes", "Successful polling cycles", None),
+    ("poll_partials", "Partial polling cycles", None),
+    ("poll_failures", "Failed polling cycles", None),
+    ("poll_skipped", "Skipped polling cycles", None),
+    ("poll_last_success", "Last successful communication", None),
+)
+
+
+class NativePollingDiagnostic(SensorEntity):
+    """Local diagnostics remain available when the heat pump is offline."""
+    _attr_should_poll = False
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, hub_name, hub, device_info, key, label, unit):
+        self._hub = hub
+        self._key = key
+        self._attr_device_info = device_info
+        self._attr_unique_id = f"{hub_name}_native_{key}"
+        self._attr_name = f"{hub_name} {label}"
+        self._attr_native_unit_of_measurement = unit
+        if key == "poll_last_success":
+            self._attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self):
+        value = self._hub.diagnostics[self._key]
+        return round(value, 3) if isinstance(value, float) else value
+
+    async def async_added_to_hass(self):
+        self._hub.async_add_haheliotherm_modbus_sensor(self._updated)
+
+    async def async_will_remove_from_hass(self):
+        self._hub.async_remove_haheliotherm_modbus_sensor(self._updated)
+
+    @callback
+    def _updated(self):
+        self.async_write_ha_state()
