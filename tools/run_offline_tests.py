@@ -19,6 +19,7 @@ COMMANDS = (
     ("test_native_bounded_transport.py",),
     ("test_native_journal.py",),
     ("test_native_audit.py",),
+    ("test_native_write_diagnostics.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 
