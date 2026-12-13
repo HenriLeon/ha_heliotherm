@@ -1,0 +1,7 @@
+# Step 6F.2 — Offline audit history
+
+The fixture-only journal appends reservation, completion and reconciliation events in the same SQLite transaction as the corresponding state change. Each event records a sequence, token, SP number, requested value, previous/observed values when known, UTC timestamp, event, outcome and reason. Values remain decimal strings; unknown values are NULL. Sequence order is authoritative, not wall-clock order. `history(after=0, limit=100)` returns a bounded page (maximum 1000). No runtime integration or hardware access is added.
+
+An audit insertion failure rolls back the corresponding state change. In particular a completion or reconciliation failure retains the pending/unresolved block. Reservation failure prevents execution. UPDATE/DELETE triggers prevent ordinary accidental changes, not malicious database access or schema edits. No automatic pruning or migration is implemented. Existing 6F.1 fixture databases without the audit schema fail closed; do not delete unresolved state to migrate. Tests create temporary fresh databases only.
+
+This records valid reservations and their outcomes, not malformed requests or blocked attempts before reservation. If a crash occurs after a pre-read but before completion, previous/observed values may be unknown. Actor identity, device binding, real transport, retention, authenticated reconciliation, backup rollback detection and physical durability remain future work. Never deploy this prototype to production.
