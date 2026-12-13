@@ -13,6 +13,7 @@ COMMANDS = (
     ("test_release_candidate.py",),
     ("test_native_write_policy.py",),
     ("test_native_write_transaction.py",),
+    ("test_native_protocol.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 
