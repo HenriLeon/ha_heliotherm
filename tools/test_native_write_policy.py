@@ -59,5 +59,65 @@ class WritePolicyTests(unittest.TestCase):
             self.assertFalse(row['write_verified'])
 
 
+    def test_installation_bounds(self):
+        for value in (18, 20.1, 22):
+            self.assertEqual(policy.validate_installation_candidate('SP', 69, value, (18, 22)), Decimal(str(value)))
+        for value in (17.9, 22.1, 20.15):
+            with self.assertRaises(ValueError):
+                policy.validate_installation_candidate('SP', 69, value, (18, 22))
+
+    def test_missing_or_invalid_installation_bounds(self):
+        for limits in (None, (), (18,), (18, 22, 23), [18, 22], (22, 18), (9, 22), (18, 26), (18.05, 22), (True, 22), (18, float('nan'))):
+            with self.assertRaises(ValueError):
+                policy.validate_installation_candidate('SP', 69, 20, limits)
+
+    def test_negative_installation_bounds(self):
+        self.assertEqual(policy.validate_installation_candidate('SP', 72, -3, (-5, -2)), -3)
+        with self.assertRaises(ValueError):
+            policy.validate_installation_candidate('SP', 72, -6, (-5, -2))
+
+    def test_dhw_dependency_bounds(self):
+        for requested, maximum, limits in ((50, 55, (45, 55)), (55, 55, (45, 60)), (50, 60, (45, 50))):
+            self.assertEqual(policy.precheck_dhw_normal_bounds(requested, maximum, limits), requested)
+        for requested, maximum, limits in ((56, 55, (45, 60)), (51, 60, (45, 50)), (44, 55, (45, 60)), (50, 45, (50, 55))):
+            with self.assertRaises(ValueError):
+                policy.precheck_dhw_normal_bounds(requested, maximum, limits)
+
+    def test_dhw_invalid_dependency(self):
+        for maximum in (None, True, '55', float('nan'), float('inf'), 44, 76):
+            with self.assertRaises(ValueError):
+                policy.precheck_dhw_normal_bounds(50, maximum, (45, 60))
+
+    def test_dhw_invalid_inputs(self):
+        for value in (None, True, '50', Decimal('NaN')):
+            with self.assertRaises(ValueError):
+                policy.precheck_dhw_normal_bounds(value, 55, (45, 60))
+        for limits in (None, (60, 45), (9, 60), (45, 76), (45, float('inf'))):
+            with self.assertRaises(ValueError):
+                policy.precheck_dhw_normal_bounds(50, 55, limits)
+
+    def test_extended_checks_do_not_authorize(self):
+        policy.validate_installation_candidate('SP', 69, 20, (18, 22))
+        policy.precheck_dhw_normal_bounds(50, 55, (45, 60))
+        for address, value in ((69, 20), (83, 50), (347, 55)):
+            with self.assertRaises(PermissionError):
+                policy.authorize_write('SP', address, value)
+        for address in (83, 347):
+            with self.assertRaises(ValueError):
+                policy.validate_candidate('SP', address, 50)
+        self.assertFalse(policy.APPROVED_WRITES)
+
+    def test_dhw_catalogue_evidence(self):
+        import json
+        rows = json.loads((ROOT / 'custom_components/ha_heliotherm/parameter_catalogue.json').read_text(encoding='utf-8'))['parameters']
+        for address, label, low, high in ((83, 'WW Normaltemp.', 10, 75), (347, 'WW Normaltemp_Gw_max', 45, 75)):
+            row = next(r for r in rows if r['type'] == 'SP' and r['number'] == address)
+            self.assertEqual(row['controller_name'], label)
+            self.assertEqual(Decimal(row['metadata_observed']['MIN']), low)
+            self.assertEqual(Decimal(row['metadata_observed']['MAX']), high)
+            self.assertEqual(row['write_policy'], 'read_only')
+            self.assertFalse(row['write_verified'])
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

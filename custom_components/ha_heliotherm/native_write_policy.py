@@ -45,3 +45,48 @@ def validate_candidate(kind, number, value):
 def authorize_write(kind, number, value):
     """Fail closed throughout this development stage, even for valid candidates."""
     raise PermissionError('Native writes are not enabled in this development stage')
+
+
+def _finite_decimal(value):
+    if type(value) not in (int, float, Decimal):
+        raise ValueError('Numeric value required')
+    result = Decimal(str(value))
+    if not result.is_finite():
+        raise ValueError('Finite value required')
+    return result
+
+
+def validate_installation_candidate(kind, number, value, limits):
+    """Offline check of a candidate against explicitly supplied narrower bounds.
+
+    Limits are (minimum, maximum) in native engineering units, not approval.
+    Missing limits deny validation. No default installation limits are assumed.
+    """
+    requested = validate_candidate(kind, number, value)
+    if type(limits) is not tuple or len(limits) != 2:
+        raise ValueError('Explicit installation bounds required')
+    lower = validate_candidate(kind, number, limits[0])
+    upper = validate_candidate(kind, number, limits[1])
+    if lower > upper or not lower <= requested <= upper:
+        raise ValueError('Outside installation bounds or invalid bounds')
+    return requested
+
+
+def precheck_dhw_normal_bounds(value, ww_max, limits):
+    """Experimental SP83/SP347 dependency check, NOT candidate validation.
+
+    Caller supplies an observed WW Max; freshness/identity and increment are
+    not established here. SP83 remains outside CANDIDATES and all writes denied.
+    """
+    requested = _finite_decimal(value)
+    maximum = _finite_decimal(ww_max)
+    if not Decimal('45') <= maximum <= Decimal('75'):
+        raise ValueError('Invalid WW Max dependency')
+    if type(limits) is not tuple or len(limits) != 2:
+        raise ValueError('Explicit installation bounds required')
+    lower, upper = map(_finite_decimal, limits)
+    if not Decimal('10') <= lower <= upper <= Decimal('75'):
+        raise ValueError('Invalid installation bounds')
+    if not lower <= requested <= min(upper, maximum):
+        raise ValueError('Outside effective DHW bounds')
+    return requested
