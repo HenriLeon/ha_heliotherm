@@ -54,6 +54,10 @@ async def async_setup_entry(
 
         entities.append(sensor)
 
+    if getattr(hub, "is_native", False):
+        entities.extend(NativeCatalogueBinarySensor(hub_name, hub, device_info, p)
+                        for p in hub.extra_parameters if p.entity_type == "binary_sensor")
+
     async_add_entities(entities)
 
     return True
@@ -158,3 +162,34 @@ class HaHeliothermModbusBinarySensor(BinarySensorEntity):
         return self._hub.data.get(
             self.entity_description.key
         )
+
+
+class NativeCatalogueBinarySensor(BinarySensorEntity):
+    """Read-only binary catalogue point."""
+    _attr_should_poll = False
+
+    def __init__(self, hub_name, hub, device_info, parameter):
+        self._hub = hub
+        self._parameter = parameter
+        self._attr_device_info = device_info
+        self._attr_unique_id = f"{hub_name}_{parameter.key}"
+        self._attr_name = f"{hub_name} {parameter.label} ({parameter.kind} {parameter.number})"
+        self._attr_entity_registry_enabled_default = parameter.default_enabled
+
+    @property
+    def available(self):
+        return self._hub.available and self._parameter.key in self._hub.data
+
+    @property
+    def is_on(self):
+        return self._hub.data.get(self._parameter.key)
+
+    async def async_added_to_hass(self):
+        self._hub.async_add_parameter_sensor(self._parameter.key, self._updated)
+
+    async def async_will_remove_from_hass(self):
+        self._hub.async_remove_parameter_sensor(self._updated)
+
+    @callback
+    def _updated(self):
+        self.async_write_ha_state()

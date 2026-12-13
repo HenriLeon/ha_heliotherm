@@ -66,6 +66,46 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hub.diagnostics['poll_successes'], 1)
         await hub.async_shutdown()
 
+    async def test_extra_subscription_lifecycle(self):
+        hub, hp = self.make_hub()
+        first = lambda: None
+        second = lambda: None
+        hub.async_add_parameter_sensor('temp_pufferspeicher', first)
+        hub.async_add_parameter_sensor('temp_pufferspeicher', second)
+        self.assertTrue(await hub.async_refresh_modbus_data())
+        self.assertEqual(hub.data['temp_pufferspeicher'], 1.0)
+        self.assertEqual(hub.diagnostics['poll_requested'], 21)
+        hub.async_remove_parameter_sensor(first)
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 21)
+        hub.async_remove_parameter_sensor(second)
+        await hub.async_refresh_modbus_data()
+        self.assertEqual(hub.diagnostics['poll_requested'], 20)
+        self.assertNotIn('temp_pufferspeicher', hub.data)
+        await hub.async_shutdown()
+
+    async def test_extra_binary_and_unsupported(self):
+        hub, hp = self.make_hub(invalid=('MP', 5))
+        hub.async_add_parameter_sensor('temp_pufferspeicher', lambda: None)
+        hub.async_add_parameter_sensor('mkr1_pump', lambda: None)
+        self.assertTrue(await hub.async_refresh_modbus_data())
+        self.assertIs(hub.data['mkr1_pump'], True)
+        self.assertNotIn('temp_pufferspeicher', hub.data)
+        self.assertEqual(hub.diagnostics['poll_partials'], 1)
+        self.assertEqual(hub.diagnostics['poll_requested'], 22)
+        await hub.async_shutdown()
+
+    def test_extra_metadata(self):
+        hub, hp = self.make_hub()
+        extras = {p.key: p for p in hub.extra_parameters}
+        self.assertEqual(len(extras), 306)
+        self.assertEqual(len([p for p in extras.values() if p.default_enabled]), 11)
+        self.assertFalse(extras['temp_pufferspeicher'].default_enabled)
+        self.assertEqual(extras['temp_pufferspeicher'].unit, '°C')
+        self.assertEqual(extras['mkr1_pump'].entity_type, 'binary_sensor')
+        for p in extras.values():
+            self.assertNotIn(p.address, {('SP', 8), ('SP', 14), ('SP', 286), ('SP', 415)})
+
     async def test_cancelled_caller_shutdown_waits_for_worker(self):
         entered, release = threading.Event(), threading.Event()
         hub, hp = self.make_hub(gate=(entered, release))

@@ -85,6 +85,7 @@ class HaHeliothermNativeHub:
         self._engine = engine
         self._scan_interval = timedelta(seconds=engine.settings.interval)
         self._sensors = []
+        self._extra_subscriptions = {}
         self._unsub_interval_method = None
         self._active_task = None
         self._closed = False
@@ -111,6 +112,24 @@ class HaHeliothermNativeHub:
     @property
     def name(self):
         return self._name
+
+    @property
+    def extra_parameters(self):
+        return tuple(p for p in self._engine.index.values() if not p.legacy)
+
+    @callback
+    def async_add_parameter_sensor(self, key, update_callback):
+        if self._closed:
+            return
+        if key not in self._engine.index or self._engine.index[key].legacy:
+            raise ValueError("Invalid extra parameter")
+        self._extra_subscriptions[update_callback] = key
+        self.async_add_haheliotherm_modbus_sensor(update_callback)
+
+    @callback
+    def async_remove_parameter_sensor(self, update_callback):
+        self._extra_subscriptions.pop(update_callback, None)
+        self.async_remove_haheliotherm_modbus_sensor(update_callback)
 
     @callback
     def async_add_haheliotherm_modbus_sensor(self, update_callback):
@@ -143,11 +162,27 @@ class HaHeliothermNativeHub:
 
     async def _poll_once(self):
         try:
-            result = await self._hass.async_add_executor_job(self._engine.poll)
+            keys = tuple(dict.fromkeys(self._extra_subscriptions.values()))
+            result = await self._hass.async_add_executor_job(self._engine.poll, keys)
             if result.status == "skipped":
                 self.diagnostics["poll_skipped"] += 1
                 return self.available
             values = convert_legacy_values(result.values)
+            for key in keys:
+                if key not in result.values:
+                    continue
+                raw = result.values[key]
+                parameter = self._engine.index[key]
+                if parameter.entity_type == "binary_sensor":
+                    if raw in ("0", "1"):
+                        values[key] = raw == "1"
+                else:
+                    try:
+                        value = float(raw)
+                        if math.isfinite(value):
+                            values[key] = value
+                    except (TypeError, ValueError):
+                        pass
             status = result.status
             if status in ("success", "partial") and len(values) != result.requested:
                 status = "partial" if values else "failed"
@@ -201,3 +236,4 @@ class HaHeliothermNativeHub:
         if self._active_task is not None:
             await asyncio.shield(self._active_task)
         self._sensors.clear()
+        self._extra_subscriptions.clear()

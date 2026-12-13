@@ -38,6 +38,10 @@ class Parameter:
     controller_id: str
     key: str
     legacy: bool
+    entity_type: str = "sensor"
+    label: str = ""
+    unit: str | None = None
+    default_enabled: bool = False
 
     @property
     def address(self):
@@ -57,7 +61,8 @@ def load_catalogue(path=None):
         if address in addresses:
             raise ValueError("Duplicate catalogue address")
         addresses.add(address)
-        if (address == ("SP", 415) or entry.get("exposure") == "excluded_sensitive"
+        if (address in {("SP", 8), ("SP", 14), ("SP", 286), ("SP", 415)}
+                or entry.get("exposure") == "excluded_sensitive"
                 or entry.get("category_proposed") == "credentials"):
             continue
         legacy = entry.get("exposure") == "existing_native_entity"
@@ -72,7 +77,16 @@ def load_catalogue(path=None):
         name, controller_id = entry["controller_name"], entry["controller_id"]
         if not isinstance(name, str) or not name or not isinstance(controller_id, str):
             raise ValueError("Invalid catalogue identity")
-        index[key] = Parameter(kind, number, name, controller_id, key, legacy)
+        # Only a small, equipment-independent set is enabled by default.
+        default_enabled = address in {
+            ("MP", 41), ("MP", 62), ("SP", 13), ("SP", 69),
+            ("SP", 80), ("SP", 81), ("SP", 82),
+            ("SP", 171), ("SP", 172), ("SP", 173), ("SP", 375),
+        }
+        index[key] = Parameter(kind, number, name, controller_id, key, legacy,
+                               entry.get("entity_type_proposed") or "sensor",
+                               entry.get("description_en") or name,
+                               entry.get("unit_proposed"), default_enabled)
     return MappingProxyType(index)
 
 

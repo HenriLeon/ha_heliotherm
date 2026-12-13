@@ -45,6 +45,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
         entities.append(sensor)
 
     if getattr(hub, "is_native", False):
+        entities.extend(NativeCatalogueSensor(hub_name, hub, device_info, p)
+                        for p in hub.extra_parameters if p.entity_type == "sensor")
         entities.extend(NativePollingDiagnostic(hub_name, hub, device_info, key, label, unit)
                         for key, label, unit in NATIVE_DIAGNOSTICS)
 
@@ -162,6 +164,45 @@ class NativePollingDiagnostic(SensorEntity):
 
     async def async_will_remove_from_hass(self):
         self._hub.async_remove_haheliotherm_modbus_sensor(self._updated)
+
+    @callback
+    def _updated(self):
+        self.async_write_ha_state()
+
+
+class NativeCatalogueSensor(SensorEntity):
+    """Read-only catalogue value; optional points are registry-disabled by default."""
+    _attr_should_poll = False
+
+    def __init__(self, hub_name, hub, device_info, parameter):
+        self._hub = hub
+        self._parameter = parameter
+        self._attr_device_info = device_info
+        self._attr_unique_id = f"{hub_name}_{parameter.key}"
+        self._attr_name = f"{hub_name} {parameter.label} ({parameter.kind} {parameter.number})"
+        self._attr_entity_registry_enabled_default = parameter.default_enabled
+        self._attr_native_unit_of_measurement = parameter.unit
+        # No state class until cumulative/reset semantics are verified.
+        classes = {"°C": SensorDeviceClass.TEMPERATURE, "bar": SensorDeviceClass.PRESSURE,
+                   "kWh": SensorDeviceClass.ENERGY, "W": SensorDeviceClass.POWER,
+                   "kW": SensorDeviceClass.POWER, "V": SensorDeviceClass.VOLTAGE,
+                   "A": SensorDeviceClass.CURRENT, "Hz": SensorDeviceClass.FREQUENCY}
+        if parameter.unit in classes:
+            self._attr_device_class = classes[parameter.unit]
+
+    @property
+    def available(self):
+        return self._hub.available and self._parameter.key in self._hub.data
+
+    @property
+    def native_value(self):
+        return self._hub.data.get(self._parameter.key)
+
+    async def async_added_to_hass(self):
+        self._hub.async_add_parameter_sensor(self._parameter.key, self._updated)
+
+    async def async_will_remove_from_hass(self):
+        self._hub.async_remove_parameter_sensor(self._updated)
 
     @callback
     def _updated(self):
