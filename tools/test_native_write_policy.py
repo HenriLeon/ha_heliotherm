@@ -1,0 +1,63 @@
+"""No hardware, transport or Home Assistant dependency."""
+import importlib.util
+from pathlib import Path
+import sys
+import unittest
+from decimal import Decimal
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('native_write_policy', ROOT / 'custom_components/ha_heliotherm/native_write_policy.py')
+policy = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = policy
+spec.loader.exec_module(policy)
+
+
+class WritePolicyTests(unittest.TestCase):
+    def test_room_bounds(self):
+        for value in (10, 20.1, 25):
+            self.assertEqual(policy.validate_candidate('SP', 69, value), Decimal(str(value)))
+
+    def test_offsets(self):
+        for address, values in ((71, (1, 3, 10)), (72, (-10, -3, -1))):
+            for value in values:
+                self.assertEqual(policy.validate_candidate('SP', address, value), value)
+
+    def test_outside_bounds(self):
+        for address, value in ((69, 9.9), (69, 25.1), (71, 0), (71, 11), (72, 0), (72, -11)):
+            with self.assertRaises(ValueError):
+                policy.validate_candidate('SP', address, value)
+
+    def test_off_step(self):
+        for address, value in ((69, 20.01), (71, 3.5), (72, -3.5), (69, Decimal('20.10000000000000000000000000001'))):
+            with self.assertRaises(ValueError):
+                policy.validate_candidate('SP', address, value)
+
+    def test_invalid_values(self):
+        for value in (True, False, None, '20', float('nan'), float('inf'), Decimal('-Infinity'), Decimal('sNaN')):
+            with self.assertRaises(ValueError):
+                policy.validate_candidate('SP', 69, value)
+
+    def test_invalid_addresses(self):
+        for kind, number in (('MP', 69), ('SP', 415), ('SP', 13), ('SP', 69.0), ('sp', 69), ('SP', True), ([], 69)):
+            with self.assertRaises(ValueError):
+                policy.validate_candidate(kind, number, 20)
+
+    def test_no_authorization(self):
+        self.assertFalse(policy.APPROVED_WRITES)
+        for kind, address, value in (('SP', 69, 20), ('SP', 71, 3), ('SP', 72, -3), ('SP', 415, 0), ('MP', 69, 20)):
+            with self.assertRaises(PermissionError):
+                policy.authorize_write(kind, address, value)
+
+    def test_catalogue_evidence(self):
+        import json
+        rows = json.loads((ROOT / 'custom_components/ha_heliotherm/parameter_catalogue.json').read_text(encoding='utf-8'))['parameters']
+        for key, rule in policy.CANDIDATES.items():
+            row = next(r for r in rows if (r['type'], r['number']) == key)
+            self.assertEqual(Decimal(row['metadata_observed']['MIN']), rule.minimum)
+            self.assertEqual(Decimal(row['metadata_observed']['MAX']), rule.maximum)
+            self.assertEqual(row['write_policy'], 'read_only')
+            self.assertFalse(row['write_verified'])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

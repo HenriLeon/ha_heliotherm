@@ -11,6 +11,7 @@ COMMANDS = (
     ("test_parameter_reference.py",),
     ("test_modbus_regression.py",),
     ("test_release_candidate.py",),
+    ("test_native_write_policy.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 
