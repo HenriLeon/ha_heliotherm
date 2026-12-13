@@ -17,6 +17,7 @@ COMMANDS = (
     ("test_native_session_lock.py",),
     ("test_native_worker.py",),
     ("test_native_bounded_transport.py",),
+    ("test_native_journal.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 
