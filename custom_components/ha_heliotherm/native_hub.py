@@ -123,7 +123,7 @@ class HaHeliothermNativeHub:
 
     def configure_write_runtime(self, entry_id, host, port):
         """Attach disabled runtime; does not open or create storage."""
-        self.write_runtime = NativeWriteRuntime.create(self._hass, entry_id, host, port)
+        self.write_runtime = NativeWriteRuntime.create(self._hass, entry_id, host, port, engine=self._engine)
 
     @property
     def name(self):
