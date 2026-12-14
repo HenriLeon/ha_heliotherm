@@ -14,6 +14,7 @@ from .native_write_runtime import NativeWriteRuntime, require_admin
 PROVISION = 'provision_native_write_journal'
 STATUS = 'native_write_journal_status'
 REVIEW = 'review_native_reconciliation'
+SUPERVISED = 'supervised_sp69_test'
 
 
 def _validate(data, *, confirmation):
@@ -36,7 +37,17 @@ def _status(data):
     return _validate(data, confirmation=False)
 
 
+def _supervised(data):
+    if not isinstance(data, dict) or set(data) != {'config_entry_id','confirmation','direction'}:
+        raise vol.Invalid('Supply exactly the documented fields')
+    _confirmed({k:v for k,v in data.items() if k != 'direction'})
+    if type(data['direction']) is not str or data['direction'] not in ('increase','restore'):
+        raise vol.Invalid('Invalid test direction')
+    return data
+
+
 CONFIRMED_SCHEMA = vol.Schema(_confirmed)
+SUPERVISED_SCHEMA = vol.Schema(_supervised)
 STATUS_SCHEMA = vol.Schema(_status)
 
 
@@ -103,6 +114,23 @@ def async_setup_services(hass):
         return {'token': token, 'parameter': f'SP {number}', 'requested_value': str(requested),
                 'transaction_state': state, 'live_reconciliation_available': False}
 
+    async def supervised(call):
+        runtime = await resolve(call, confirmation=call.data['confirmation'])
+        entry = hass.config_entries.async_get_entry(call.data['config_entry_id'])
+        try:
+            result = await runtime.async_supervised_sp69(call.context, entry, call.data['direction'], confirmation=True)
+        except (PermissionError, ValueError) as exc:
+            raise ServiceValidationError('Supervised test not authorised or configuration invalid') from exc
+        except (OSError, sqlite3.Error, RuntimeError) as exc:
+            raise HomeAssistantError('Test failed or unavailable; inspect journal and physical setting; do not retry automatically') from exc
+        return {'outcome': result.outcome.value,
+                'previous': None if result.previous is None else str(result.previous),
+                'requested': str(result.requested),
+                'observed': None if result.observed is None else str(result.observed),
+                'reason': result.reason}
+
+    hass.services.async_register(DOMAIN, SUPERVISED, supervised, schema=SUPERVISED_SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, PROVISION, provision, schema=CONFIRMED_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, STATUS, status, schema=STATUS_SCHEMA,
