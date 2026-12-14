@@ -200,6 +200,51 @@ class SessionJournalTests(unittest.TestCase):
         self.assertEqual(self.journal.snapshot()['reconciled'],0)
         self.assertTrue(self.journal.snapshot()['reconciliation_required'])
 
+    def supervised(self, replies, previous=20, target=20.5, limits=(20,20.5), number=69):
+        make, wire = self.factory(replies)
+        result = _execute_candidate(self.engine,self.journal,make,number,target,limits,
+                                    supervised_previous=previous)
+        return result, wire
+
+    def test_supervised_sp69_confirmed(self):
+        r,w=self.supervised([session_ack(),firmware_frame(),frame(),frame('20.5'),
+                             frame('20.5'),firmware_frame(),session_ack()])
+        self.assertEqual(r.outcome,Outcome.CONFIRMED)
+        self.assertEqual(w.sent,[b'LIN',b'SP,NR=9',b'SP,NR=69',
+                                 b'SP,NR=69,VAL=20.5',b'SP,NR=69',b'SP,NR=9',b'LOUT'])
+        self.assertEqual(self.journal.snapshot()['confirmed'],1)
+
+    def test_supervised_unexpected_previous_rejected(self):
+        r,w=self.supervised([session_ack(),firmware_frame(),frame('20.5'),session_ack()])
+        self.assertEqual(r.outcome,Outcome.REJECTED)
+        self.assertEqual(w.sent,[b'LIN',b'SP,NR=9',b'SP,NR=69',b'LOUT'])
+
+    def test_supervised_bad_firmware_before_setter(self):
+        r,w=self.supervised([session_ack(),firmware_frame().replace(b'3.1.5',b'3.1.6')])
+        self.assertEqual(r.outcome,Outcome.REJECTED)
+        self.assertEqual(w.sent,[b'LIN',b'SP,NR=9'])
+
+    def test_supervised_bad_firmware_after_setter_blocks(self):
+        r,w=self.supervised([session_ack(),firmware_frame(),frame(),frame('20.5'),
+                             frame('20.5'),firmware_frame().replace(b'3.1.5',b'3.1.6')])
+        self.assertEqual(r.outcome,Outcome.UNCERTAIN)
+        self.assertEqual(w.sent.count(b'SP,NR=69,VAL=20.5'),1)
+        self.assertTrue(self.journal.snapshot()['reconciliation_required'])
+
+    def test_supervised_restoration_separate_transaction(self):
+        r,w=self.supervised([session_ack(),firmware_frame(),frame('20.5'),frame(),
+                             frame(),firmware_frame(),session_ack()],previous=20.5,target=20)
+        self.assertEqual(r.outcome,Outcome.CONFIRMED)
+        self.assertEqual(w.sent.count(b'SP,NR=69,VAL=20'),1)
+
+    def test_supervised_rejects_wider_limits_before_io(self):
+        make,w=self.factory([])
+        with self.assertRaises(PermissionError):
+            _execute_candidate(self.engine,self.journal,make,69,20.5,(18,22),
+                               supervised_previous=20)
+        self.assertFalse(w.sent)
+        self.assertEqual(self.journal.snapshot()['reserved'],0)
+
     def test_old_schema_fails_closed(self):
         with closing(sqlite3.connect(self.path)) as db,db:db.execute('UPDATE metadata SET version=1')
         self.assertEqual(self.journal.snapshot()['journal_health'],'unavailable')
