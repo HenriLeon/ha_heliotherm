@@ -180,4 +180,37 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(PermissionError):
             await self.runtime.async_request_change(69,20)
 
+    async def test_customer_runtime_opt_in_and_actor(self):
+        from test_native_runtime import CODEC, Stream, frame, session_ack
+        from test_native_firmware import firmware_frame
+        from test_native_hub import HubTests
+        from _heliotherm_polling_test.native_write_transport import BoundedNativeSession, BoundedNativeExchange
+        await self.call(PROVISION)
+        hub,_=HubTests().make_hub()
+        self.runtime._engine=hub._engine
+        self.runtime._supervised_endpoint=('entry','offline',502)
+        admin=types.SimpleNamespace(user_id='admin')
+        self.entry.data.update(native_control_preview=True,native_stage_69=True,native_min_69='20',native_max_69='20.5')
+        wire=Stream([session_ack(),firmware_frame(),frame(),frame('20.5'),frame('20.5'),firmware_frame(),session_ack()])
+        with patch('_heliotherm_polling_test.native_write_runtime.NativeFrameCodec.from_installed',return_value=CODEC), patch('_heliotherm_polling_test.native_write_runtime.open_bounded_session',side_effect=lambda host,port,codec,deadline:BoundedNativeSession(BoundedNativeExchange(wire,codec),deadline)) as factory:
+            with self.assertRaises(PermissionError):
+                await self.runtime.async_request_change(69,20.5,context=admin)
+            self.entry.data['native_enable_customer_sp69']=True
+            for actor in (None,'member','inactive','unknown'):
+                with self.assertRaises(PermissionError):
+                    await self.runtime.async_request_change(69,20.5,context=types.SimpleNamespace(user_id=actor))
+            with self.assertRaises(PermissionError):
+                await self.runtime.async_request_change(71,3,context=admin)
+            with self.assertRaises(ValueError):
+                await self.runtime.async_request_change(69,21,context=admin)
+            factory.assert_not_called()
+            result=await self.runtime.async_request_change(69,20.5,context=admin)
+            factory.assert_called_once()
+        self.assertEqual(result.outcome,Outcome.CONFIRMED)
+        self.assertEqual(wire.sent.count(b'SP,NR=69,VAL=20.5'),1)
+        self.assertEqual(wire.sent.count(b'SP,NR=9'),2)
+        with closing(sqlite3.connect(self.path)) as db:
+            reason=db.execute("SELECT reason FROM audit WHERE event='reserved'").fetchone()[0]
+        self.assertEqual(json.loads(reason),{'actor':'admin'})
+
 if __name__=='__main__':unittest.main(verbosity=2)
