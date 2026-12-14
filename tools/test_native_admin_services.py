@@ -2,6 +2,9 @@
 No physical controller connection or HA installation is used.
 """
 import asyncio
+import sqlite3
+import json
+from contextlib import closing
 from pathlib import Path
 import tempfile
 import types
@@ -20,7 +23,7 @@ stub('homeassistant.config_entries', ConfigEntryState=types.SimpleNamespace(LOAD
 stub('homeassistant.core', SupportsResponse=types.SimpleNamespace(OPTIONAL='optional', ONLY='only'), callback=lambda f:f)
 stub('homeassistant.exceptions', HomeAssistantError=HAError, ServiceValidationError=ValidationError)
 stub('_heliotherm_polling_test.const', DOMAIN='ha_heliotherm', CONF_PROTOCOL='protocol', PROTOCOL_NATIVE='native_tcp')
-from _heliotherm_polling_test.services import async_setup_services, PROVISION, STATUS, REVIEW
+from _heliotherm_polling_test.services import async_setup_services, PROVISION, STATUS, REVIEW, SUPERVISED
 
 class ServicesTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -50,9 +53,9 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
         return await handler(types.SimpleNamespace(data=data,context=types.SimpleNamespace(user_id=user),return_response=response))
 
     def test_registered_actions_and_response_modes(self):
-        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW})
+        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED})
         self.assertEqual(self.handlers[PROVISION][1]['supports_response'],'optional')
-        for action in (STATUS,REVIEW):self.assertEqual(self.handlers[action][1]['supports_response'],'only')
+        for action in (STATUS,REVIEW,SUPERVISED):self.assertEqual(self.handlers[action][1]['supports_response'],'only')
 
     async def test_admin_only_every_action(self):
         for actor in (None,'member','inactive','unknown'):
@@ -131,5 +134,50 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(HAError):await self.call(PROVISION)
         self.assertEqual((await self.call(STATUS))['journal_health'],'missing_after_provisioning')
         with self.assertRaises(ValidationError):await self.call(PROVISION)
+
+    async def test_supervised_denies_nonadmin_and_bad_schema(self):
+        data={'config_entry_id':'entry','confirmation':True,'direction':'increase'}
+        for user in (None,'member','inactive','unknown'):
+            with self.assertRaises(ValidationError):
+                await self.call(SUPERVISED,user=user,data=data)
+        for extra in ({'direction':'other'},{'confirmation':False},{'number':71},{'user_id':'admin'}):
+            with self.assertRaises(Invalid):
+                await self.call(SUPERVISED,data={**data,**extra})
+        self.assertFalse(self.path.exists())
+
+    async def test_supervised_default_deny(self):
+        data={'config_entry_id':'entry','confirmation':True,'direction':'increase'}
+        with self.assertRaises(ValidationError):
+            await self.call(SUPERVISED,data=data)
+        self.assertFalse(self.path.exists())
+
+    async def test_supervised_real_runtime_fixture(self):
+        from test_native_runtime import CODEC, Stream, frame, session_ack
+        from test_native_firmware import firmware_frame
+        from test_native_hub import HubTests
+        from _heliotherm_polling_test.native_write_transport import BoundedNativeSession, BoundedNativeExchange
+        await self.call(PROVISION)
+        hub,_=HubTests().make_hub()
+        self.runtime._engine=hub._engine
+        self.runtime._supervised_endpoint=('entry','offline',502)
+        data={'config_entry_id':'entry','confirmation':True,'direction':'increase'}
+        wire=Stream([session_ack(),firmware_frame(),frame(),frame('20.5'),frame('20.5'),firmware_frame(),session_ack()])
+        with patch('_heliotherm_polling_test.native_write_runtime.NativeFrameCodec.from_installed',return_value=CODEC), patch('_heliotherm_polling_test.native_write_runtime.open_bounded_session',side_effect=lambda host,port,codec,deadline:BoundedNativeSession(BoundedNativeExchange(wire,codec),deadline)) as factory:
+            with self.assertRaises(ValidationError):
+                await self.call(SUPERVISED,data=data)
+            self.entry.data.update(native_control_preview=True,native_stage_69=True,native_min_69='18',native_max_69='22')
+            with self.assertRaises(ValidationError):
+                await self.call(SUPERVISED,data=data)
+            factory.assert_not_called()
+            self.entry.data.update(native_min_69='20',native_max_69='20.5')
+            result=await self.call(SUPERVISED,data=data)
+            factory.assert_called_once()
+        self.assertEqual(result['outcome'],'confirmed')
+        self.assertEqual(wire.sent.count(b'SP,NR=69,VAL=20.5'),1)
+        with closing(sqlite3.connect(self.path)) as db:
+            reason=db.execute("SELECT reason FROM audit WHERE event='reserved'").fetchone()[0]
+        self.assertEqual(json.loads(reason),{'actor':'admin'})
+        with self.assertRaises(PermissionError):
+            await self.runtime.async_request_change(69,20)
 
 if __name__=='__main__':unittest.main(verbosity=2)
