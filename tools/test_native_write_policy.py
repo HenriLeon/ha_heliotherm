@@ -14,7 +14,7 @@ spec.loader.exec_module(policy)
 
 class WritePolicyTests(unittest.TestCase):
     def test_room_bounds(self):
-        for value in (10, 20.1, 25):
+        for value in (10, 20, 20.5, 25):
             self.assertEqual(policy.validate_candidate('SP', 69, value), Decimal(str(value)))
 
     def test_offsets(self):
@@ -28,7 +28,7 @@ class WritePolicyTests(unittest.TestCase):
                 policy.validate_candidate('SP', address, value)
 
     def test_off_step(self):
-        for address, value in ((69, 20.01), (71, 3.5), (72, -3.5), (69, Decimal('20.10000000000000000000000000001'))):
+        for address, value in ((69, 20.01), (69, 20.1), (69, 20.4), (71, 3.5), (72, -3.5), (69, Decimal('20.50000000000000000000000000001'))):
             with self.assertRaises(ValueError):
                 policy.validate_candidate('SP', address, value)
 
@@ -60,14 +60,14 @@ class WritePolicyTests(unittest.TestCase):
 
 
     def test_installation_bounds(self):
-        for value in (18, 20.1, 22):
+        for value in (18, 20.5, 22):
             self.assertEqual(policy.validate_installation_candidate('SP', 69, value, (18, 22)), Decimal(str(value)))
-        for value in (17.9, 22.1, 20.15):
+        for value in (17.5, 22.5, 20.1, 20.15):
             with self.assertRaises(ValueError):
                 policy.validate_installation_candidate('SP', 69, value, (18, 22))
 
     def test_missing_or_invalid_installation_bounds(self):
-        for limits in (None, (), (18,), (18, 22, 23), [18, 22], (22, 18), (9, 22), (18, 26), (18.05, 22), (True, 22), (18, float('nan'))):
+        for limits in (None, (), (18,), (18, 22, 23), [18, 22], (22, 18), (9, 22), (18, 26), (18.05, 22), (18.1, 22), (True, 22), (18, float('nan'))):
             with self.assertRaises(ValueError):
                 policy.validate_installation_candidate('SP', 69, 20, limits)
 
