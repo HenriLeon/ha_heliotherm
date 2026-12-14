@@ -3,7 +3,7 @@ import unittest
 import types
 import test_native_hub as hub_tests
 from test_native_hub import stub
-from _heliotherm_polling_test.native_control_preview import (defaults, staged_configuration, preview_bounds, observed_value, deny_change)
+from _heliotherm_polling_test.native_control_preview import (defaults, staged_configuration, preview_bounds, observed_value, deny_change, customer_sp69_limits)
 
 
 class FakeEntity:
@@ -37,6 +37,15 @@ class ConfigurationTests(unittest.TestCase):
         self.assertTrue(preview)
         self.assertEqual(preview_bounds(69, selected), (18, 22, .5))
         self.assertEqual(preview_bounds(71, selected), (1, 10, 1))
+
+    def test_customer_opt_in_separate_from_staging(self):
+        self.assertIsNone(customer_sp69_limits(configured()))
+        data={**configured(),'native_enable_customer_sp69':True}
+        self.assertEqual(customer_sp69_limits(data),(18,22))
+        for bad in ({'native_enable_customer_sp69':'true'},
+                    {'native_control_preview':False},{'native_stage_69':False}):
+            with self.assertRaises(ValueError):
+                customer_sp69_limits({**data,**bad})
 
     def test_negative_bounds(self):
         _, selected = staged_configuration(configured(72, '-5', '-2'))
@@ -78,6 +87,39 @@ class PreviewTests(unittest.IsolatedAsyncioTestCase):
 
     def previews(self, data=None):
         return build_previews('test',self.hub,self.device,configured() if data is None else data)
+
+    async def test_customer_entity_only_sp69_with_separate_id(self):
+        data={**configured(),'native_enable_customer_sp69':True}
+        entities=self.previews(data)
+        room=next(e for e in entities if e._parameter.number==69)
+        self.assertTrue(room._attr_entity_registry_enabled_default)
+        self.assertTrue(room._attr_unique_id.endswith('_customer_control'))
+        self.assertFalse(room.available)
+        for e in entities:
+            if e is not room:
+                self.assertFalse(e._attr_available)
+                with self.assertRaises(HAError):
+                    await e.async_set_native_value(20)
+        with self.assertRaises(HAError):
+            await room.async_set_native_value(20)
+        self.assertEqual(self.hp.requests,[])
+
+    async def test_customer_entity_uses_context_and_refresh(self):
+        from _heliotherm_polling_test.native_write_journal import Result, Outcome
+        from decimal import Decimal
+        from unittest.mock import AsyncMock
+        room=next(e for e in self.previews({**configured(),'native_enable_customer_sp69':True}) if e._parameter.number==69)
+        await room.async_added_to_hass()
+        self.hp.overrides[('SP',69)]='20.0'
+        await self.hub.async_refresh_modbus_data()
+        self.hub.write_runtime=types.SimpleNamespace(async_request_change=AsyncMock(return_value=Result(Outcome.CONFIRMED,Decimal('20'),Decimal('20.5'),Decimal('20.5'))))
+        room._context=types.SimpleNamespace(user_id='admin')
+        self.assertTrue(room.available)
+        self.hp.overrides[('SP',69)]='20.5'
+        await room.async_set_native_value(20.5)
+        self.hub.write_runtime.async_request_change.assert_awaited_once_with(69,20.5,context=room._context)
+        self.assertEqual(room.native_value,20.5)
+        self.hub.write_runtime=None
 
     async def test_no_default_entities(self):
         self.assertEqual(self.previews({}),[])
