@@ -66,7 +66,7 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
 
 
 def _reconcile_candidate(engine, journal, session_factory, token, reviewed_value, actor, *, clock=monotonic):
-    """Fresh read-only session under the same lock; offline fixtures only for now."""
+    """Firmware-checked read-only session under the same lock; offline fixtures only."""
     validate_actor(actor)
     with engine.exclusive_session() as acquired:
         if not acquired:
@@ -83,8 +83,14 @@ def _reconcile_candidate(engine, journal, session_factory, token, reviewed_value
                 if session._deadline != deadline:
                     raise ValueError('Mismatched session deadline')
                 session.login()
+                # Compatibility checks bracket the read; neither proves unique
+                # controller identity nor protection from replayed responses.
+                session.firmware()
                 value = session.exchange(number).value  # never a setter
+                session.firmware()
                 session.finish()
+                if not clock() < deadline:
+                    raise TimeoutError('Expired after reconciliation readback')
                 return value
             finally:
                 session.close()
