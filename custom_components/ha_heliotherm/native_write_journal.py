@@ -68,10 +68,13 @@ class RuntimeJournal:
         self.binding = binding
 
     @classmethod
-    def initialize(cls, path, binding, *, actor):
+    def initialize(cls, path, binding, *, actor, _marker_created=False):
         """Explicit first-time provisioning for tests/future setup; no HA caller."""
         actor = validate_actor(actor)
         journal = cls(path, binding)
+        if not _marker_created:
+            return journal.provision_once(actor)
+        journal._validate_marker(actor=actor)
         fd = os.open(journal.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         os.close(fd)
         with journal._transaction() as db:
@@ -107,7 +110,43 @@ class RuntimeJournal:
                 os.fsync(parent_fd)
             finally:
                 os.close(parent_fd)
-        return self.initialize(self.path, self.binding, actor=actor)
+        return self.initialize(self.path, self.binding, actor=actor, _marker_created=True)
+
+    def _validate_marker(self, *, actor, timestamp=None):
+        """Validate the existing Sprint 3B marker without repairing it.
+
+        Its timestamp precedes database creation, so equality is not required.
+        This is a consistency check, not an authenticated anti-rollback seal.
+        """
+        marker = self.path.with_name(self.path.name + '.provisioned')
+        try:
+            if marker.is_symlink() or not marker.is_file():
+                raise ValueError('Missing or nonregular provisioning marker')
+            with marker.open('rb') as stream:
+                raw = stream.read(4097)
+            if len(raw) > 4096:
+                raise ValueError('Oversized provisioning marker')
+
+            def unique_pairs(pairs):
+                result = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError('Duplicate marker field')
+                    result[key] = value
+                return result
+
+            data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_pairs)
+            if type(data) is not dict or set(data) != {'binding', 'actor', 'timestamp'}:
+                raise ValueError('Invalid marker fields')
+            if data['binding'] != self.binding or validate_actor(data['actor']) != actor:
+                raise ValueError('Marker binding or actor mismatch')
+            created = datetime.fromisoformat(data['timestamp'])
+            if created.utcoffset() is None:
+                raise ValueError('Marker timestamp must be timezone aware')
+            if timestamp is not None and created > datetime.fromisoformat(timestamp):
+                raise ValueError('Marker timestamp is later than journal provisioning')
+        except (OSError, ValueError, TypeError, PermissionError, OverflowError, RecursionError) as exc:
+            raise JournalBlocked('Invalid provisioning marker') from exc
 
     @contextmanager
     def _transaction(self):
@@ -131,6 +170,7 @@ class RuntimeJournal:
                 raise ValueError('Invalid provisioning timestamp')
         except (ValueError, TypeError, PermissionError) as exc:
             raise JournalBlocked('Invalid provisioning record') from exc
+        self._validate_marker(actor=actor, timestamp=timestamp)
         db.execute('SELECT sequence,token,number,requested,previous,observed,event,outcome,timestamp,reason FROM audit LIMIT 0')
         triggers = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='audit'")}
         if not {'audit_no_update','audit_no_delete'} <= triggers:
@@ -183,6 +223,7 @@ class RuntimeJournal:
             if row != (token,number,str(requested),'pending'):
                 raise JournalBlocked('Reservation lost')
             result = operation()
+            self._state(db)
             if type(result) is not Result or result.requested != requested:
                 raise JournalBlocked('Invalid transaction result')
             if result.outcome in (Outcome.CONFIRMED,Outcome.UNCHANGED) and result.observed != requested:
@@ -218,6 +259,7 @@ class RuntimeJournal:
                 raise JournalBlocked('Review token stale or transaction resolved')
             reviewed = validate_candidate('SP',number,reviewed_value)
             observed = validate_candidate('SP',number,readback(number))
+            self._state(db)
             if reviewed != observed:
                 raise JournalBlocked('Fresh readback differs from reviewed value')
             db.execute("UPDATE state SET status='clear' WHERE singleton=1")
