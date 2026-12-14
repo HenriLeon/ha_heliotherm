@@ -37,5 +37,45 @@
     "error": {
       "invalid_native_limits": "Limites inválidos. Indique ambos os limites dentro do intervalo e do incremento documentados."
     }
+  },
+  "services": {
+    "provision_native_write_journal": {
+      "name": "Criar diário de escrita nativa",
+      "description": "Cria o diário persistente uma única vez. Apenas administradores; sem comunicação com a bomba de calor.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ID da entrada de configuração",
+          "description": "ID exato da entrada nativa carregada."
+        },
+        "confirmation": {
+          "name": "Confirmação explícita",
+          "description": "Confirmar esta operação administrativa."
+        }
+      }
+    },
+    "native_write_journal_status": {
+      "name": "Estado do diário de escrita nativa",
+      "description": "Consulta o estado do diário sem o alterar. Apenas administradores.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ID da entrada de configuração",
+          "description": "ID exato da entrada nativa carregada."
+        }
+      }
+    },
+    "review_native_reconciliation": {
+      "name": "Rever reconciliação nativa",
+      "description": "Consulta uma transação por resolver. Não reconcilia nem comunica com a bomba de calor. Apenas administradores.",
+      "fields": {
+        "config_entry_id": {
+          "name": "ID da entrada de configuração",
+          "description": "ID exato da entrada nativa carregada."
+        },
+        "confirmation": {
+          "name": "Confirmação explícita",
+          "description": "Confirmar esta operação administrativa."
+        }
+      }
+    }
   }
 }

@@ -38,5 +38,45 @@
     "error": {
       "invalid_native_limits": "Ungültige Grenzwerte. Beide Grenzen müssen innerhalb des dokumentierten Bereichs und der Schrittweite liegen."
     }
+  },
+  "services": {
+    "provision_native_write_journal": {
+      "name": "Natives Schreibjournal anlegen",
+      "description": "Legt das persistente Journal einmalig an. Nur Administratoren; keine Kommunikation mit der Wärmepumpe.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrags-ID",
+          "description": "Exakte ID des geladenen nativen Integrationseintrags."
+        },
+        "confirmation": {
+          "name": "Explizite Bestätigung",
+          "description": "Diesen administrativen Vorgang bestätigen."
+        }
+      }
+    },
+    "native_write_journal_status": {
+      "name": "Status des nativen Schreibjournals",
+      "description": "Liest den Journalstatus ohne Änderung. Nur Administratoren.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrags-ID",
+          "description": "Exakte ID des geladenen nativen Integrationseintrags."
+        }
+      }
+    },
+    "review_native_reconciliation": {
+      "name": "Native Transaktion prüfen",
+      "description": "Prüft eine ungeklärte Transaktion. Kein Abgleich und keine Kommunikation mit der Wärmepumpe. Nur Administratoren.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrags-ID",
+          "description": "Exakte ID des geladenen nativen Integrationseintrags."
+        },
+        "confirmation": {
+          "name": "Explizite Bestätigung",
+          "description": "Diesen administrativen Vorgang bestätigen."
+        }
+      }
+    }
   }
 }

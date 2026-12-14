@@ -38,5 +38,45 @@
     "error": {
       "invalid_native_limits": "Invalid staged limits. Supply both bounds within the documented range and increment."
     }
+  },
+  "services": {
+    "provision_native_write_journal": {
+      "name": "Provision native write journal",
+      "description": "Create the persistent journal once. Administrator only; no controller communication.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Configuration entry ID",
+          "description": "Exact ID of the loaded native integration entry."
+        },
+        "confirmation": {
+          "name": "Explicit confirmation",
+          "description": "Confirm this administrative operation."
+        }
+      }
+    },
+    "native_write_journal_status": {
+      "name": "Native write journal status",
+      "description": "Read the journal status without changing it. Administrator only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Configuration entry ID",
+          "description": "Exact ID of the loaded native integration entry."
+        }
+      }
+    },
+    "review_native_reconciliation": {
+      "name": "Review native reconciliation",
+      "description": "Inspect an unresolved transaction. Does not reconcile or communicate with the controller. Administrator only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Configuration entry ID",
+          "description": "Exact ID of the loaded native integration entry."
+        },
+        "confirmation": {
+          "name": "Explicit confirmation",
+          "description": "Confirm this administrative operation."
+        }
+      }
+    }
   }
 }

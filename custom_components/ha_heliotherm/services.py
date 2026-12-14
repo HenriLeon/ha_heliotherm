@@ -1,0 +1,111 @@
+"""Administrator-only journal actions. No native controller I/O in this module."""
+import re
+import sqlite3
+
+import voluptuous as vol
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import SupportsResponse, callback
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+
+from .const import DOMAIN, CONF_PROTOCOL, PROTOCOL_NATIVE
+from .native_write_journal import JournalBlocked
+from .native_write_runtime import NativeWriteRuntime, require_admin
+
+PROVISION = 'provision_native_write_journal'
+STATUS = 'native_write_journal_status'
+REVIEW = 'review_native_reconciliation'
+
+
+def _validate(data, *, confirmation):
+    expected = {'config_entry_id', 'confirmation'} if confirmation else {'config_entry_id'}
+    if not isinstance(data, dict) or set(data) != expected:
+        raise vol.Invalid('Supply exactly the documented fields')
+    entry_id = data['config_entry_id']
+    if type(entry_id) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', entry_id):
+        raise vol.Invalid('Invalid configuration entry ID')
+    if confirmation and data['confirmation'] is not True:
+        raise vol.Invalid('Explicit confirmation must be true')
+    return data
+
+
+def _confirmed(data):
+    return _validate(data, confirmation=True)
+
+
+def _status(data):
+    return _validate(data, confirmation=False)
+
+
+CONFIRMED_SCHEMA = vol.Schema(_confirmed)
+STATUS_SCHEMA = vol.Schema(_status)
+
+
+def _runtime(hass, entry_id):
+    """Resolve only the current loaded native entry, not a caller-supplied path."""
+    entry = hass.config_entries.async_get_entry(entry_id)
+    if (entry is None or entry.entry_id != entry_id or entry.domain != DOMAIN
+            or entry.state != ConfigEntryState.LOADED or entry.disabled_by is not None
+            or entry.data.get(CONF_PROTOCOL) != PROTOCOL_NATIVE):
+        raise ServiceValidationError('A loaded native Heliotherm configuration entry is required')
+    hub = hass.data.get(DOMAIN, {}).get(entry.data.get('name'), {}).get('hub')
+    runtime = getattr(hub, 'write_runtime', None)
+    if (getattr(hub, 'is_native', False) is not True
+            or not isinstance(runtime, NativeWriteRuntime)
+            or not runtime.matches_configuration(entry_id, entry.data.get('host'), entry.data.get('port'))):
+        raise ServiceValidationError('Native runtime is unavailable or configuration has changed')
+    return runtime
+
+
+@callback
+def async_setup_services(hass):
+    """Register once at integration setup, not for individual entries."""
+    async def resolve(call, *, confirmation):
+        # Never trust a user ID supplied in service data. Check HA context before
+        # disclosing entry existence, then recheck in the administrative method.
+        try:
+            await require_admin(hass, call.context, confirmation)
+        except PermissionError as exc:
+            raise ServiceValidationError('Active administrator and explicit confirmation required') from exc
+        return _runtime(hass, call.data['config_entry_id'])
+
+    async def provision(call):
+        runtime = await resolve(call, confirmation=call.data['confirmation'])
+        try:
+            result = await runtime.async_provision_journal(call.context, confirmation=True)
+        except FileExistsError as exc:
+            raise ServiceValidationError('Journal already exists or was previously provisioned; recreation is forbidden') from exc
+        except PermissionError as exc:
+            raise ServiceValidationError('Administrative operation not authorised') from exc
+        except (OSError, sqlite3.Error, JournalBlocked, RuntimeError) as exc:
+            raise HomeAssistantError('Journal provisioning failed or runtime is busy; inspect status before any further action') from exc
+        if result['journal_health'] != 'available':
+            raise HomeAssistantError('Journal was not verified after provisioning; do not retry or remove its files')
+        if call.return_response:
+            return result
+        return None
+
+    async def status(call):
+        runtime = await resolve(call, confirmation=True)
+        return await runtime.async_diagnostics()
+
+    async def review(call):
+        runtime = await resolve(call, confirmation=call.data['confirmation'])
+        try:
+            token, number, requested, state = await runtime.async_review_reconciliation(call.context, confirmation=True)
+        except PermissionError as exc:
+            raise ServiceValidationError('Administrative operation not authorised') from exc
+        except JournalBlocked as exc:
+            raise ServiceValidationError('No reviewable unresolved transaction or journal validation failed') from exc
+        except (OSError, sqlite3.Error, RuntimeError) as exc:
+            raise HomeAssistantError('Journal review unavailable; no reconciliation performed') from exc
+        # The token is returned only to this authenticated caller. Never publish
+        # it as an entity attribute. A review does not clear or modify the journal.
+        return {'token': token, 'parameter': f'SP {number}', 'requested_value': str(requested),
+                'transaction_state': state, 'live_reconciliation_available': False}
+
+    hass.services.async_register(DOMAIN, PROVISION, provision, schema=CONFIRMED_SCHEMA,
+                                 supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN, STATUS, status, schema=STATUS_SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN, REVIEW, review, schema=CONFIRMED_SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)

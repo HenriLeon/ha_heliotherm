@@ -64,7 +64,10 @@ def get_platforms(entry):
 
 async def async_setup(hass, config):
     """Set up the HaHeliotherm modbus component."""
-    hass.data[DOMAIN] = {}
+    from .services import async_setup_services
+
+    hass.data.setdefault(DOMAIN, {})
+    async_setup_services(hass)
     return True
 
 

@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = 'ha_heliotherm'
 REQUIRED = {'__init__.py', 'manifest.json', 'parameter_catalogue.json', 'strings.json',
-            'config_flow.py', 'native_hub.py', 'native_efficiency.py', 'translations/en.json'}
+            'config_flow.py', 'native_hub.py', 'native_efficiency.py', 'translations/en.json', 'services.py', 'services.yaml'}
 
 
 def collect(root, tag=None):
@@ -33,13 +33,13 @@ def collect(root, tag=None):
         rel = path.relative_to(base).as_posix()
         if '__pycache__' in path.parts or path.suffix == '.pyc':
             continue
-        if not (re.fullmatch(r'[a-z_]+\.py', rel) or rel in {'manifest.json', 'strings.json', 'parameter_catalogue.json'}
+        if not (re.fullmatch(r'[a-z_]+\.py', rel) or rel in {'manifest.json', 'strings.json', 'parameter_catalogue.json', 'services.yaml'}
                 or re.fullmatch(r'translations/[A-Za-z-]+\.json', rel)):
             raise ValueError(f'Unexpected integration file: {rel}')
         data = path.read_bytes().replace(b'\r\n', b'\n')
         if path.suffix == '.json':
             json.loads(data)
-        else:
+        elif path.suffix == '.py':
             ast.parse(data, filename=rel)
         files[rel] = data
     if not REQUIRED <= files.keys():

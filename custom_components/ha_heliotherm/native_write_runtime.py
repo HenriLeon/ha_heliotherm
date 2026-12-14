@@ -1,6 +1,6 @@
 """Runtime transaction/session and maintenance lifecycle, still default-deny.
 
-No HA service or live write/reconciliation session factory is registered.
+HA administrative journal actions are registered separately; no live write/reconciliation session factory is connected.
 Internal session operations are exercised only with offline/local fixtures.
 """
 import asyncio
@@ -141,11 +141,24 @@ class RuntimeWorker:
                 pass
 
 
+async def require_admin(hass, context, confirmation):
+    """Authenticate the actual HA service context, never a payload identity."""
+    if confirmation is not True:
+        raise PermissionError('Explicit administrator confirmation required')
+    actor = validate_actor(getattr(context, 'user_id', None))
+    user = await hass.auth.async_get_user(actor)
+    if (user is None or getattr(user, 'id', None) != actor
+            or getattr(user, 'is_active', False) is not True
+            or getattr(user, 'is_admin', False) is not True):
+        raise PermissionError('Active administrator required')
+    return actor
+
+
 class NativeWriteRuntime:
     """HA-facing disabled service and internal administrative primitives.
 
-    Normal setup supplies no session factory. Administrative methods have no
-    registered HA service or UI route; test injection is private and offline.
+    Normal setup supplies no session factory. Provisioning and review have
+    administrator-only HA actions; live reconciliation remains disconnected.
     """
     def __init__(self, hass, journal, *, _engine=None, _session_factory=None):
         self._hass, self._journal = hass, journal
@@ -167,15 +180,21 @@ class NativeWriteRuntime:
         authorize_write('SP',number,value)
         raise PermissionError('Physical native write transport is not connected')
 
+    def matches_configuration(self, entry_id, host, port):
+        """Reject a stale or closed runtime after endpoint or entry changes."""
+        try:
+            if type(port) not in (str, int):
+                return False
+            return not self._closed and self._journal.binding == endpoint_binding(entry_id, host, int(port))
+        except (ValueError, TypeError):
+            return False
+
     async def _require_admin(self, context, confirmation):
-        if self._closed or confirmation is not True:
-            raise PermissionError('Explicit administrator confirmation required')
-        actor = validate_actor(getattr(context, 'user_id', None))
-        user = await self._hass.auth.async_get_user(actor)
-        if (user is None or getattr(user, 'id', None) != actor
-                or getattr(user, 'is_active', False) is not True
-                or getattr(user, 'is_admin', False) is not True or self._closed):
-            raise PermissionError('Active administrator required')
+        if self._closed:
+            raise PermissionError('Runtime closed')
+        actor = await require_admin(self._hass, context, confirmation)
+        if self._closed:
+            raise PermissionError('Runtime closed')
         return actor
 
     async def async_provision_journal(self, context, *, confirmation=False):

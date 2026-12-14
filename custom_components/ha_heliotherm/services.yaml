@@ -1,0 +1,26 @@
+provision_native_write_journal:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
+    confirmation:
+      required: true
+      selector:
+        boolean:
+native_write_journal_status:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
+review_native_reconciliation:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
+    confirmation:
+      required: true
+      selector:
+        boolean:
