@@ -14,8 +14,8 @@ class TransactionTests(unittest.TestCase):
 
     def test_confirmed(self):
         f,s = self.setup_fake()
-        r = s.execute(*A, 20.1)
-        self.assertEqual((r.outcome,r.previous,r.requested,r.observed), (Outcome.CONFIRMED,20,Decimal('20.1'),Decimal('20.1')))
+        r = s.execute(*A, 20.5)
+        self.assertEqual((r.outcome,r.previous,r.requested,r.observed), (Outcome.CONFIRMED,20,Decimal('20.5'),Decimal('20.5')))
         self.assertEqual(f.events,[('read',A),('write',A),('readback',A)])
 
     def test_unchanged(self):
@@ -32,7 +32,7 @@ class TransactionTests(unittest.TestCase):
 
     def test_invalid_requests(self):
         f,s = self.setup_fake()
-        for args in ((*A,22.1),(*A,20.15),(*A,True),('SP',83,50),('SP',415,0)):
+        for args in ((*A,22.1),(*A,20.15),(*A,20.1),(*A,True),('SP',83,50),('SP',415,0)):
             self.assertEqual(s.execute(*args).outcome,Outcome.REJECTED)
         self.assertEqual(f.events,[])
 
