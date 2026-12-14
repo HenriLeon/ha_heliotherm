@@ -24,3 +24,20 @@ review_native_reconciliation:
       required: true
       selector:
         boolean:
+supervised_sp69_test:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
+    confirmation:
+      required: true
+      selector:
+        boolean:
+    direction:
+      required: true
+      selector:
+        select:
+          options:
+            - increase
+            - restore
