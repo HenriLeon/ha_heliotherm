@@ -27,6 +27,7 @@ COMMANDS = (
     ("test_native_runtime_completion.py",),
     ("test_native_admin_services.py",),
     ("test_native_marker.py",),
+    ("test_native_firmware.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 
