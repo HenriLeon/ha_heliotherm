@@ -35,7 +35,7 @@ class ConfigurationTests(unittest.TestCase):
     def test_stage_explicit_limits(self):
         preview, selected = staged_configuration(configured())
         self.assertTrue(preview)
-        self.assertEqual(preview_bounds(69, selected), (18, 22, .1))
+        self.assertEqual(preview_bounds(69, selected), (18, 22, .5))
         self.assertEqual(preview_bounds(71, selected), (1, 10, 1))
 
     def test_negative_bounds(self):
@@ -43,7 +43,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(preview_bounds(72, selected), (-5, -2, 1))
 
     def test_invalid_bounds(self):
-        for low, high in [('',''), ('18',''), ('22','18'), ('9','22'), ('18','26'), ('18.01','22'), ('NaN','22'), ('18','Infinity'), (18,'22'), ('1'*25,'22')]:
+        for low, high in [('',''), ('18',''), ('22','18'), ('9','22'), ('18','26'), ('18.01','22'), ('18.1','22'), ('NaN','22'), ('18','Infinity'), (18,'22'), ('1'*25,'22')]:
             with self.subTest(low=low, high=high), self.assertRaises(ValueError):
                 staged_configuration(configured(69, low, high))
 
@@ -65,7 +65,7 @@ class ConfigurationTests(unittest.TestCase):
                 deny_change(n,v)
 
     def test_invalid_observed_values(self):
-        for v in (None,True,'20',float('nan'),26,20.01):
+        for v in (None,True,'20',float('nan'),26,20.01,20.1):
             self.assertIsNone(observed_value(69,v))
         self.assertEqual(observed_value(69,20),20)
 
@@ -92,7 +92,7 @@ class PreviewTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(e._attr_entity_registry_enabled_default)
             self.assertFalse(e.extra_state_attributes['write_authorized'])
         room=next(e for e in entities if e._parameter.number==69)
-        self.assertEqual((room._attr_native_min_value,room._attr_native_max_value,room._attr_native_step),(18,22,.1))
+        self.assertEqual((room._attr_native_min_value,room._attr_native_max_value,room._attr_native_step),(18,22,.5))
         self.assertEqual(room._attr_native_unit_of_measurement,'°C')
 
     async def test_setters_fail_without_io(self):
