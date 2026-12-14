@@ -205,19 +205,20 @@ class RuntimeJournal:
             None if observed is None else str(observed), event, outcome,
             datetime.now(timezone.utc).isoformat(), reason))
 
-    def execute_reserved(self, number, requested, operation):
+    def execute_reserved(self, number, requested, operation, *, actor=None):
         """Internal transaction primitive; caller must own engine lock and authorize.
 
         The reservation is durable before invoking operation. No automatic
         recovery/reconciliation; unknown exceptions leave a pending record.
         """
         requested = validate_candidate('SP',number,requested)
+        reason = '' if actor is None else json.dumps({'actor':validate_actor(actor)},separators=(',',':'))
         token = uuid4().hex
         with self._transaction() as db:
             if self._state(db)[3] != 'clear':
                 raise JournalBlocked('Reconciliation required')
             db.execute("UPDATE state SET token=?,number=?,requested=?,status='pending' WHERE singleton=1", (token,number,str(requested)))
-            self._append(db,token,number,requested,'reserved','pending')
+            self._append(db,token,number,requested,'reserved','pending',reason=reason)
         with self._transaction() as db:
             row = self._state(db)
             if row != (token,number,str(requested),'pending'):
