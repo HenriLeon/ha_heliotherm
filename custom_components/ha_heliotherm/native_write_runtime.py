@@ -11,10 +11,11 @@ from time import monotonic
 from .native_write_policy import authorize_write, validate_installation_candidate
 from .native_write_journal import (RuntimeJournal, endpoint_binding, Outcome, Result,
                                    unknown_snapshot, validate_actor)
-from .native_write_transport import BoundedNativeSession
+from .native_write_transport import BoundedNativeSession, NativeFrameCodec, open_bounded_session
+from .native_control_preview import staged_configuration
 
 
-def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic, supervised_previous=None):
+def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic, supervised_previous=None, actor=None):
     """Internal transaction core, NOT a public authorization boundary.
 
     Future live callers must separately authorize. The HA setter never calls
@@ -75,7 +76,7 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
                 if type(session) is BoundedNativeSession:
                     session.close()
 
-        return journal.execute_reserved(number, requested, operation)
+        return journal.execute_reserved(number, requested, operation, actor=actor) if actor is not None else journal.execute_reserved(number, requested, operation)
 
 
 def _reconcile_candidate(engine, journal, session_factory, token, reviewed_value, actor, *, clock=monotonic):
@@ -188,16 +189,37 @@ class NativeWriteRuntime:
         self.diagnostics = unknown_snapshot('not_checked')
 
     @classmethod
-    def create(cls,hass,entry_id,host,port):
+    def create(cls,hass,entry_id,host,port, *, engine=None):
         if not isinstance(entry_id,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',entry_id):
             raise ValueError('Invalid entry identifier')
         path = hass.config.path('.storage',f'ha_heliotherm_native_write_{entry_id}.sqlite3')
-        return cls(hass,RuntimeJournal(path,endpoint_binding(entry_id,host,port)))
+        runtime = cls(hass,RuntimeJournal(path,endpoint_binding(entry_id,host,port)), _engine=engine)
+        runtime._supervised_endpoint = (entry_id, host, port)
+        return runtime
 
     async def async_request_change(self, number, value):
         # The HA write path deliberately has no worker or transport call.
         authorize_write('SP',number,value)
         raise PermissionError('Physical native write transport is not connected')
+
+    async def async_supervised_sp69(self, context, entry, direction, *, confirmation=False):
+        """One administrator-confirmed test; no general-purpose setter."""
+        actor = await self._require_admin(context, confirmation)
+        if direction not in ('increase', 'restore') or self._engine is None:
+            raise PermissionError('Supervised SP69 test unavailable')
+        endpoint = getattr(self, '_supervised_endpoint', None)
+        if endpoint is None or not self.matches_configuration(entry.entry_id, entry.data.get('host'), entry.data.get('port')):
+            raise PermissionError('Configuration changed')
+        preview, selected = staged_configuration(entry.data)
+        if not preview or selected.get(69) != (20, 20.5):
+            raise PermissionError('Explicit SP69 staging with exact test bounds required')
+        previous, target = (20, 20.5) if direction == 'increase' else (20.5, 20)
+        def operation():
+            codec = NativeFrameCodec.from_installed()
+            return _execute_candidate(self._engine, self._journal,
+                lambda deadline: open_bounded_session(endpoint[1], endpoint[2], codec, deadline),
+                69, target, (20,20.5), supervised_previous=previous, actor=actor)
+        return await self._worker.run(operation)
 
     def matches_configuration(self, entry_id, host, port):
         """Reject a stale or closed runtime after endpoint or entry changes."""
