@@ -3,11 +3,12 @@ from decimal import Decimal, InvalidOperation
 from .native_write_policy import CANDIDATES, validate_installation_candidate, validate_candidate, authorize_write
 
 PREVIEW = 'native_control_preview'
+CUSTOMER_SP69 = 'native_enable_customer_sp69'
 NUMBERS = (69, 71, 72)
 
 
 def defaults():
-    fields = {PREVIEW: False}
+    fields = {PREVIEW: False, CUSTOMER_SP69: False}
     for n in NUMBERS:
         fields.update({f'native_stage_{n}': False, f'native_min_{n}': '', f'native_max_{n}': ''})
     return fields
@@ -35,7 +36,17 @@ def staged_configuration(data):
             raise ValueError('Invalid installation limits') from exc
         if enabled:
             selected[n] = limits
+    if type(fields[CUSTOMER_SP69]) is not bool:
+        raise ValueError('Invalid customer control setting')
+    if fields[CUSTOMER_SP69] and (not fields[PREVIEW] or 69 not in selected):
+        raise ValueError('Customer SP69 requires explicit staging')
     return fields[PREVIEW], selected
+
+def customer_sp69_limits(data):
+    preview, selected = staged_configuration(data)
+    if preview and data.get(CUSTOMER_SP69, False) is True:
+        return selected.get(69)
+    return None
 
 
 def preview_bounds(number, selected):
