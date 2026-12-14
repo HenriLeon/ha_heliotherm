@@ -83,9 +83,7 @@ class NativeFrameCodec:
         if self._body(frame) != 'OK':
             raise ValueError('Unverified session acknowledgement')
 
-    def response(self, frame, number):
-        if type(number) is not int or number not in IDENTITIES:
-            raise ValueError('Unverified parameter address')
+    def _parameter_fields(self, frame):
         body = self._body(frame)
         if not body.startswith('SP,'):
             raise ValueError('Invalid response envelope')
@@ -95,6 +93,35 @@ class NativeFrameCodec:
             if not sep or not val or key in fields:
                 raise ValueError('Malformed response field')
             fields[key] = val
+        return fields
+
+    def firmware_request(self):
+        """Read-only compatibility probe; not a write candidate."""
+        frame = self._create('SP,NR=9')
+        if type(frame) not in (bytes, bytearray) or not 1 <= len(frame) <= 263:
+            raise ValueError('Invalid native request frame')
+        return bytes(frame)
+
+    def firmware_response(self, frame):
+        """Match recorded SP9 metadata, not a unique physical identity.
+
+        VAL semantics are unverified; require a bounded integer representation
+        without interpreting it as an identity or authorization credential.
+        """
+        fields = self._parameter_fields(frame)
+        expected = {'NR':'9', 'ID':'9', 'NAME':'3.1.5', 'LEN':'4',
+                    'TP':'0', 'BIT':'0', 'MIN':'0', 'MAX':'0',
+                    'WR':'0', 'US':'1'}
+        if fields.keys() != FIELDS or any(fields[k] != v for k,v in expected.items()):
+            raise ValueError('Unverified firmware compatibility')
+        if not re.fullmatch(r'-?[0-9]{1,10}', fields['VAL']):
+            raise ValueError('Invalid firmware value representation')
+        return fields['NAME']
+
+    def response(self, frame, number):
+        if type(number) is not int or number not in IDENTITIES:
+            raise ValueError('Unverified parameter address')
+        fields = self._parameter_fields(frame)
         name, bit = IDENTITIES[number]
         if fields.keys() != FIELDS or any(fields[k] != v for k,v in {
             'NR': str(number), 'ID': str(number), 'NAME': name,
@@ -144,6 +171,10 @@ class BoundedNativeExchange:
     def exchange(self, number, *, value=None, deadline):
         return self._exchange(lambda: self._codec.request(number, value),
                               lambda frame: self._codec.response(frame, number), deadline)
+
+    def firmware(self, *, deadline):
+        return self._exchange(self._codec.firmware_request,
+                              self._codec.firmware_response, deadline)
 
     def session_command(self, command, *, deadline):
         return self._exchange(lambda: self._codec.session_request(command),
@@ -220,6 +251,18 @@ class BoundedNativeSession:
                 raise RuntimeError('No active native session')
             try:
                 return self._exchange.exchange(number, value=value, deadline=self._deadline)
+            except BaseException:
+                self._state = 'closed'
+                self._exchange.close()
+                raise
+
+    def firmware(self):
+        """Offline compatibility primitive; no physical identity assertion."""
+        with self._lock:
+            if self._state != 'active':
+                raise RuntimeError('No active native session')
+            try:
+                return self._exchange.firmware(deadline=self._deadline)
             except BaseException:
                 self._state = 'closed'
                 self._exchange.close()
