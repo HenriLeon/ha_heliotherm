@@ -1,0 +1,28 @@
+# HaHeliotherm — project master plan
+
+Checkpoint: 14 December 2026. This document consolidates recovered decisions from 13 December, the existing ROADMAP.md and explicitly agreed updates on 14 December. It is not a verbatim or exhaustive recovery of the earlier conversation.
+
+## Original development agenda
+
+- dev.3: native read-only monitoring, catalogue, parameter interpretation, performance, stability and existing Modbus regression.
+- dev.4: explicitly enabled, individually validated customer-level writable parameters; default read-only. Complete the customer controls before expanding to specialist controls.
+- dev.5: specialist controls with backend-enforced authorization, protected temporary unlock, timeout, rate limiting, audit and confirmation where appropriate. Preserve the manufacturer's access distinctions; do not assume SP/MP or WR flags establish access levels.
+- Release only after combined live acceptance, stability, documentation, licence/attribution and packaging checks. The possible 1 January 2027 Brainhack monitoring cutover is conditional on reliability, not a public release deadline. Preserve Brainhack and its historical data.
+
+## Customer-level scope
+
+SP69 Raum Soll: 10–25 °C documented range; 0.5 °C physical adjustment increment confirmed 14 December (supersedes earlier 0.1 assumption). SP71 and SP72: customer-access offsets, 1 K increment. Heating curve submenu is customer-access; individually establish address mapping, increments, bounds and semantics before approving any controls. DHW customer setpoint SP83 remains pending dependency validation; SP347 WW Max is specialist-protected. Consult original Brötje manuals 7709621-06 and 7709620-05. Unknown, sensitive, reset and safety-critical settings remain excluded from remote writes.
+
+## Architecture decision, 14 December
+
+Dedicated transparent RS232/TCP gateway, one gateway physically connected to one controller. No mandatory heat pump serial number, SP3, WNA-ID or unique hardware fingerprint. SP3 diagnostic is optional and private; a zero value cannot identify a device and must not be changed for integration purposes. Bind opt-in to configured endpoint; require reauthorization on endpoint changes. SP9 is firmware compatibility only. Controlled network access and exclusive serial ownership are installation prerequisites. This is not device authentication or replay protection; wrong endpoint and physical reconnection risks remain. Retain strict framing, metadata checks, bounded sessions, installation limits, pre-read/readback, serialized polling, persistent journal and no automatic write retries. A HA PIN cannot protect direct raw gateway access.
+
+## Current checkpoints
+
+Operational Sprint 4: native-tcp-sprint4, 9991740a5e3880becbb490015b87e8148452904c; deployment accepted 14 December, writes disabled, journal clear. Development native-tcp-sprint5 at 973f717 before this document: physical read-only framing verified, SP69 manual A/B/A freshness experiment passed, half-degree correction and full Windows regression accepted, optional SP3 probe offline 12/12 passed; physical Liegenschaft displayed zero and probe correctly rejected before I/O. See NATIVE_PHYSICAL_CAPTURE.md. No physical native setter has been tested. Live reconciliation and writes remain disabled.
+
+## Next implementation package (dev.4)
+
+Review existing runtime and journal wiring against the agreed endpoint-based policy. Resolve remaining gateway fault/buffering safeguards and authorize only a narrowly bounded SP69 supervised test, with explicit confirmation, pre-read and independent readback, physical display check and separately authorized restoration. Do not enable other candidates by association. Once accepted, implement customer-level HA controls with backend checks; expand parameter by parameter. No new development-version roadmap is implied by internal sprint numbering.
+
+Recovered earlier agenda is incomplete; further recovered decisions should be appended or reconciled explicitly, not silently invented.
