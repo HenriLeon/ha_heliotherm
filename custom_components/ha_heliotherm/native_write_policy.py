@@ -12,7 +12,7 @@ class Candidate:
 
 
 CANDIDATES = MappingProxyType({
-    ('SP', 69): Candidate(Decimal('10'), Decimal('25'), Decimal('0.1')),
+    ('SP', 69): Candidate(Decimal('10'), Decimal('25'), Decimal('0.5')),
     ('SP', 71): Candidate(Decimal('1'), Decimal('10'), Decimal('1')),
     ('SP', 72): Candidate(Decimal('-10'), Decimal('-1'), Decimal('1')),
 })
