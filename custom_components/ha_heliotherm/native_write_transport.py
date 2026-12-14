@@ -57,9 +57,7 @@ class NativeFrameCodec:
             raise ValueError('Invalid native request frame')
         return bytes(frame)
 
-    def response(self, frame, number):
-        if type(number) is not int or number not in IDENTITIES:
-            raise ValueError('Unverified parameter address')
+    def _body(self, frame):
         if type(frame) is not bytes or not 8 <= len(frame) <= 263:
             raise ValueError('Invalid frame length')
         header, length = frame[:6], frame[6]
@@ -69,10 +67,28 @@ class NativeFrameCodec:
         if frame[-1] != self._checksum(header, self._correct_length(length), payload):
             raise ValueError('Invalid native checksum')
         body = payload.decode('ascii')
-        if not body.startswith('~SP,') or not body.endswith(';\r\n'):
+        if not body.startswith('~') or not body.endswith(';\r\n'):
+            raise ValueError('Invalid response envelope')
+        return body[1:-3]
+
+    def session_request(self, command):
+        if command not in ('LIN', 'LOUT'):
+            raise ValueError('Unsupported session command')
+        return bytes(self._create(command))
+
+    def session_response(self, frame):
+        # Stricter than library prefix regex; physical response not yet captured.
+        if self._body(frame) != 'OK':
+            raise ValueError('Unverified session acknowledgement')
+
+    def response(self, frame, number):
+        if type(number) is not int or number not in IDENTITIES:
+            raise ValueError('Unverified parameter address')
+        body = self._body(frame)
+        if not body.startswith('SP,'):
             raise ValueError('Invalid response envelope')
         fields = {}
-        for item in body[4:-3].split(','):
+        for item in body[3:].split(','):
             key, sep, val = item.partition('=')
             if not sep or not val or key in fields:
                 raise ValueError('Malformed response field')
@@ -124,13 +140,21 @@ class BoundedNativeExchange:
         return bytes(data)
 
     def exchange(self, number, *, value=None, deadline):
+        return self._exchange(lambda: self._codec.request(number, value),
+                              lambda frame: self._codec.response(frame, number), deadline)
+
+    def session_command(self, command, *, deadline):
+        return self._exchange(lambda: self._codec.session_request(command),
+                              self._codec.session_response, deadline)
+
+    def _exchange(self, build, parse, deadline):
         if not self._lock.acquire(blocking=False):
             raise RuntimeError('Concurrent stream use')
         try:
             if self.closed:
                 raise IOError('Native stream quarantined')
             try:
-                request = self._codec.request(number, value)
+                request = build()
                 self._stream.settimeout(self._remaining(deadline))
                 count = self._stream.send(request)  # exactly one send invocation
                 self._remaining(deadline)
@@ -140,7 +164,7 @@ class BoundedNativeExchange:
                 if prefix[:6] != NORMAL or not prefix[6]:
                     raise ValueError('Unsupported native response header or length')
                 frame = prefix + self._read_exact(prefix[6]+1, deadline)
-                result = self._codec.response(frame, number)
+                result = parse(frame)
                 self._remaining(deadline)
                 return result
             except BaseException:
@@ -160,3 +184,56 @@ class BoundedNativeExchange:
     def close(self):
         with self._lock:
             self._close()
+
+
+class BoundedNativeSession:
+    """Single-use login/parameter/logout lifecycle on an already-open exchange.
+
+    No connection factory, reconnect or implicit retry. Caller owns the engine
+    lock. Explicit finish is required; close only aborts the stream.
+    """
+    def __init__(self, exchange, deadline):
+        if type(exchange) is not BoundedNativeExchange:
+            raise TypeError('Expected bounded exchange')
+        self._exchange = exchange
+        self._deadline = deadline
+        self._state = 'new'
+        self._lock = threading.Lock()
+
+    def login(self):
+        with self._lock:
+            if self._state != 'new':
+                raise RuntimeError('Session already used')
+            try:
+                self._exchange.session_command('LIN', deadline=self._deadline)
+                self._state = 'active'
+            except BaseException:
+                self._state = 'closed'
+                self._exchange.close()
+                raise
+
+    def exchange(self, number, *, value=None):
+        with self._lock:
+            if self._state != 'active':
+                raise RuntimeError('No active native session')
+            try:
+                return self._exchange.exchange(number, value=value, deadline=self._deadline)
+            except BaseException:
+                self._state = 'closed'
+                self._exchange.close()
+                raise
+
+    def finish(self):
+        with self._lock:
+            if self._state != 'active':
+                raise RuntimeError('No active native session')
+            try:
+                self._exchange.session_command('LOUT', deadline=self._deadline)
+            finally:
+                self._state = 'closed'
+                self._exchange.close()
+
+    def close(self):
+        with self._lock:
+            self._state = 'closed'
+            self._exchange.close()
