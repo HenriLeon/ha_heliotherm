@@ -1,64 +1,156 @@
-"""Runtime lifecycle and reserved transaction core; no live write session factory.
+"""Runtime transaction/session and maintenance lifecycle, still default-deny.
 
-HA requests unconditionally deny before communication or journal mutation.
-The internal transaction core is exercised with offline streams only.
+No HA service or live write/reconciliation session factory is registered.
+Internal session operations are exercised only with offline/local fixtures.
 """
 import asyncio
+from functools import partial
 import re
 from time import monotonic
 
 from .native_write_policy import authorize_write, validate_installation_candidate
-from .native_write_journal import RuntimeJournal, endpoint_binding, Outcome, Result, unknown_snapshot
-from .native_write_transport import BoundedNativeExchange
+from .native_write_journal import (RuntimeJournal, endpoint_binding, Outcome, Result,
+                                   unknown_snapshot, validate_actor)
+from .native_write_transport import BoundedNativeSession
 
 
 def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic):
-    """Internal acceptance-test core, NOT a public authorization boundary.
+    """Internal transaction core, NOT a public authorization boundary.
 
-    A future approved runtime caller must authorize before reaching this core.
-    No live session factory or call path from HA exists in this candidate.
+    Future live callers must separately authorize. The HA setter never calls
+    this function. The engine lock spans reservation, session and final commit.
     """
     requested = validate_installation_candidate('SP', number, value, limits)
     with engine.exclusive_session() as acquired:
         if not acquired:
             raise RuntimeError('Communication occupied')
-        deadline = clock()+15
+        deadline = clock() + 15
+
         def operation():
-            session = old = None
+            session = old = observed = None
             attempted = False
             try:
                 if clock() >= deadline:
                     raise TimeoutError('Expired before session')
                 session = session_factory(deadline)
-                if type(session) is not BoundedNativeExchange:
-                    raise TypeError('Expected bounded native exchange')
-                pre = session.exchange(number, deadline=deadline)
+                if type(session) is not BoundedNativeSession or session._deadline != deadline:
+                    raise TypeError('Expected single-use bounded native session')
+                session.login()
+                pre = session.exchange(number)
                 old = pre.value
                 if not pre.lower <= requested <= pre.upper:
-                    raise ValueError('Outside controller limits')
+                    session.finish()
+                    return Result(Outcome.REJECTED, old, requested, reason='Outside controller limits')
                 if old == requested:
-                    return Result(Outcome.UNCHANGED,old,requested,old)
-                # Conservative: anything after this point can be uncertain.
+                    session.finish()
+                    return Result(Outcome.UNCHANGED, old, requested, old)
+                # Anything after this point can be uncertain, including logout.
                 attempted = True
-                ack = session.exchange(number,value=requested,deadline=deadline)
-                back = session.exchange(number,deadline=deadline)
-                if (pre.lower,pre.upper) != (ack.lower,ack.upper) or (pre.lower,pre.upper) != (back.lower,back.upper):
+                ack = session.exchange(number, value=requested)
+                back = session.exchange(number)
+                observed = back.value
+                if (pre.lower, pre.upper) != (ack.lower, ack.upper) or (pre.lower, pre.upper) != (back.lower, back.upper):
                     raise ValueError('Controller limits changed')
+                session.finish()
                 if ack.value != requested or back.value != requested:
-                    return Result(Outcome.MISMATCH,old,requested,back.value)
-                return Result(Outcome.CONFIRMED,old,requested,back.value)
+                    return Result(Outcome.MISMATCH, old, requested, observed)
+                return Result(Outcome.CONFIRMED, old, requested, observed)
             except Exception as exc:
-                return Result(Outcome.UNCERTAIN if attempted else Outcome.REJECTED,old,requested,reason=type(exc).__name__)
+                return Result(Outcome.UNCERTAIN if attempted else Outcome.REJECTED,
+                              old, requested, observed, reason=type(exc).__name__)
             finally:
-                if type(session) is BoundedNativeExchange:
+                if type(session) is BoundedNativeSession:
                     session.close()
-        return journal.execute_reserved(number,requested,operation)
+
+        return journal.execute_reserved(number, requested, operation)
+
+
+def _reconcile_candidate(engine, journal, session_factory, token, reviewed_value, actor, *, clock=monotonic):
+    """Fresh read-only session under the same lock; offline fixtures only for now."""
+    validate_actor(actor)
+    with engine.exclusive_session() as acquired:
+        if not acquired:
+            raise RuntimeError('Communication occupied')
+        deadline = clock() + 15
+
+        def readback(number):
+            if clock() >= deadline:
+                raise TimeoutError('Expired before reconciliation session')
+            session = session_factory(deadline)
+            if type(session) is not BoundedNativeSession:
+                raise TypeError('Expected single-use bounded native session')
+            try:
+                if session._deadline != deadline:
+                    raise ValueError('Mismatched session deadline')
+                session.login()
+                value = session.exchange(number).value  # never a setter
+                session.finish()
+                return value
+            finally:
+                session.close()
+
+        return journal.reconcile(token, reviewed_value, actor, readback)
+
+
+class RuntimeWorker:
+    """One cancellation-safe executor operation, no queue or implicit retry."""
+    def __init__(self, hass):
+        self._hass = hass
+        self.active = None
+        self.closed = False
+        self.last_result = None
+
+    @staticmethod
+    def _invoke(operation, expires):
+        if monotonic() >= expires:
+            raise TimeoutError('Expired before worker start')
+        return operation()
+
+    async def _publish(self, operation, expires):
+        try:
+            result = await self._hass.async_add_executor_job(self._invoke, operation, expires)
+            self.last_result = result
+            return result
+        finally:
+            self.active = None
+
+    @staticmethod
+    def _consume(task):
+        if not task.cancelled():
+            task.exception()
+
+    async def run(self, operation, *, start_timeout=5):
+        if self.closed or self.active is not None:
+            raise RuntimeError('Runtime worker closed or busy')
+        if type(start_timeout) not in (int, float) or not 0 < start_timeout <= 60:
+            raise ValueError('Invalid worker start timeout')
+        self.last_result = None
+        task = asyncio.create_task(self._publish(operation, monotonic()+start_timeout))
+        self.active = task
+        task.add_done_callback(self._consume)
+        return await asyncio.shield(task)
+
+    async def shutdown(self):
+        self.closed = True
+        if self.active is not None:
+            try:
+                await asyncio.shield(self.active)
+            except Exception:
+                # A failed operation is not a reason to prevent normal unload.
+                # Its persistent pending record, if any, remains untouched.
+                pass
 
 
 class NativeWriteRuntime:
-    """HA-facing disabled service and read-only journal snapshot lifecycle."""
-    def __init__(self, hass, journal):
+    """HA-facing disabled service and internal administrative primitives.
+
+    Normal setup supplies no session factory. Administrative methods have no
+    registered HA service or UI route; test injection is private and offline.
+    """
+    def __init__(self, hass, journal, *, _engine=None, _session_factory=None):
         self._hass, self._journal = hass, journal
+        self._engine, self._session_factory = _engine, _session_factory
+        self._worker = RuntimeWorker(hass)
         self._active = None
         self._closed = False
         self.diagnostics = unknown_snapshot('not_checked')
@@ -71,34 +163,63 @@ class NativeWriteRuntime:
         return cls(hass,RuntimeJournal(path,endpoint_binding(entry_id,host,port)))
 
     async def async_request_change(self, number, value):
-        # This is the only HA-facing write request method. Staging is not approval.
+        # The HA write path deliberately has no worker or transport call.
         authorize_write('SP',number,value)
         raise PermissionError('Physical native write transport is not connected')
+
+    async def _require_admin(self, context, confirmation):
+        if self._closed or confirmation is not True:
+            raise PermissionError('Explicit administrator confirmation required')
+        actor = validate_actor(getattr(context, 'user_id', None))
+        user = await self._hass.auth.async_get_user(actor)
+        if (user is None or getattr(user, 'id', None) != actor
+                or getattr(user, 'is_active', False) is not True
+                or getattr(user, 'is_admin', False) is not True or self._closed):
+            raise PermissionError('Active administrator required')
+        return actor
+
+    async def async_provision_journal(self, context, *, confirmation=False):
+        """Explicit first creation, no overwrite or controller communication."""
+        actor = await self._require_admin(context, confirmation)
+        await self._worker.run(partial(self._journal.provision_once, actor))
+        # Do not return an earlier in-flight snapshot of the missing database.
+        if self._active is not None:
+            await asyncio.shield(self._active)
+        return await self.async_diagnostics()
+
+    async def async_review_reconciliation(self, context, *, confirmation=False):
+        await self._require_admin(context, confirmation)
+        return await self._worker.run(self._journal.reconciliation_record)
+
+    async def async_reconcile(self, context, token, reviewed_value, *, confirmation=False):
+        """Authenticated internal review; normal HA runtime has no transport."""
+        actor = await self._require_admin(context, confirmation)
+        if self._engine is None or self._session_factory is None:
+            raise PermissionError('Physical reconciliation transport is not connected')
+        return await self._worker.run(partial(_reconcile_candidate, self._engine,
+                                             self._journal, self._session_factory,
+                                             token, reviewed_value, actor))
 
     async def _refresh(self):
         try:
             try:
                 self.diagnostics = await self._hass.async_add_executor_job(self._journal.snapshot)
             except Exception:
-                self.diagnostics = unknown_snapshot("unavailable")
+                self.diagnostics = unknown_snapshot('unavailable')
             return dict(self.diagnostics)
         finally:
             self._active = None
-
-    @staticmethod
-    def _consume(task):
-        if not task.cancelled():
-            task.exception()
 
     async def async_diagnostics(self):
         if self._closed:
             return unknown_snapshot('closed')
         if self._active is None or self._active.done():
             self._active = asyncio.create_task(self._refresh())
-            self._active.add_done_callback(self._consume)
+            self._active.add_done_callback(RuntimeWorker._consume)
         return await asyncio.shield(self._active)
 
     async def async_shutdown(self):
         self._closed = True
+        await self._worker.shutdown()
         if self._active is not None:
             await asyncio.shield(self._active)

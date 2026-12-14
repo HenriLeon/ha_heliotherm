@@ -127,6 +127,13 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         native = self.config_entry.data.get(CONF_PROTOCOL, DEFAULT_PROTOCOL) == PROTOCOL_NATIVE
         if user_input is not None:
             if native:
+                # Optional text fields can be omitted by the HA frontend when cleared.
+                # Never silently retain an old limit in that case.
+                user_input = {
+                    **{key: default for key, default in preview_defaults().items()
+                       if isinstance(default, str)},
+                    **user_input,
+                }
                 try:
                     staged_configuration({**self.config_entry.data, **user_input})
                 except ValueError:
@@ -165,5 +172,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 fields[vol.Required(key, default=self.config_entry.data.get(key, default))] = vol.All(vol.Coerce(int), vol.Range(min=low, max=high))
             for key, default in preview_defaults().items():
                 value = (user_input or {}).get(key, self.config_entry.data.get(key, default))
-                fields[vol.Required(key, default=value)] = bool if type(default) is bool else cv.string
+                if type(default) is bool:
+                    fields[vol.Required(key, default=value)] = bool
+                else:
+                    # Suggested values are UI hints, not schema defaults.
+                    fields[vol.Optional(key, description={"suggested_value": value})] = cv.string
         return self.async_show_form(step_id="init", data_schema=vol.Schema(fields), errors=errors)

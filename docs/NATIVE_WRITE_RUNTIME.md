@@ -1,5 +1,7 @@
 # Dev.4 Sprint 2 — runtime foundation (read-only HA candidate)
 
+> Historical checkpoint: see [Sprint 2B.2 runtime completion](NATIVE_RUNTIME_COMPLETION.md) for the updated implementation and remaining acceptance gates.
+
 Baseline: Sprint 1, commit `c9b82bd`. This package is a runtime foundation,
 not authorisation for physical native writes. The existing native polling and
 Modbus paths are retained. The approved native write whitelist is empty.

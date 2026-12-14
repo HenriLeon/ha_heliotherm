@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from test_native_control_preview import configured, build_status, build_previews, HAError
 import test_native_hub as hub_tests
-from _heliotherm_polling_test.native_write_transport import NativeFrameCodec, BoundedNativeExchange, NORMAL, IDENTITIES
+from _heliotherm_polling_test.native_write_transport import NativeFrameCodec, BoundedNativeExchange, BoundedNativeSession, NORMAL, IDENTITIES
 from _heliotherm_polling_test.native_write_journal import RuntimeJournal, endpoint_binding, Outcome, Result, JournalBlocked
 from _heliotherm_polling_test.native_write_runtime import NativeWriteRuntime, _execute_candidate
 
@@ -33,6 +33,11 @@ def frame(value='20.0', *, number=69, low=None, high=None, header=NORMAL, change
         body=change(body)
     payload=('~'+body+';\r\n').encode('ascii')
     return header+bytes([len(payload)])+payload+bytes([checksum(header,len(payload),payload)])
+
+
+def session_ack(body='OK'):
+    payload = ('~'+body+';\r\n').encode('ascii')
+    return NORMAL + bytes([len(payload)]) + payload + bytes([checksum(NORMAL,len(payload),payload)])
 
 
 class Stream:
@@ -122,44 +127,48 @@ class JournalAndCoreTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.path=Path(self.tmp.name)/'journal.sqlite3';self.binding=endpoint_binding('entry','offline',502)
-        self.journal=RuntimeJournal.initialize(self.path,self.binding)
+        self.journal=RuntimeJournal.initialize(self.path,self.binding,actor="test_admin")
         self.hub,self.hp=hub_tests.HubTests().make_hub(); self.engine=self.hub._engine
     def execute(self, replies, *, short_at=None, fail_at=None, value=20.5, limits=(18,22)):
-        s=Stream(replies,short_at=short_at,fail_at=fail_at)
+        # Existing scenarios now exercise login and logout too. Parameter-level
+        # failure indexes are offset by the single login request.
+        s=Stream([session_ack(), *replies, session_ack()],
+                 short_at=None if short_at is None else short_at+1,
+                 fail_at=None if fail_at is None else fail_at+1)
         def factory(deadline):
             # reservation must exist before any stream opens.
             # Separate read-only connection sees committed pending even during transaction.
             self.assertEqual(self.journal.snapshot()['transaction_state'],'pending')
             self.assertEqual(self.engine.poll().status,'skipped')
-            return BoundedNativeExchange(s,CODEC)
+            return BoundedNativeSession(BoundedNativeExchange(s,CODEC),deadline)
         result=_execute_candidate(self.engine,self.journal,factory,69,value,limits)
         return result,s
     def test_confirmed_and_reopen(self):
         r,s=self.execute([frame(),frame('20.5'),frame('20.5')])
         self.assertEqual(r.outcome,Outcome.CONFIRMED)
-        self.assertEqual(s.sent,[b'SP,NR=69',b'SP,NR=69,VAL=20.5',b'SP,NR=69'])
+        self.assertEqual(s.sent,[b'LIN',b'SP,NR=69',b'SP,NR=69,VAL=20.5',b'SP,NR=69',b'LOUT'])
         self.assertTrue(s.closed)
         snap=RuntimeJournal(self.path,self.binding).snapshot()
         self.assertEqual(snap['confirmed'],1);self.assertEqual(snap['reserved'],1)
         self.assertFalse(snap['reconciliation_required']);self.assertEqual(snap['last_confirmed_parameter'],69)
     def test_unchanged(self):
         r,s=self.execute([frame()],value=20)
-        self.assertEqual(r.outcome,Outcome.UNCHANGED);self.assertEqual(len(s.sent),1)
+        self.assertEqual(r.outcome,Outcome.UNCHANGED);self.assertEqual(s.sent,[b'LIN',b'SP,NR=69',b'LOUT'])
     def test_failed_pre_read(self):
         r,s=self.execute([b''])
-        self.assertEqual(r.outcome,Outcome.REJECTED);self.assertEqual(len(s.sent),1)
+        self.assertEqual(r.outcome,Outcome.REJECTED);self.assertNotIn(b'SP,NR=69,VAL=20.5',s.sent)
         self.assertFalse(self.journal.snapshot()['reconciliation_required'])
     def test_controller_limits(self):
         r,s=self.execute([frame(high='20')])
-        self.assertEqual(r.outcome,Outcome.REJECTED);self.assertEqual(len(s.sent),1)
+        self.assertEqual(r.outcome,Outcome.REJECTED);self.assertNotIn(b'SP,NR=69,VAL=20.5',s.sent)
     def test_timeout_after_send_persists_block(self):
         r,s=self.execute([frame()],fail_at=2)
-        self.assertEqual(r.outcome,Outcome.UNCERTAIN);self.assertEqual(len(s.sent),2)
+        self.assertEqual(r.outcome,Outcome.UNCERTAIN);self.assertEqual(len(s.sent),3)
         self.assertTrue(RuntimeJournal(self.path,self.binding).snapshot()['reconciliation_required'])
         with self.assertRaises(JournalBlocked):self.execute([frame()])
     def test_short_write_and_no_retry(self):
         r,s=self.execute([frame()],short_at=2)
-        self.assertEqual(r.outcome,Outcome.UNCERTAIN);self.assertEqual(len(s.sent),2)
+        self.assertEqual(r.outcome,Outcome.UNCERTAIN);self.assertEqual(len(s.sent),3)
     def test_readback_mismatch(self):
         r,s=self.execute([frame(),frame('20.5'),frame('20.0')])
         self.assertEqual(r.outcome,Outcome.MISMATCH);self.assertTrue(self.journal.snapshot()['reconciliation_required'])
@@ -168,10 +177,10 @@ class JournalAndCoreTests(unittest.TestCase):
         self.assertEqual(r.outcome,Outcome.UNCERTAIN)
     def test_weak_ack_uncertain(self):
         r,s=self.execute([frame(),frame('20.5',header=bytes.fromhex('02 fd e0 d0 04 00'))])
-        self.assertEqual(r.outcome,Outcome.UNCERTAIN);self.assertEqual(len(s.sent),2)
+        self.assertEqual(r.outcome,Outcome.UNCERTAIN);self.assertEqual(len(s.sent),3)
     def test_weak_readback_uncertain(self):
         r,s=self.execute([frame(),frame('20.5'),frame('20.5',header=bytes.fromhex('02 fd e0 d0 08 00'))])
-        self.assertEqual(r.outcome,Outcome.UNCERTAIN);self.assertEqual(len(s.sent),3)
+        self.assertEqual(r.outcome,Outcome.UNCERTAIN);self.assertEqual(len(s.sent),4)
     def test_busy_or_invalid_no_reservation(self):
         with self.engine.exclusive_session() as acquired:
             self.assertTrue(acquired)
@@ -183,7 +192,7 @@ class JournalAndCoreTests(unittest.TestCase):
         missing=RuntimeJournal(self.path.with_name('missing.db'),self.binding)
         self.assertEqual(missing.snapshot()['journal_health'],'missing');self.assertFalse(missing.path.exists())
         with self.assertRaises(sqlite3.Error):missing.execute_reserved(69,20,lambda: self.fail('unexpected operation'))
-        with self.assertRaises(FileExistsError):RuntimeJournal.initialize(self.path,self.binding)
+        with self.assertRaises(FileExistsError):RuntimeJournal.initialize(self.path,self.binding,actor="test_admin")
     def test_state_audit_disagreement_blocks(self):
         self.execute([frame()],fail_at=2)
         with closing(sqlite3.connect(self.path)) as db, db: db.execute("UPDATE state SET status='clear'")
@@ -227,7 +236,7 @@ class RuntimeLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status._attr_native_value,'disabled');self.assertEqual(attrs['approved_parameters'],[])
     async def test_status_healthy_still_denies(self):
         journal=self.runtime._journal;journal.path.parent.mkdir()
-        RuntimeJournal.initialize(journal.path,journal.binding)
+        RuntimeJournal.initialize(journal.path,journal.binding,actor="test_admin")
         snap=await self.runtime.async_diagnostics();self.assertEqual(snap['journal_health'],'available')
         with self.assertRaises(PermissionError):await self.runtime.async_request_change(69,20)
         self.assertEqual((await self.runtime.async_diagnostics())['reserved'],0)

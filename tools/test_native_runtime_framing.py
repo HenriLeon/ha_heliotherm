@@ -4,7 +4,7 @@ from time import monotonic
 import unittest
 import test_native_polling  # establish lightweight package without importing HA
 import test_native_framing as original
-from _heliotherm_polling_test.native_write_transport import NativeFrameCodec, BoundedNativeExchange
+from _heliotherm_polling_test.native_write_transport import NativeFrameCodec, BoundedNativeExchange, BoundedNativeSession
 
 
 class MemorySocket:
@@ -45,5 +45,22 @@ class ActualRuntimeFramingTests(unittest.TestCase):
         self.assertEqual(exchange.exchange(69,deadline=monotonic()+5).value,20)
         self.assertEqual(wire.sent,[self.codec.request(69)])
         exchange.close();self.assertTrue(wire.closed)
+
+    def test_actual_library_session_encoding_and_guarded_lifecycle(self):
+        create=original.HtHeatpump.send_request.__globals__['create_request']
+        wire=MemorySocket(original.frame('OK')+original.frame()+original.frame('OK'))
+        session=BoundedNativeSession(BoundedNativeExchange(wire,self.codec),monotonic()+5)
+        session.login();self.assertEqual(session.exchange(69).value,20);session.finish()
+        self.assertEqual(wire.sent,[create('LIN'),create('SP,NR=69'),create('LOUT')]);self.assertTrue(wire.closed)
+
+    def test_actual_library_checksum_bad_logout_quarantines(self):
+        bad=original.frame('OK');bad=bad[:-1]+bytes([bad[-1]^1])
+        wire=MemorySocket(original.frame('OK')+bad)
+        session=BoundedNativeSession(BoundedNativeExchange(wire,self.codec),monotonic()+5)
+        session.login()
+        with self.assertRaises(ValueError):session.finish()
+        self.assertTrue(wire.closed)
+        with self.assertRaises(RuntimeError):session.exchange(69)
+        self.assertEqual(len(wire.sent),2)
 
 if __name__=='__main__':unittest.main(verbosity=2)

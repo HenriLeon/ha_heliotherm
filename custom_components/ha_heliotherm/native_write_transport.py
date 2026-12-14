@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from importlib.metadata import version
 import re
+import ipaddress
+import socket
 import threading
 from time import monotonic
 
@@ -237,3 +239,32 @@ class BoundedNativeSession:
         with self._lock:
             self._state = 'closed'
             self._exchange.close()
+
+
+def open_bounded_session(host, port, codec, deadline, *, clock=monotonic):
+    """One numeric-IP connection attempt; returns an unlogged session.
+
+    Not wired to HA. DNS resolution and automatic reconnect are excluded.
+    Caller must already own the shared polling-engine lock.
+    """
+    if type(host) is not str or '%' in host or type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError('Invalid native endpoint')
+    address = ipaddress.ip_address(host)
+    def remaining():
+        seconds = deadline - clock()
+        if not 0 < seconds <= 60:
+            raise TimeoutError('Native connection deadline expired or invalid')
+        return seconds
+    remaining()
+    stream = socket.socket(socket.AF_INET if address.version == 4 else socket.AF_INET6, socket.SOCK_STREAM)
+    try:
+        stream.settimeout(remaining())
+        stream.connect((str(address), port))
+        remaining()
+        return BoundedNativeSession(BoundedNativeExchange(stream, codec, clock=clock), deadline)
+    except BaseException:
+        try:
+            stream.close()
+        except OSError:
+            pass
+        raise

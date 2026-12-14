@@ -1,5 +1,7 @@
 # Bounded native session foundation (Sprint 2B.1)
 
+> Historical checkpoint: see [Sprint 2B.2 runtime completion](NATIVE_RUNTIME_COMPLETION.md) for the updated implementation and remaining acceptance gates.
+
 The installed htheatpump 1.3.2 source identifies LIN and LOUT commands and an
 OK-prefix response pattern. This adapter deliberately accepts only a complete
 normal-checksum frame whose body is exactly OK. Real acknowledgement bodies

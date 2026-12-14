@@ -1,5 +1,7 @@
 # Dev.4 sprint 6G.2 + 6H — native control previews and staged configuration
 
+> Historical checkpoint: see [Sprint 2B.2 runtime completion](NATIVE_RUNTIME_COMPLETION.md) for the updated implementation and remaining acceptance gates.
+
 **No physical native write capability.** `APPROVED_WRITES` remains empty and
 `authorize_write()` always raises. No simulator is imported by HA runtime.
 Do not deploy this sprint on the operational dev.3 installation.

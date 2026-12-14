@@ -36,7 +36,7 @@ class JournalBlocked(RuntimeError):
 
 
 COUNTERS = ('confirmed','unchanged','rejected','uncertain','mismatch','reconciled','reserved')
-SCHEMA = 1
+SCHEMA = 2
 
 
 def endpoint_binding(entry_id, host, port):
@@ -46,6 +46,12 @@ def endpoint_binding(entry_id, host, port):
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError('Invalid port')
     return sha256(json.dumps([entry_id, host.strip().casefold(), port], separators=(',',':')).encode()).hexdigest()
+
+
+def validate_actor(actor):
+    if type(actor) is not str or not 1 <= len(actor) <= 128 or not actor.isascii() or not all(c.isalnum() or c in '_-' for c in actor):
+        raise PermissionError('Explicit authenticated actor required')
+    return actor
 
 
 def unknown_snapshot(health):
@@ -62,20 +68,46 @@ class RuntimeJournal:
         self.binding = binding
 
     @classmethod
-    def initialize(cls, path, binding):
+    def initialize(cls, path, binding, *, actor):
         """Explicit first-time provisioning for tests/future setup; no HA caller."""
+        actor = validate_actor(actor)
         journal = cls(path, binding)
         fd = os.open(journal.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         os.close(fd)
         with journal._transaction() as db:
-            db.execute('CREATE TABLE metadata (version INTEGER NOT NULL, binding TEXT NOT NULL)')
-            db.execute('INSERT INTO metadata VALUES (?,?)', (SCHEMA,binding))
+            db.execute('CREATE TABLE metadata (version INTEGER NOT NULL, binding TEXT NOT NULL, provisioned_by TEXT NOT NULL, provisioned_at TEXT NOT NULL)')
+            db.execute('INSERT INTO metadata VALUES (?,?,?,?)', (SCHEMA,binding,actor,datetime.now(timezone.utc).isoformat()))
             db.execute('CREATE TABLE state (singleton INTEGER PRIMARY KEY CHECK(singleton=1), token TEXT, number INTEGER, requested TEXT, status TEXT NOT NULL)')
             db.execute("INSERT INTO state VALUES (1,NULL,NULL,NULL,'clear')")
             db.execute('CREATE TABLE audit (sequence INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT NOT NULL, number INTEGER NOT NULL, requested TEXT NOT NULL, previous TEXT, observed TEXT, event TEXT NOT NULL, outcome TEXT NOT NULL, timestamp TEXT NOT NULL, reason TEXT NOT NULL)')
             db.execute("CREATE TRIGGER audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'append-only audit'); END")
             db.execute("CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'append-only audit'); END")
         return journal
+
+    def provision_once(self, actor):
+        """Explicit first creation with a durable no-reprovision marker.
+
+        Marker and database are separate files. Loss of both or restoration of
+        an older complete backup is NOT detectable by this mechanism.
+        A failed provisioning attempt leaves the marker in place and blocks retry.
+        """
+        actor = validate_actor(actor)
+        if os.path.lexists(self.path):
+            raise FileExistsError('Existing journal must not be overwritten')
+        marker = self.path.with_name(self.path.name + '.provisioned')
+        fd = os.open(marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
+            json.dump({'binding':self.binding, 'actor':actor,
+                       'timestamp':datetime.now(timezone.utc).isoformat()}, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if hasattr(os, 'O_DIRECTORY'):
+            parent_fd = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(parent_fd)
+            finally:
+                os.close(parent_fd)
+        return self.initialize(self.path, self.binding, actor=actor)
 
     @contextmanager
     def _transaction(self):
@@ -92,6 +124,13 @@ class RuntimeJournal:
     def _state(self, db):
         if db.execute('SELECT version,binding FROM metadata').fetchall() != [(SCHEMA,self.binding)]:
             raise JournalBlocked('Journal identity or schema mismatch')
+        actor, timestamp = db.execute('SELECT provisioned_by,provisioned_at FROM metadata').fetchone()
+        try:
+            validate_actor(actor)
+            if datetime.fromisoformat(timestamp).utcoffset() is None:
+                raise ValueError('Invalid provisioning timestamp')
+        except (ValueError, TypeError, PermissionError) as exc:
+            raise JournalBlocked('Invalid provisioning record') from exc
         db.execute('SELECT sequence,token,number,requested,previous,observed,event,outcome,timestamp,reason FROM audit LIMIT 0')
         triggers = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='audit'")}
         if not {'audit_no_update','audit_no_delete'} <= triggers:
@@ -109,7 +148,8 @@ class RuntimeJournal:
                 raise JournalBlocked('State/audit identity mismatch')
             states = {('reserved','pending'):'pending', ('completed','confirmed'):'clear',
                       ('completed','unchanged'):'clear', ('completed','rejected'):'clear',
-                      ('completed','uncertain'):'uncertain', ('completed','mismatch'):'mismatch'}
+                      ('completed','uncertain'):'uncertain', ('completed','mismatch'):'mismatch',
+                      ('reconciled','reconciled'):'clear'}
             if states.get(tuple(latest[3:])) != row[3]:
                 raise JournalBlocked('State/audit status mismatch')
             try:
@@ -154,11 +194,43 @@ class RuntimeJournal:
                          result.previous,result.observed,result.reason)
         return result
 
+    def reconciliation_record(self):
+        """Internal review metadata only; never included in public diagnostics."""
+        with closing(sqlite3.connect(self.path.as_uri()+'?mode=ro',uri=True,timeout=1)) as db:
+            db.execute('BEGIN')
+            token, number, requested, status = self._state(db)
+            if status == 'clear':
+                raise JournalBlocked('No unresolved transaction')
+            return token, number, Decimal(requested), status
+
+    def reconcile(self, token, reviewed_value, actor, readback):
+        """Internal primitive: caller owns engine lock and authenticated actor.
+
+        readback(number) must perform a new strictly verified read-only session.
+        No automatic retry, write, rollback, or reinterpretation of old outcome.
+        """
+        actor = validate_actor(actor)
+        if type(token) is not str or not token:
+            raise JournalBlocked('Explicit review token required')
+        with self._transaction() as db:
+            current, number, requested, status = self._state(db)
+            if status == 'clear' or current != token:
+                raise JournalBlocked('Review token stale or transaction resolved')
+            reviewed = validate_candidate('SP',number,reviewed_value)
+            observed = validate_candidate('SP',number,readback(number))
+            if reviewed != observed:
+                raise JournalBlocked('Fresh readback differs from reviewed value')
+            db.execute("UPDATE state SET status='clear' WHERE singleton=1")
+            self._append(db,token,number,requested,'reconciled','reconciled',
+                         observed=observed,reason=json.dumps({'actor':actor,'reviewed':str(reviewed)},separators=(',',':')))
+        return observed
+
     def snapshot(self):
         """Read-only sanitized diagnostics. Never creates or repairs a database."""
         try:
             if not self.path.exists():
-                return unknown_snapshot('missing')
+                marker = self.path.with_name(self.path.name + '.provisioned')
+                return unknown_snapshot('missing_after_provisioning' if os.path.lexists(marker) else 'missing')
             with closing(sqlite3.connect(self.path.as_uri()+'?mode=ro',uri=True,timeout=1)) as db:
                 db.execute('PRAGMA query_only=ON')
                 db.execute('BEGIN')
@@ -173,6 +245,7 @@ class RuntimeJournal:
                             last_outcome=last[0] if last else None,last_parameter=last[1] if last else None,
                             last_confirmed_parameter=confirmed[0] if confirmed else None,
                             last_confirmed_at=confirmed[1] if confirmed else None,
-                            reserved=reserved,reconciled=0,**{k:counts.get(k,0) for k in COUNTERS[:5]})
+                            reserved=reserved,reconciled=db.execute("SELECT COUNT(*) FROM audit WHERE event='reconciled' AND outcome='reconciled'").fetchone()[0],
+                            **{k:counts.get(k,0) for k in COUNTERS[:5]})
         except (sqlite3.Error, JournalBlocked, OSError):
             return unknown_snapshot('unavailable')

@@ -148,8 +148,12 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         klass = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'OptionsFlowHandler')
         method = next(n for n in klass.body if getattr(n, 'name', None) == 'async_step_init')
         module = ast.Module(body=[ast.ImportFrom(module='__future__', names=[ast.alias(name='annotations')], level=0),method],type_ignores=[])
-        vol = types.SimpleNamespace(Required=lambda key,default: key, Schema=lambda x:x,
-            All=lambda *a:a, Coerce=lambda x:x, Range=lambda **kw:kw)
+        optional = {}
+        def optional_field(key, *, description):
+            optional[key] = description
+            return key
+        vol = types.SimpleNamespace(Required=lambda key,default: key, Optional=optional_field,
+            Schema=lambda x:x, All=lambda *a:a, Coerce=lambda x:x, Range=lambda **kw:kw)
         ns = dict(vol=vol, cv=types.SimpleNamespace(string=str,port=int),
             CONF_PROTOCOL='protocol', DEFAULT_PROTOCOL='modbus', PROTOCOL_NATIVE='native_tcp',
             CONF_HOST='host', CONF_PORT='port', CONF_SCAN_INTERVAL='scan_interval',
@@ -162,7 +166,7 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         entry=types.SimpleNamespace(data={'host':'offline','port':502,'protocol':protocol}, options={},entry_id='offline')
         def update(entry, **kwargs):
             events.append(('update',kwargs['data']))
-        flow=types.SimpleNamespace(config_entry=entry,
+        flow=types.SimpleNamespace(config_entry=entry, optional=optional,
             hass=types.SimpleNamespace(config_entries=types.SimpleNamespace(async_update_entry=update,async_reload=reload)),
             async_show_form=lambda **kw:kw,async_create_entry=lambda **kw:kw)
         return flow,ns['async_step_init'],events
@@ -172,6 +176,35 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         result=await step(flow)
         self.assertTrue(defaults().keys() <= result['data_schema'].keys())
         self.assertFalse(events)
+
+    async def test_limits_are_optional_without_schema_defaults(self):
+        flow,step,events=self.make_flow()
+        flow.config_entry.data.update(native_min_69='18', native_max_69='22')
+        await step(flow)
+        self.assertEqual(set(flow.optional), {f'native_{bound}_{n}' for n in (69,71,72) for bound in ('min','max')})
+        self.assertEqual(flow.optional['native_min_69'], {'suggested_value':'18'})
+        self.assertFalse(events)
+
+    async def test_omitted_unstaged_limits_clear_previous_values(self):
+        flow,step,events=self.make_flow()
+        flow.config_entry.data.update(configured())
+        await step(flow,{'native_control_preview':True,'native_stage_69':False})
+        data=events[0][1]
+        self.assertEqual(data['native_min_69'],'')
+        self.assertEqual(data['native_max_69'],'')
+        self.assertEqual(staged_configuration(data),(True,{}))
+
+    async def test_omitted_staged_limits_do_not_reuse_previous_values(self):
+        flow,step,events=self.make_flow()
+        flow.config_entry.data.update(configured())
+        result=await step(flow,{'native_control_preview':True,'native_stage_69':True})
+        self.assertEqual(result['errors'],{'base':'invalid_native_limits'})
+        self.assertFalse(events)
+
+    async def test_blank_unstaged_form_submits(self):
+        flow,step,events=self.make_flow()
+        await step(flow,{**defaults(),'native_control_preview':True})
+        self.assertEqual(staged_configuration(events[0][1]),(True,{}))
 
     async def test_invalid_input_does_not_update_or_reload(self):
         flow,step,events=self.make_flow()
