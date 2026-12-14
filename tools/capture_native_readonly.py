@@ -1,5 +1,7 @@
 """Standalone diagnostic; exclusive serial access mandatory. Never sends setters."""
 import argparse
+import getpass
+import re
 from datetime import datetime, timezone
 from importlib.metadata import version
 import ipaddress
@@ -9,10 +11,11 @@ import socket
 from time import monotonic
 
 COMMANDS = ('LIN', 'SP,NR=9', 'SP,NR=69', 'SP,NR=9', 'LOUT')
+IDENTITY_COMMANDS = ('LIN', 'SP,NR=3', 'SP,NR=9', 'SP,NR=69', 'SP,NR=9', 'SP,NR=3', 'LOUT')
 NORMAL = bytes.fromhex('02 fd e0 d0 00 00')
 
 
-def capture(stream, encode, emit, *, clock=monotonic):
+def capture(stream, encode, emit, *, clock=monotonic, expected_identity=None):
     """Fixed commands, bounded capture; unknown framing aborts without retry."""
     deadline = clock() + 15
     def remaining():
@@ -21,7 +24,10 @@ def capture(stream, encode, emit, *, clock=monotonic):
             raise TimeoutError('Capture deadline exceeded')
         return seconds
 
-    for command in COMMANDS:
+    if expected_identity is not None and (type(expected_identity) is not int or not 1 <= expected_identity <= 2147483647):
+        raise ValueError('Invalid expected installation identifier')
+    commands = IDENTITY_COMMANDS if expected_identity is not None else COMMANDS
+    for command in commands:
         request = bytes(encode(command))
         if not 1 <= len(request) <= 263:
             raise ValueError('Invalid request length')
@@ -73,15 +79,32 @@ def capture(stream, encode, emit, *, clock=monotonic):
                     fields[key] = value
                 if fields.get('NR') != number or fields.get('ID') != number:
                     raise ValueError('Unexpected parameter identity')
+                if number == '3':
+                    metadata = dict(NAME='Liegenschaft', LEN='4', TP='0', BIT='0',
+                                    MIN='0', MAX='2147483647', WR='1', US='1')
+                    if any(fields.get(k) != v for k, v in metadata.items()):
+                        raise ValueError('Unexpected installation identifier metadata')
+                    value = fields.get('VAL', '')
+                    if not re.fullmatch(r'[0-9]{1,10}', value):
+                        raise ValueError('Invalid installation identifier')
+                    if int(value) != expected_identity:
+                        raise ValueError('Installation identifier mismatch')
             remaining()
         except BaseException as exc:
             emit(dict(command=command, tx=request.hex(), sent=sent,
-                      rx=received.hex(), elapsed_ms=round((clock()-started)*1000,3),
+                      rx=None if expected_identity is not None else received.hex(), elapsed_ms=round((clock()-started)*1000,3),
                       error=type(exc).__name__))
             raise
-        emit(dict(command=command, tx=request.hex(), sent=sent,
-                  rx=received.hex(), body=body,
-                  elapsed_ms=round((clock()-started)*1000,3)))
+        if expected_identity is not None:
+            # Never persist raw replies in identity mode, even for other addresses:
+            # a desynchronised reply might contain the installation identifier.
+            emit(dict(command=command, validated=True,
+                      identity_match=True if command == 'SP,NR=3' else None,
+                      elapsed_ms=round((clock()-started)*1000,3)))
+        else:
+            emit(dict(command=command, tx=request.hex(), sent=sent,
+                      rx=received.hex(), body=body,
+                      elapsed_ms=round((clock()-started)*1000,3)))
 
 
 def main():
@@ -90,6 +113,7 @@ def main():
     parser.add_argument('--port', type=int, default=502)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--exclusive-access-confirmed', action='store_true')
+    parser.add_argument('--verify-installation', action='store_true', help='Compare SP3 privately against a known physical identifier')
     args = parser.parse_args()
     if not args.exclusive_access_confirmed:
         parser.error('Disable HA native polling, Brainhack and all other clients first')
@@ -100,16 +124,22 @@ def main():
         raise RuntimeError('Expected htheatpump 1.3.2')
     from htheatpump import HtHeatpump
     encode = HtHeatpump.send_request.__globals__['create_request']
+    expected_identity = None
+    if args.verify_installation:
+        entered = getpass.getpass('Physical Liegenschaft ID (not echoed): ')
+        if not re.fullmatch(r'[0-9]{1,10}', entered) or not 1 <= int(entered) <= 2147483647:
+            parser.error('Expected a nonzero numeric installation identifier')
+        expected_identity = int(entered)
     with args.output.open('x', encoding='utf-8') as output:
         def emit(record):
             output.write(json.dumps(record, ensure_ascii=True) + '\n')
             output.flush()
         emit(dict(timestamp=datetime.now(timezone.utc).isoformat(),
-                  library='htheatpump 1.3.2', mode='read-only'))
+                  library='htheatpump 1.3.2', mode='read-only-identity' if args.verify_installation else 'read-only'))
         with socket.socket(socket.AF_INET if address.version == 4 else socket.AF_INET6, socket.SOCK_STREAM) as stream:
             stream.settimeout(5)
             stream.connect((str(address), args.port))
-            capture(stream, encode, emit)
+            capture(stream, encode, emit, expected_identity=expected_identity)
         emit(dict(status='complete'))
     print('Capture complete:', args.output)
 
