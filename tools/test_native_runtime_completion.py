@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import patch
 
 from test_native_runtime import CODEC, Stream, frame, session_ack
+from test_native_firmware import firmware_frame
 import test_native_hub as hub_tests
 from _heliotherm_polling_test.native_write_transport import (
     BoundedNativeExchange, BoundedNativeSession, open_bounded_session)
@@ -102,9 +103,9 @@ class SessionJournalTests(unittest.TestCase):
         self.assertEqual(r.outcome,Outcome.REJECTED);self.assertEqual(w.sent,[b'LIN',b'SP,NR=69',b'LOUT'])
 
     def test_reconciliation_read_only_persistent_actor(self):
-        token=self.uncertain();make,w=self.factory([session_ack(),frame('20.5'),session_ack()])
+        token=self.uncertain();make,w=self.factory([session_ack(),firmware_frame(),frame('20.5'),firmware_frame(),session_ack()])
         observed=_reconcile_candidate(self.engine,self.journal,make,token,Decimal('20.5'),'administrator')
-        self.assertEqual(observed,Decimal('20.5'));self.assertEqual(w.sent,[b'LIN',b'SP,NR=69',b'LOUT'])
+        self.assertEqual(observed,Decimal('20.5'));self.assertEqual(w.sent,[b'LIN',b'SP,NR=9',b'SP,NR=69',b'SP,NR=9',b'LOUT'])
         snapshot=RuntimeJournal(self.path,self.binding).snapshot()
         self.assertFalse(snapshot['reconciliation_required']);self.assertEqual(snapshot['reconciled'],1)
         self.assertEqual(snapshot['uncertain'],1);self.assertEqual(snapshot['last_outcome'],'uncertain')
@@ -114,23 +115,23 @@ class SessionJournalTests(unittest.TestCase):
         self.assertEqual(event,'reconciled');self.assertEqual(json.loads(reason),{'actor':'administrator','reviewed':'20.5'})
 
     def test_stale_token_prevents_session(self):
-        self.uncertain();make,w=self.factory([session_ack(),frame(),session_ack()])
+        self.uncertain();make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
         with self.assertRaises(JournalBlocked):_reconcile_candidate(self.engine,self.journal,make,'wrong',20,'administrator')
         self.assertEqual(w.sent,[]);self.assertTrue(self.journal.snapshot()['reconciliation_required'])
 
     def test_reconciliation_value_mismatch_remains_blocked(self):
-        token=self.uncertain();make,w=self.factory([session_ack(),frame(),session_ack()])
+        token=self.uncertain();make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
         with self.assertRaises(JournalBlocked):_reconcile_candidate(self.engine,self.journal,make,token,20.5,'administrator')
-        self.assertEqual(w.sent,[b'LIN',b'SP,NR=69',b'LOUT']);self.assertTrue(self.journal.snapshot()['reconciliation_required'])
+        self.assertEqual(w.sent,[b'LIN',b'SP,NR=9',b'SP,NR=69',b'SP,NR=9',b'LOUT']);self.assertTrue(self.journal.snapshot()['reconciliation_required'])
         self.assertEqual(self.journal.snapshot()['reconciled'],0)
 
     def test_reconciliation_requires_valid_logout(self):
-        token=self.uncertain();make,w=self.factory([session_ack(),frame(),session_ack('ERR')])
+        token=self.uncertain();make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack('ERR')])
         with self.assertRaises(ValueError):_reconcile_candidate(self.engine,self.journal,make,token,20,'administrator')
         self.assertTrue(self.journal.snapshot()['reconciliation_required']);self.assertTrue(w.closed)
 
     def test_reconciliation_cannot_interrupt_active_polling(self):
-        token=self.uncertain();make,w=self.factory([session_ack(),frame(),session_ack()])
+        token=self.uncertain();make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
         with self.engine.exclusive_session() as acquired:
             self.assertTrue(acquired)
             with self.assertRaises(RuntimeError):_reconcile_candidate(self.engine,self.journal,make,token,20,'administrator')
@@ -140,31 +141,64 @@ class SessionJournalTests(unittest.TestCase):
         token=self.uncertain()
         with closing(sqlite3.connect(self.path)) as db,db:
             db.execute("CREATE TRIGGER fail_recon BEFORE INSERT ON audit WHEN NEW.event='reconciled' BEGIN SELECT RAISE(ABORT,'fixture'); END")
-        make,w=self.factory([session_ack(),frame(),session_ack()])
+        make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
         with self.assertRaises(sqlite3.Error):_reconcile_candidate(self.engine,self.journal,make,token,20,'administrator')
         self.assertTrue(self.journal.snapshot()['reconciliation_required']);self.assertEqual(self.journal.snapshot()['reconciled'],0)
 
     def test_pending_can_be_reconciled_without_fabricated_completion(self):
         def fail():raise KeyboardInterrupt()
         with self.assertRaises(KeyboardInterrupt):self.journal.execute_reserved(69,20,fail)
-        token=self.journal.reconciliation_record()[0];make,w=self.factory([session_ack(),frame(),session_ack()])
+        token=self.journal.reconciliation_record()[0];make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
         _reconcile_candidate(self.engine,self.journal,make,token,20,'administrator')
         snap=self.journal.snapshot();self.assertEqual(snap['reconciled'],1);self.assertIsNone(snap['last_outcome'])
         self.assertFalse(snap['reconciliation_required']);self.assertEqual(snap['reserved'],1)
 
     def test_reconciliation_token_cannot_be_reused(self):
-        token=self.uncertain();make,w=self.factory([session_ack(),frame(),session_ack()])
+        token=self.uncertain();make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
         _reconcile_candidate(self.engine,self.journal,make,token,20,'administrator')
-        make2,w2=self.factory([session_ack(),frame(),session_ack()])
+        make2,w2=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
         with self.assertRaises(JournalBlocked):_reconcile_candidate(self.engine,self.journal,make2,token,20,'administrator')
         self.assertEqual(w2.sent,[])
 
     def test_new_fixture_transaction_after_reconciliation_preserves_history(self):
-        token=self.uncertain();make,w=self.factory([session_ack(),frame(),session_ack()])
+        token=self.uncertain();make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
         _reconcile_candidate(self.engine,self.journal,make,token,20,'administrator')
         result,_=self.execute([session_ack(),frame(),frame('20.5'),frame('20.5'),session_ack()])
         self.assertEqual(result.outcome,Outcome.CONFIRMED)
         snap=self.journal.snapshot();self.assertEqual((snap['reserved'],snap['uncertain'],snap['reconciled'],snap['confirmed']),(2,1,1,1))
+
+    def test_firmware_failure_before_or_after_read_preserves_block(self):
+        token=self.uncertain()
+        bad=firmware_frame().replace(b'3.1.5',b'3.1.6')  # invalid checksum too
+        for replies, expected in (
+                ([session_ack(),bad], [b'LIN',b'SP,NR=9']),
+                ([session_ack(),firmware_frame(),frame(),bad],
+                 [b'LIN',b'SP,NR=9',b'SP,NR=69',b'SP,NR=9'])):
+            with self.subTest(expected=expected):
+                before=self.path.read_bytes()
+                make,w=self.factory(replies)
+                with self.assertRaises(ValueError):
+                    _reconcile_candidate(self.engine,self.journal,make,token,20,'administrator')
+                self.assertEqual(w.sent,expected)
+                self.assertTrue(w.closed)
+                self.assertEqual(self.path.read_bytes(),before)
+                self.assertEqual(self.journal.snapshot()['reconciled'],0)
+
+    def test_deadline_after_logout_preserves_block(self):
+        token=self.uncertain()
+        make,w=self.factory([session_ack(),firmware_frame(),frame(),firmware_frame(),session_ack()])
+        times=iter([0,0,16])
+        # Runtime and wire clocks are deliberately independent fixture clocks.
+        def factory(deadline):
+            session=make(monotonic()+5)
+            session._deadline=deadline
+            session._exchange._clock=lambda:0
+            return session
+        with self.assertRaises(TimeoutError):
+            _reconcile_candidate(self.engine,self.journal,factory,token,20,'administrator',clock=lambda:next(times))
+        self.assertTrue(w.closed)
+        self.assertEqual(self.journal.snapshot()['reconciled'],0)
+        self.assertTrue(self.journal.snapshot()['reconciliation_required'])
 
     def test_old_schema_fails_closed(self):
         with closing(sqlite3.connect(self.path)) as db,db:db.execute('UPDATE metadata SET version=1')
@@ -220,7 +254,7 @@ class AdminAndWorkerTests(unittest.IsolatedAsyncioTestCase):
     async def test_admin_reconciliation_fixture_through_runtime_worker(self):
         await self.runtime.async_provision_journal(self.admin,confirmation=True)
         self.journal.execute_reserved(69,20.5,lambda:Result(Outcome.UNCERTAIN,requested=Decimal('20.5')))
-        wire=Stream([session_ack(),frame('20.5'),session_ack()])
+        wire=Stream([session_ack(),firmware_frame(),frame('20.5'),firmware_frame(),session_ack()])
         fixture=NativeWriteRuntime(self.hass,self.journal,_engine=self.hub._engine,
             _session_factory=lambda deadline:BoundedNativeSession(BoundedNativeExchange(wire,CODEC),deadline))
         self.addAsyncCleanup(fixture.async_shutdown)
@@ -231,7 +265,7 @@ class AdminAndWorkerTests(unittest.IsolatedAsyncioTestCase):
                 await fixture.async_reconcile(types.SimpleNamespace(user_id=actor),token,20.5,confirmation=True)
         self.assertEqual(wire.sent,[])
         value=await fixture.async_reconcile(self.admin,token,20.5,confirmation=True)
-        self.assertEqual(value,Decimal('20.5'));self.assertEqual(wire.sent,[b'LIN',b'SP,NR=69',b'LOUT'])
+        self.assertEqual(value,Decimal('20.5'));self.assertEqual(wire.sent,[b'LIN',b'SP,NR=9',b'SP,NR=69',b'SP,NR=9',b'LOUT'])
         self.assertEqual((await fixture.async_diagnostics())['reconciled'],1)
         with self.assertRaises(PermissionError):await fixture.async_request_change(69,20.5)
 
