@@ -12,16 +12,18 @@ from .native_write_policy import authorize_write, validate_installation_candidat
 from .native_write_journal import (RuntimeJournal, endpoint_binding, Outcome, Result,
                                    unknown_snapshot, validate_actor)
 from .native_write_transport import BoundedNativeSession, NativeFrameCodec, open_bounded_session
-from .native_control_preview import staged_configuration
+from .native_control_preview import staged_configuration, customer_sp69_limits
 
 
-def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic, supervised_previous=None, actor=None):
+def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic, supervised_previous=None, actor=None, customer=False):
     """Internal transaction core, NOT a public authorization boundary.
 
     Future live callers must separately authorize. The HA setter never calls
     this function. The engine lock spans reservation, session and final commit.
     """
     requested = validate_installation_candidate('SP', number, value, limits)
+    if customer and (number != 69 or actor is None):
+        raise PermissionError('Only authenticated customer SP69 supported')
     if supervised_previous is not None:
         previous = validate_installation_candidate('SP', number, supervised_previous, limits)
         if number != 69 or {previous, requested} != {20, 20.5} or limits != (20, 20.5):
@@ -41,7 +43,7 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
                 if type(session) is not BoundedNativeSession or session._deadline != deadline:
                     raise TypeError('Expected single-use bounded native session')
                 session.login()
-                if supervised_previous is not None:
+                if supervised_previous is not None or customer:
                     session.firmware()
                 pre = session.exchange(number)
                 old = pre.value
@@ -52,6 +54,8 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
                     session.finish()
                     return Result(Outcome.REJECTED, old, requested, reason='Outside controller limits')
                 if old == requested:
+                    if customer:
+                        session.firmware()
                     session.finish()
                     return Result(Outcome.UNCHANGED, old, requested, old)
                 # Anything after this point can be uncertain, including logout.
@@ -61,10 +65,10 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
                 observed = back.value
                 if (pre.lower, pre.upper) != (ack.lower, ack.upper) or (pre.lower, pre.upper) != (back.lower, back.upper):
                     raise ValueError('Controller limits changed')
-                if supervised_previous is not None:
+                if supervised_previous is not None or customer:
                     session.firmware()
                 session.finish()
-                if supervised_previous is not None and not clock() < deadline:
+                if (supervised_previous is not None or customer) and not clock() < deadline:
                     raise TimeoutError('Expired after supervised readback')
                 if ack.value != requested or back.value != requested:
                     return Result(Outcome.MISMATCH, old, requested, observed)
@@ -197,10 +201,28 @@ class NativeWriteRuntime:
         runtime._supervised_endpoint = (entry_id, host, port)
         return runtime
 
-    async def async_request_change(self, number, value):
-        # The HA write path deliberately has no worker or transport call.
-        authorize_write('SP',number,value)
-        raise PermissionError('Physical native write transport is not connected')
+    async def async_request_change(self, number, value, *, context=None):
+        # Initial customer entity trial: authenticated administrators only,
+        # no specialist PIN, no unattended or contextless automation yet.
+        if number != 69 or context is None or self._engine is None:
+            authorize_write('SP',number,value)
+        actor = await self._require_admin(context, True)
+        endpoint = getattr(self, '_supervised_endpoint', None)
+        if endpoint is None:
+            raise PermissionError('No configured endpoint')
+        entry = self._hass.config_entries.async_get_entry(endpoint[0])
+        if entry is None or not self.matches_configuration(entry.entry_id, entry.data.get('host'), entry.data.get('port')):
+            raise PermissionError('Configuration changed')
+        limits = customer_sp69_limits(entry.data)
+        if limits is None:
+            raise PermissionError('Customer control is not enabled')
+        requested = validate_installation_candidate('SP',69,value,limits)
+        def operation():
+            codec = NativeFrameCodec.from_installed()
+            return _execute_candidate(self._engine,self._journal,
+                lambda deadline: open_bounded_session(endpoint[1],endpoint[2],codec,deadline),
+                69,requested,limits,actor=actor,customer=True)
+        return await self._worker.run(operation)
 
     async def async_supervised_sp69(self, context, entry, direction, *, confirmation=False):
         """One administrator-confirmed test; no general-purpose setter."""
