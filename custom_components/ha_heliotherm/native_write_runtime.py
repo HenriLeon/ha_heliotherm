@@ -5,6 +5,7 @@ Internal session operations are exercised only with offline/local fixtures.
 """
 import asyncio
 from functools import partial
+from contextlib import nullcontext
 import re
 from time import monotonic
 
@@ -27,7 +28,7 @@ def _read_trial_dependencies(session, number):
     return {}
 
 
-def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic, supervised_previous=None, actor=None, customer=False):
+def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic, supervised_previous=None, actor=None, customer=False, _owned_session=False):
     """Internal transaction core, NOT a public authorization boundary.
 
     Future live callers must separately authorize. The HA setter never calls
@@ -44,7 +45,7 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
         previous = validate_installation_candidate('SP', number, supervised_previous, limits)
         if number != 69 or {previous, requested} != {20, 20.5} or limits != (20, 20.5):
             raise PermissionError('Supervised test restricted to the approved SP69 pair')
-    with engine.exclusive_session() as acquired:
+    with (nullcontext(True) if _owned_session else engine.exclusive_session()) as acquired:
         if not acquired:
             raise RuntimeError('Communication occupied')
         deadline = clock() + 15
@@ -162,26 +163,35 @@ class RuntimeWorker:
             raise TimeoutError('Expired before worker start')
         return operation()
 
-    async def _publish(self, operation, expires):
+    async def _publish(self, operation, expires, cleanup=None):
         try:
             result = await self._hass.async_add_executor_job(self._invoke, operation, expires)
             self.last_result = result
             return result
         finally:
-            self.active = None
+            try:
+                if cleanup is not None:
+                    cleanup()
+            finally:
+                self.active = None
 
     @staticmethod
     def _consume(task):
         if not task.cancelled():
             task.exception()
 
-    async def run(self, operation, *, start_timeout=5):
-        if self.closed or self.active is not None:
-            raise RuntimeError('Runtime worker closed or busy')
-        if type(start_timeout) not in (int, float) or not 0 < start_timeout <= 60:
-            raise ValueError('Invalid worker start timeout')
-        self.last_result = None
-        task = asyncio.create_task(self._publish(operation, monotonic()+start_timeout))
+    async def run(self, operation, *, start_timeout=5, cleanup=None):
+        try:
+            if self.closed or self.active is not None:
+                raise RuntimeError('Runtime worker closed or busy')
+            if type(start_timeout) not in (int, float) or not 0 < start_timeout <= 60:
+                raise ValueError('Invalid worker start timeout')
+            self.last_result = None
+            task = asyncio.create_task(self._publish(operation, monotonic()+start_timeout, cleanup))
+        except BaseException:
+            if cleanup is not None:
+                cleanup()
+            raise
         self.active = task
         task.add_done_callback(self._consume)
         return await asyncio.shield(task)
@@ -242,20 +252,61 @@ class NativeWriteRuntime:
         endpoint = getattr(self, '_supervised_endpoint', None)
         if endpoint is None:
             raise PermissionError('No configured endpoint')
-        entry = self._hass.config_entries.async_get_entry(endpoint[0])
-        if entry is None or not self.matches_configuration(entry.entry_id, entry.data.get('host'), entry.data.get('port')):
-            raise PermissionError('Configuration changed')
-        limits = customer_limits(entry.data, number)
-        if limits is None:
-            raise PermissionError('Customer control is not enabled')
-        requested = validate_installation_candidate('SP',number,value,limits)
-        validate_trial_limits(number, limits)
-        def operation():
-            codec = NativeFrameCodec.from_installed()
-            return _execute_candidate(self._engine,self._journal,
-                lambda deadline: open_bounded_session(endpoint[1],endpoint[2],codec,deadline),
-                number,requested,limits,actor=actor,customer=True)
-        return await self._worker.run(operation)
+
+        def validate_current():
+            entry = self._hass.config_entries.async_get_entry(endpoint[0])
+            if entry is None or not self.matches_configuration(entry.entry_id, entry.data.get('host'), entry.data.get('port')):
+                raise PermissionError('Configuration changed')
+            limits = customer_limits(entry.data, number)
+            if limits is None:
+                raise PermissionError('Customer control is not enabled')
+            requested = validate_installation_candidate('SP', number, value, limits)
+            validate_trial_limits(number, limits)
+            return requested, limits
+
+        original = validate_current()
+        if self._worker.closed or self._worker.active is not None:
+            raise RuntimeError('Runtime worker closed or busy')
+        ticket = self._engine.begin_customer_wait()
+        acquired = transferred = False
+        expires = monotonic() + 15
+        try:
+            while not acquired:
+                if self._closed:
+                    raise PermissionError('Runtime closed')
+                remaining = expires - monotonic()
+                if remaining <= 0:
+                    raise TimeoutError('Customer communication wait expired')
+                acquired = self._engine.try_customer_session(ticket)
+                if not acquired:
+                    await asyncio.sleep(min(0.05, remaining))
+            # Recheck the actual caller and current entry while owning the slot.
+            remaining = expires - monotonic()
+            if remaining <= 0:
+                raise TimeoutError('Customer communication wait expired')
+            if await asyncio.wait_for(self._require_admin(context, True), remaining) != actor:
+                raise PermissionError('Caller changed while waiting')
+            if validate_current() != original:
+                raise PermissionError('Customer configuration changed while waiting')
+            requested, limits = original
+            remaining = expires - monotonic()
+            if remaining <= 0:
+                raise TimeoutError('Customer communication wait expired')
+
+            def operation():
+                codec = NativeFrameCodec.from_installed()
+                return _execute_candidate(self._engine,self._journal,
+                    lambda deadline: open_bounded_session(endpoint[1],endpoint[2],codec,deadline),
+                    number,requested,limits,actor=actor,customer=True,_owned_session=True)
+
+            # The worker owns cleanup after submission, including caller cancellation
+            # and expiry before executor start. Never release while I/O can continue.
+            transferred = True
+            return await self._worker.run(operation, start_timeout=min(5, remaining),
+                cleanup=lambda: self._engine.end_customer_wait(ticket, acquired=True))
+        finally:
+            if not transferred:
+                self._engine.end_customer_wait(ticket, acquired=acquired)
 
     async def async_supervised_sp69(self, context, entry, direction, *, confirmation=False):
         """One administrator-confirmed test; no general-purpose setter."""
