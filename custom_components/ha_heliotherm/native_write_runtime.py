@@ -12,7 +12,7 @@ from .native_write_policy import authorize_write, validate_installation_candidat
 from .native_write_journal import (RuntimeJournal, endpoint_binding, Outcome, Result,
                                    unknown_snapshot, validate_actor)
 from .native_write_transport import BoundedNativeSession, NativeFrameCodec, open_bounded_session
-from .native_control_preview import staged_configuration, customer_sp69_limits
+from .native_control_preview import staged_configuration, customer_limits, NUMBERS
 
 
 def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic, supervised_previous=None, actor=None, customer=False):
@@ -22,8 +22,8 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
     this function. The engine lock spans reservation, session and final commit.
     """
     requested = validate_installation_candidate('SP', number, value, limits)
-    if customer and (number != 69 or actor is None):
-        raise PermissionError('Only authenticated customer SP69 supported')
+    if customer and (number not in NUMBERS or actor is None):
+        raise PermissionError('Only authenticated allowlisted customer settings supported')
     if supervised_previous is not None:
         previous = validate_installation_candidate('SP', number, supervised_previous, limits)
         if number != 69 or {previous, requested} != {20, 20.5} or limits != (20, 20.5):
@@ -204,7 +204,7 @@ class NativeWriteRuntime:
     async def async_request_change(self, number, value, *, context=None):
         # Initial customer entity trial: authenticated administrators only,
         # no specialist PIN, no unattended or contextless automation yet.
-        if number != 69 or context is None or self._engine is None:
+        if type(number) is not int or number not in NUMBERS or context is None or self._engine is None:
             authorize_write('SP',number,value)
         actor = await self._require_admin(context, True)
         endpoint = getattr(self, '_supervised_endpoint', None)
@@ -213,15 +213,15 @@ class NativeWriteRuntime:
         entry = self._hass.config_entries.async_get_entry(endpoint[0])
         if entry is None or not self.matches_configuration(entry.entry_id, entry.data.get('host'), entry.data.get('port')):
             raise PermissionError('Configuration changed')
-        limits = customer_sp69_limits(entry.data)
+        limits = customer_limits(entry.data, number)
         if limits is None:
             raise PermissionError('Customer control is not enabled')
-        requested = validate_installation_candidate('SP',69,value,limits)
+        requested = validate_installation_candidate('SP',number,value,limits)
         def operation():
             codec = NativeFrameCodec.from_installed()
             return _execute_candidate(self._engine,self._journal,
                 lambda deadline: open_bounded_session(endpoint[1],endpoint[2],codec,deadline),
-                69,requested,limits,actor=actor,customer=True)
+                number,requested,limits,actor=actor,customer=True)
         return await self._worker.run(operation)
 
     async def async_supervised_sp69(self, context, entry, direction, *, confirmation=False):
