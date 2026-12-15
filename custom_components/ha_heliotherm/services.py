@@ -1,6 +1,7 @@
 """Administrator-only journal actions. No native controller I/O in this module."""
 import re
 import sqlite3
+import math
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntryState
@@ -15,6 +16,9 @@ PROVISION = 'provision_native_write_journal'
 STATUS = 'native_write_journal_status'
 REVIEW = 'review_native_reconciliation'
 SUPERVISED = 'supervised_sp69_test'
+SNAPSHOT = 'native_configuration_snapshot'
+# Explicit review scope: no credentials, raw frames, identifiers or arbitrary addresses.
+REVIEW_NUMBERS = frozenset((69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 347))
 
 
 def _validate(data, *, confirmation):
@@ -114,6 +118,28 @@ def async_setup_services(hass):
         return {'token': token, 'parameter': f'SP {number}', 'requested_value': str(requested),
                 'transaction_state': state, 'live_reconciliation_available': False}
 
+    async def snapshot(call):
+        await resolve(call, confirmation=True)
+        entry = hass.config_entries.async_get_entry(call.data['config_entry_id'])
+        hub = hass.data[DOMAIN][entry.data['name']]['hub']
+        # Cache only. No extra polling, socket, journal reservation or file writes.
+        d = hub.diagnostics
+        stamp = d.get('poll_last_success')
+        good = hub.available and d.get('poll_status') == 'success'
+        values = dict(hub.data) if good else {}
+        rows = {}
+        for p in hub.parameter_index.values():
+            if p.kind != 'SP' or p.number not in REVIEW_NUMBERS:
+                continue
+            v = values.get(p.key)
+            valid = type(v) in (int, float) and math.isfinite(v)
+            rows[f'SP{p.number}'] = {'label':p.label, 'unit':p.unit,
+                                    'value':v if valid else None,
+                                    'status':'observed' if valid else 'not_observed'}
+        return {'source':'cached_poll', 'poll_status':d.get('poll_status'),
+                'last_success':stamp.isoformat() if stamp is not None else None,
+                'parameters':rows}
+
     async def supervised(call):
         runtime = await resolve(call, confirmation=call.data['confirmation'])
         entry = hass.config_entries.async_get_entry(call.data['config_entry_id'])
@@ -129,6 +155,8 @@ def async_setup_services(hass):
                 'observed': None if result.observed is None else str(result.observed),
                 'reason': result.reason}
 
+    hass.services.async_register(DOMAIN, SNAPSHOT, snapshot, schema=STATUS_SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, SUPERVISED, supervised, schema=SUPERVISED_SCHEMA,
                                  supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, PROVISION, provision, schema=CONFIRMED_SCHEMA,
