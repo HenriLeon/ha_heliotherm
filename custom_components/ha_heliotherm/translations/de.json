@@ -34,7 +34,27 @@
           "native_max_72": "SP 72 anlagenspezifisches Maximum (leer, falls nicht vorgemerkt)",
           "native_enable_customer_sp69": "Schreibzugriff für Kundenparameter SP 69 aktivieren (Administrator-Test)",
           "native_enable_customer_sp71": "Schreibzugriff für Kundenparameter SP 71 aktivieren (Administrator-Test)",
-          "native_enable_customer_sp72": "Schreibzugriff für Kundenparameter SP 72 aktivieren (Administrator-Test)"
+          "native_enable_customer_sp72": "Schreibzugriff für Kundenparameter SP 72 aktivieren (Administrator-Test)",
+          "native_stage_76": "SP 76 — Heizgrenze vorbereiten (1-K-Test)",
+          "native_min_76": "SP 76 Testminimum (ganze Grad)",
+          "native_max_76": "SP 76 Testmaximum (Minimum + 1)",
+          "native_enable_customer_sp76": "SP 76 Kundentest aktivieren (nur Administratoren)",
+          "native_stage_80": "SP 80 — Heizkurve bei 18 °C vorbereiten (1-K-Test)",
+          "native_min_80": "SP 80 Testminimum (ganze Grad)",
+          "native_max_80": "SP 80 Testmaximum (Minimum + 1)",
+          "native_enable_customer_sp80": "SP 80 Kundentest aktivieren (nur Administratoren)",
+          "native_stage_81": "SP 81 — Heizkurve bei 0 °C vorbereiten (1-K-Test)",
+          "native_min_81": "SP 81 Testminimum (ganze Grad)",
+          "native_max_81": "SP 81 Testmaximum (Minimum + 1)",
+          "native_enable_customer_sp81": "SP 81 Kundentest aktivieren (nur Administratoren)",
+          "native_stage_82": "SP 82 — Heizkurve bei −15 °C vorbereiten (1-K-Test)",
+          "native_min_82": "SP 82 Testminimum (ganze Grad)",
+          "native_max_82": "SP 82 Testmaximum (Minimum + 1)",
+          "native_enable_customer_sp82": "SP 82 Kundentest aktivieren (nur Administratoren)",
+          "native_stage_83": "SP 83 — WW Normaltemperatur vorbereiten (1-K-Test)",
+          "native_min_83": "SP 83 Testminimum (ganze Grad)",
+          "native_max_83": "SP 83 Testmaximum (Minimum + 1)",
+          "native_enable_customer_sp83": "SP 83 Kundentest aktivieren (nur Administratoren)"
         }
       }
     },
@@ -78,6 +98,16 @@
         "confirmation": {
           "name": "Explizite Bestätigung",
           "description": "Diesen administrativen Vorgang bestätigen."
+        }
+      }
+    },
+    "native_configuration_snapshot": {
+      "name": "Native Konfigurationsübersicht",
+      "description": "Liest die letzten erfolgreich abgefragten Heizungs- und Warmwassereinstellungen. Nur Administratoren; keine neue Kommunikation mit der Wärmepumpe.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrags-ID",
+          "description": "Exakte ID des geladenen nativen Integrationseintrags."
         }
       }
     }
