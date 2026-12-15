@@ -22,16 +22,19 @@
           "scan_interval": "Abfrageintervall (Sekunden)",
           "native_delay_ms": "Pause zwischen Anfragen (Millisekunden)",
           "native_timeout": "Kommunikationszeitlimit (Sekunden)",
-          "native_control_preview": "Deaktivierte native Bedienelemente anzeigen (keine Schreibzugriffe)",
-          "native_stage_69": "SP 69 für spätere Freigabe vormerken (keine Schreibberechtigung)",
+          "native_control_preview": "Native Kundenregler und Vorschauen anzeigen",
+          "native_stage_69": "SP 69 mit expliziten Anlagengrenzen vorbereiten",
           "native_min_69": "SP 69 anlagenspezifisches Minimum (leer, falls nicht vorgemerkt)",
           "native_max_69": "SP 69 anlagenspezifisches Maximum (leer, falls nicht vorgemerkt)",
-          "native_stage_71": "SP 71 für spätere Freigabe vormerken (keine Schreibberechtigung)",
+          "native_stage_71": "SP 71 mit expliziten Anlagengrenzen vorbereiten",
           "native_min_71": "SP 71 anlagenspezifisches Minimum (leer, falls nicht vorgemerkt)",
           "native_max_71": "SP 71 anlagenspezifisches Maximum (leer, falls nicht vorgemerkt)",
-          "native_stage_72": "SP 72 für spätere Freigabe vormerken (keine Schreibberechtigung)",
+          "native_stage_72": "SP 72 mit expliziten Anlagengrenzen vorbereiten",
           "native_min_72": "SP 72 anlagenspezifisches Minimum (leer, falls nicht vorgemerkt)",
-          "native_max_72": "SP 72 anlagenspezifisches Maximum (leer, falls nicht vorgemerkt)"
+          "native_max_72": "SP 72 anlagenspezifisches Maximum (leer, falls nicht vorgemerkt)",
+          "native_enable_customer_sp69": "Schreibzugriff für Kundenparameter SP 69 aktivieren (Administrator-Test)",
+          "native_enable_customer_sp71": "Schreibzugriff für Kundenparameter SP 71 aktivieren (Administrator-Test)",
+          "native_enable_customer_sp72": "Schreibzugriff für Kundenparameter SP 72 aktivieren (Administrator-Test)"
         }
       }
     },
