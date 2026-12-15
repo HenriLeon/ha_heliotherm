@@ -25,13 +25,15 @@ IDENTITIES = {69: ('HKR Soll_Raum', '1'), 71: ('HKR Aufheiztemp. (K)', '0'),
               83: ('WW Normaltemp.', '0'),
               200: ('MKR1 Soll_Raum','1'), 202: ('MKR1 Aufheiztemp. (K)','0'),
               203: ('MKR1 Absenktemp. (K)','0'), 223: ('MKR2 Soll_Raum','1'),
-              225: ('MKR2 Aufheiztemp. (K)','0'), 226: ('MKR2 Absenktemp. (K)','0')}
+              225: ('MKR2 Aufheiztemp. (K)','0'), 226: ('MKR2 Absenktemp. (K)','0'),
+              13: ('Betriebsart','0'), 50: ('WW Zirk.Pumpe Nachl.Zeit (Sec)','0'),
+              51: ('WW Zirk.Pumpe Schaltuhr','1'), 249: ('HKR Party RLT min.','0')}
 # Exact DI 3.1.5 catalogue metadata. Dependencies never enter the setter map.
 DEPENDENCY_IDENTITIES = {79: ('HKR RLT_max', '0'),
                          85: ('WW Minimaltemp.', '0'),
                          347: ('WW Normaltemp_Gw_max', '0'),
                          199: ('MKR1 Aktiviert','0'), 222: ('MKR2 Aktiviert','0')}
-INTEGER_METADATA = frozenset((76, 347, 199, 222))
+INTEGER_METADATA = frozenset((13, 51, 76, 249, 347, 199, 222))
 FIELDS = frozenset(('NR','ID','NAME','LEN','TP','BIT','VAL','MAX','MIN','WR','US'))
 
 
@@ -137,7 +139,7 @@ class NativeFrameCodec:
             raise ValueError('Unverified parameter address')
         fields = self._parameter_fields(frame)
         name, bit = identities[number]
-        length, value_type = ('1', '0') if number in INTEGER_METADATA else ('4', '1')
+        length, value_type = ('2', '0') if number == 50 else (('1', '0') if number in INTEGER_METADATA else ('4', '1'))
         expected = {'NR':str(number), 'ID':str(number), 'NAME':name,
                     'LEN':length, 'TP':value_type, 'BIT':bit, 'WR':'1', 'US':'1'}
         if fields.keys() != FIELDS or any(fields[k] != v for k,v in expected.items()):
