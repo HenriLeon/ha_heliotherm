@@ -72,8 +72,13 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
                 dependencies = {}
                 if number in EXTENDED_TRIAL:
                     dependencies = _read_trial_dependencies(session, number)
-                    validate_trial_transition(number, old, requested, limits,
-                                              {n: r.value for n, r in dependencies.items()})
+                    try:
+                        validate_trial_transition(number, old, requested, limits,
+                                                  {n: r.value for n, r in dependencies.items()})
+                    except ValueError:
+                        session.finish()
+                        return Result(Outcome.REJECTED, old, requested,
+                                      reason='Trial dependency or installation check failed')
                 if old == requested:
                     if customer:
                         session.firmware()
