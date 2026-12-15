@@ -110,6 +110,15 @@
           "description": "Exact ID of the loaded native integration entry."
         }
       }
+    },
+    "native_operational_review": {
+      "name": "Native operational review",
+      "description": "Read polling, journal and request statistics without new controller communication. Administrator only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Configuration entry ID"
+        }
+      }
     }
   }
 }
