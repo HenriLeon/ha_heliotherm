@@ -21,7 +21,7 @@ HEALTH = 'native_operational_review'
 # Explicit review scope: no credentials, raw frames, identifiers or arbitrary addresses.
 REVIEW_NUMBERS = frozenset((69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 347))
 # Explicit additional review addresses, not a claim of specialist access level.
-SPECIALIST_REVIEW = frozenset((28,29,33,34,35,36,37,38,39,40,41,42,43,
+SPECIALIST_REVIEW = frozenset((13,49,50,51,249,250,251,28,29,33,34,35,36,37,38,39,40,41,42,43,
     44,45,46,47,48,140,142,143,148,199,200,202,203,204,205,206,207,208,
     209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,225,226,
     227,228,229,230,231,232,233,234,236,237,238,239,240,241,242,243,244,
