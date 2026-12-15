@@ -6,7 +6,7 @@ Scope agreed 15 December 2026: all genuine Kunde/Benutzerebene writable function
 
 SP69,71,72,76,80,81,82,83. Keep existing opt-in administrator trial gates, journal, fresh dependencies and readback. SP80–82 return-temperature curve, SP83 DHW normal target. All restored 15 Dec.
 
-## Next customer candidates (17 addresses, no live authorization in this package)
+## Next customer candidates (16 addresses, plus one explicit exclusion)
 
 | SP | Function | Required evidence before authorization |
 |---|---|---|
@@ -18,7 +18,7 @@ SP69,71,72,76,80,81,82,83. Keep existing opt-in administrator trial gates, journ
 | 85 | DHW minimum target | Customer menu documented, frost-protection role; separate thermal/hygiene review |
 | 78 | Heating minimum return target | **Not a customer write candidate**: manual marks FME; included here only to avoid misclassification |
 
-The first 16 entries excluding SP78 plus previously listed SP85 comprise 16 proposed addresses (8+16=24); count only unique eligible addresses. SP78 is excluded. No new setter addresses are added in Sprint 9. Operating modes and mixer 1/2 enum values are not assumed interchangeable. No write to safety protections, credentials, reset, commissioning or activation parameters.
+There are 16 proposed addresses (8+16=24 total mapped candidates); SP78 is excluded. No new setter addresses are added in Sprint 9. Operating modes and mixer 1/2 enum values are not assumed interchangeable. No write to safety protections, credentials, reset, commissioning or activation parameters.
 
 ## Functions without verified address mapping
 
