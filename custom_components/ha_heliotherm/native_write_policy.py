@@ -126,8 +126,8 @@ def validate_trial_limits(number, limits):
         lower = validate_candidate('SP', number, limits[0])
         upper = validate_candidate('SP', number, limits[1])
         if number == 13:
-            if (lower, upper) != (Decimal('4'), Decimal('5')):
-                raise ValueError('Mode trial restricted to confirmed continuous/setback pair 4/5')
+            if (lower, upper) != (Decimal('1'), Decimal('4')):
+                raise ValueError('Mode trial restricted to confirmed automatic/continuous pair 1/4')
         elif upper - lower != CANDIDATES['SP', number].step:
             raise ValueError('Extended trial requires two adjacent allowed values')
 
@@ -150,7 +150,7 @@ def validate_trial_transition(number, old, target, limits, dependencies):
     validate_trial_limits(number, limits)
     old = validate_installation_candidate('SP', number, old, limits)
     target = validate_installation_candidate('SP', number, target, limits)
-    if abs(target - old) > 1:
+    if number != 13 and abs(target - old) > 1:
         raise ValueError('Trial change exceeds one degree')
     if number in CURVE_NUMBERS:
         required = (set(CURVE_NUMBERS) - {number}) | {79}
@@ -180,7 +180,7 @@ def validate_trial_transition(number, old, target, limits, dependencies):
     elif number in ADDITIONAL_TRIAL:
         if dependencies:
             raise ValueError('Unexpected trial dependencies')
-        if number == 13 and {old,target} - {Decimal('4'),Decimal('5')}:
+        if number == 13 and {old,target} - {Decimal('1'),Decimal('4')}:
             raise ValueError('Mode outside verified trial pair')
     elif dependencies:
         raise ValueError('Unexpected trial dependencies')
