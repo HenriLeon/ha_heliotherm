@@ -13,7 +13,10 @@ class Candidate:
 
 # Additional customer temperature trials; conservative increments pending physical checks.
 MIXER_TRIAL = (200, 202, 203, 223, 225, 226)
-PREPARED_CUSTOMER = (13, 49, 50, 51, 85, 221, 244, 249, 250, 251)
+PREPARED_CUSTOMER = (49, 85, 221, 244, 250, 251)
+ADDITIONAL_TRIAL = (13, 50, 51, 249)
+# Prepared addresses are catalogue-backed previews, not live authorization.
+# Mode transitions restricted to normal heating modes, not off/cooling/holiday/party.
 MIXER_DEPENDENCY = MappingProxyType({200:199,202:199,203:199,223:222,225:222,226:222})
 CANDIDATES = MappingProxyType({
     ('SP', 69): Candidate(Decimal('10'), Decimal('25'), Decimal('0.5')),
@@ -28,9 +31,16 @@ CANDIDATES = MappingProxyType({
     **{('SP', n): Candidate(Decimal('10'), Decimal('25'), Decimal('0.5')) for n in (200,223)},
     **{('SP', n): Candidate(Decimal('1'), Decimal('10'), Decimal('1')) for n in (202,225)},
     **{('SP', n): Candidate(Decimal('-10'), Decimal('-1'), Decimal('1')) for n in (203,226)},
+    **{('SP', n): Candidate(Decimal('0'), Decimal('7'), Decimal('1')) for n in (13,221,244)},
+    ('SP', 49): Candidate(Decimal('0'), Decimal('900'), Decimal('1')),
+    ('SP', 50): Candidate(Decimal('0'), Decimal('600'), Decimal('1')),
+    ('SP', 51): Candidate(Decimal('0'), Decimal('1'), Decimal('1')),
+    ('SP', 85): Candidate(Decimal('5'), Decimal('45'), Decimal('1')),
+    **{('SP', n): Candidate(Decimal('20'), Decimal('40'), Decimal('1')) for n in (249,250,251)},
 })
 APPROVED_WRITES = frozenset()
-EXTENDED_TRIAL = (76, 80, 81, 82, 83, *MIXER_TRIAL)
+EXTENDED_TRIAL = (76, 80, 81, 82, 83, *MIXER_TRIAL, *ADDITIONAL_TRIAL)
+LIVE_TRIAL_NUMBERS = (69,71,72,*EXTENDED_TRIAL)
 CURVE_NUMBERS = (80, 81, 82)
 DEPENDENCY_RANGES = MappingProxyType({79: (10, 60), 85: (5, 45), 347: (45, 75), 199: (0, 2), 222: (0, 2)})
 
@@ -115,8 +125,11 @@ def validate_trial_limits(number, limits):
             raise ValueError('Explicit trial bounds required')
         lower = validate_candidate('SP', number, limits[0])
         upper = validate_candidate('SP', number, limits[1])
-        if upper - lower != CANDIDATES['SP', number].step:
-            raise ValueError('Extended trial requires two adjacent whole-degree values')
+        if number == 13:
+            if (lower, upper) != (Decimal('4'), Decimal('5')):
+                raise ValueError('Mode trial restricted to confirmed continuous/setback pair 4/5')
+        elif upper - lower != CANDIDATES['SP', number].step:
+            raise ValueError('Extended trial requires two adjacent allowed values')
 
 
 def validate_dependency(number, value):
@@ -164,5 +177,10 @@ def validate_trial_transition(number, old, target, limits, dependencies):
         dependency = MIXER_DEPENDENCY[number]
         if set(dependencies) != {dependency} or validate_dependency(dependency, dependencies[dependency]) != 2:
             raise ValueError('Mixing circuit not confirmed active (type 2)')
+    elif number in ADDITIONAL_TRIAL:
+        if dependencies:
+            raise ValueError('Unexpected trial dependencies')
+        if number == 13 and {old,target} - {Decimal('4'),Decimal('5')}:
+            raise ValueError('Mode outside verified trial pair')
     elif dependencies:
         raise ValueError('Unexpected trial dependencies')
