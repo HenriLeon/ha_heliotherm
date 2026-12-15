@@ -5,10 +5,11 @@ from .native_write_policy import CANDIDATES, validate_installation_candidate, va
 PREVIEW = 'native_control_preview'
 CUSTOMER_SP69 = 'native_enable_customer_sp69'
 NUMBERS = (69, 71, 72)
+CUSTOMER_KEYS = {n: f'native_enable_customer_sp{n}' for n in NUMBERS}
 
 
 def defaults():
-    fields = {PREVIEW: False, CUSTOMER_SP69: False}
+    fields = {PREVIEW: False, **{key: False for key in CUSTOMER_KEYS.values()}}
     for n in NUMBERS:
         fields.update({f'native_stage_{n}': False, f'native_min_{n}': '', f'native_max_{n}': ''})
     return fields
@@ -36,17 +37,22 @@ def staged_configuration(data):
             raise ValueError('Invalid installation limits') from exc
         if enabled:
             selected[n] = limits
-    if type(fields[CUSTOMER_SP69]) is not bool:
-        raise ValueError('Invalid customer control setting')
-    if fields[CUSTOMER_SP69] and (not fields[PREVIEW] or 69 not in selected):
-        raise ValueError('Customer SP69 requires explicit staging')
+    for n, key in CUSTOMER_KEYS.items():
+        if type(fields[key]) is not bool:
+            raise ValueError('Invalid customer control setting')
+        if fields[key] and (not fields[PREVIEW] or n not in selected):
+            raise ValueError(f'Customer SP{n} requires explicit staging')
     return fields[PREVIEW], selected
 
-def customer_sp69_limits(data):
+def customer_limits(data, number):
     preview, selected = staged_configuration(data)
-    if preview and data.get(CUSTOMER_SP69, False) is True:
-        return selected.get(69)
+    if number in CUSTOMER_KEYS and preview and data.get(CUSTOMER_KEYS[number], False) is True:
+        return selected.get(number)
     return None
+
+
+def customer_sp69_limits(data):
+    return customer_limits(data, 69)
 
 
 def preview_bounds(number, selected):
