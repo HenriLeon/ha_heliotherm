@@ -8,6 +8,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from .native_control_preview import NUMBERS, staged_configuration, preview_bounds, observed_value, deny_change, customer_limits
 from .native_write_journal import Outcome, JournalBlocked
+from .native_write_policy import EXTENDED_TRIAL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -139,7 +140,8 @@ def build_previews(hub_name, hub, device_info, data):
         return []
     return [(NativeCustomerControl if p.address[0] == 'SP' and customer_limits(data, p.number) is not None else NativeControlPreview)
             (hub_name, hub, device_info, p, selected)
-            for p in hub.extra_parameters if p.address in {('SP', n) for n in NUMBERS}]
+            for p in hub.extra_parameters if p.address in {('SP', n) for n in NUMBERS}
+            and (p.number not in EXTENDED_TRIAL or p.number in selected)]
 
 
 def build_status(hub_name, hub, device_info, data):
