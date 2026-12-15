@@ -153,6 +153,14 @@ class ExtendedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.outcome,Outcome.CONFIRMED)
         self.assertEqual([c for c in wire.sent if b',VAL=' in c],[b'SP,NR=76,VAL=19'])
         self.assertEqual(self.journal.snapshot()['confirmed'],1)
+        stats=engine.arbitration_snapshot()
+        self.assertEqual(stats['requests'],1)
+        self.assertEqual(stats['contended'],1)
+        self.assertEqual(stats['concurrent_refused'],1)
+        self.assertEqual(stats['acquired'],1)
+        self.assertGreaterEqual(stats['poll_priority_skips'],1)
+        self.assertGreater(stats['last_wait_seconds'],0)
+        self.assertFalse(stats['pending'])
         with engine.exclusive_session() as acquired:
             self.assertTrue(acquired)
 
@@ -167,6 +175,7 @@ class ExtendedRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 factory.assert_not_called()
             self.assertIsNone(engine._customer_ticket)
             self.assertEqual(self.journal.snapshot()['reserved'],0)
+            self.assertEqual(self.runtime.arbitration_diagnostics()['wait_timeouts'],1)
         with engine.exclusive_session() as acquired:
             self.assertTrue(acquired)
 
