@@ -121,6 +121,21 @@ class PreviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(room.native_value,20.5)
         self.hub.write_runtime=None
 
+    async def test_grouped_customer_controls(self):
+        data = {}
+        for n, low, high in ((69,'18','22'), (71,'3','4'), (72,'-4','-3')):
+            data.update(configured(n,low,high))
+            data[f'native_enable_customer_sp{n}'] = True
+        entities = self.previews(data)
+        self.assertEqual(len(entities), 3)
+        self.assertEqual({e._parameter.number for e in entities}, {69,71,72})
+        self.assertTrue(all(e._attr_unique_id.endswith('_customer_control') for e in entities))
+        status = build_status('test',self.hub,self.device,data)[0]
+        self.assertEqual(status._attr_extra_state_attributes['approved_parameters'], [69,71,72])
+        data['native_enable_customer_sp72'] = False
+        entities = self.previews(data)
+        self.assertTrue(next(e for e in entities if e._parameter.number==72)._attr_unique_id.endswith('_control_preview'))
+
     async def test_no_default_entities(self):
         self.assertEqual(self.previews({}),[])
         self.assertEqual(build_status('test',self.hub,self.device,{}),[])
