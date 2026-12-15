@@ -15,6 +15,7 @@ from .native_write_journal import (RuntimeJournal, endpoint_binding, Outcome, Re
                                    unknown_snapshot, validate_actor)
 from .native_write_transport import BoundedNativeSession, NativeFrameCodec, open_bounded_session
 from .native_control_preview import staged_configuration, customer_limits, NUMBERS
+from .native_write_policy import LIVE_TRIAL_NUMBERS
 
 
 def _read_trial_dependencies(session, number):
@@ -38,7 +39,7 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
     this function. The engine lock spans reservation, session and final commit.
     """
     requested = validate_installation_candidate('SP', number, value, limits)
-    if customer and (number not in NUMBERS or actor is None):
+    if customer and (number not in LIVE_TRIAL_NUMBERS or actor is None):
         raise PermissionError('Only authenticated allowlisted customer settings supported')
     if number in EXTENDED_TRIAL:
         if not customer:
