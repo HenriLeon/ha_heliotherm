@@ -11,6 +11,10 @@ class Candidate:
     step: Decimal
 
 
+# Additional customer temperature trials; conservative increments pending physical checks.
+MIXER_TRIAL = (200, 202, 203, 223, 225, 226)
+PREPARED_CUSTOMER = (13, 49, 50, 51, 85, 221, 244, 249, 250, 251)
+MIXER_DEPENDENCY = MappingProxyType({200:199,202:199,203:199,223:222,225:222,226:222})
 CANDIDATES = MappingProxyType({
     ('SP', 69): Candidate(Decimal('10'), Decimal('25'), Decimal('0.5')),
     ('SP', 71): Candidate(Decimal('1'), Decimal('10'), Decimal('1')),
@@ -21,11 +25,14 @@ CANDIDATES = MappingProxyType({
     ('SP', 81): Candidate(Decimal('20'), Decimal('50'), Decimal('1')),
     ('SP', 82): Candidate(Decimal('25'), Decimal('60'), Decimal('1')),
     ('SP', 83): Candidate(Decimal('10'), Decimal('75'), Decimal('1')),
+    **{('SP', n): Candidate(Decimal('10'), Decimal('25'), Decimal('0.5')) for n in (200,223)},
+    **{('SP', n): Candidate(Decimal('1'), Decimal('10'), Decimal('1')) for n in (202,225)},
+    **{('SP', n): Candidate(Decimal('-10'), Decimal('-1'), Decimal('1')) for n in (203,226)},
 })
 APPROVED_WRITES = frozenset()
-EXTENDED_TRIAL = (76, 80, 81, 82, 83)
+EXTENDED_TRIAL = (76, 80, 81, 82, 83, *MIXER_TRIAL)
 CURVE_NUMBERS = (80, 81, 82)
-DEPENDENCY_RANGES = MappingProxyType({79: (10, 60), 85: (5, 45), 347: (45, 75)})
+DEPENDENCY_RANGES = MappingProxyType({79: (10, 60), 85: (5, 45), 347: (45, 75), 199: (0, 2), 222: (0, 2)})
 
 
 def validate_candidate(kind, number, value):
@@ -108,7 +115,7 @@ def validate_trial_limits(number, limits):
             raise ValueError('Explicit trial bounds required')
         lower = validate_candidate('SP', number, limits[0])
         upper = validate_candidate('SP', number, limits[1])
-        if upper - lower != 1:
+        if upper - lower != CANDIDATES['SP', number].step:
             raise ValueError('Extended trial requires two adjacent whole-degree values')
 
 
@@ -153,5 +160,9 @@ def validate_trial_transition(number, old, target, limits, dependencies):
             precheck_dhw_normal_bounds(v, maximum, limits)
             if v < minimum:
                 raise ValueError('DHW normal target below minimum target')
+    elif number in MIXER_TRIAL:
+        dependency = MIXER_DEPENDENCY[number]
+        if set(dependencies) != {dependency} or validate_dependency(dependency, dependencies[dependency]) != 2:
+            raise ValueError('Mixing circuit not confirmed active (type 2)')
     elif dependencies:
         raise ValueError('Unexpected trial dependencies')
