@@ -34,7 +34,27 @@
           "native_max_72": "SP 72 installation maximum (blank if not staged)",
           "native_enable_customer_sp69": "Enable customer SP 69 writes (administrator trial)",
           "native_enable_customer_sp71": "Enable customer SP 71 writes (administrator trial)",
-          "native_enable_customer_sp72": "Enable customer SP 72 writes (administrator trial)"
+          "native_enable_customer_sp72": "Enable customer SP 72 writes (administrator trial)",
+          "native_stage_76": "Stage SP 76 — Heating limit (one-degree trial)",
+          "native_min_76": "SP 76 trial minimum (whole degrees)",
+          "native_max_76": "SP 76 trial maximum (minimum + 1)",
+          "native_enable_customer_sp76": "Enable SP 76 customer trial (administrator only)",
+          "native_stage_80": "Stage SP 80 — Heating curve at 18 °C (one-degree trial)",
+          "native_min_80": "SP 80 trial minimum (whole degrees)",
+          "native_max_80": "SP 80 trial maximum (minimum + 1)",
+          "native_enable_customer_sp80": "Enable SP 80 customer trial (administrator only)",
+          "native_stage_81": "Stage SP 81 — Heating curve at 0 °C (one-degree trial)",
+          "native_min_81": "SP 81 trial minimum (whole degrees)",
+          "native_max_81": "SP 81 trial maximum (minimum + 1)",
+          "native_enable_customer_sp81": "Enable SP 81 customer trial (administrator only)",
+          "native_stage_82": "Stage SP 82 — Heating curve at −15 °C (one-degree trial)",
+          "native_min_82": "SP 82 trial minimum (whole degrees)",
+          "native_max_82": "SP 82 trial maximum (minimum + 1)",
+          "native_enable_customer_sp82": "Enable SP 82 customer trial (administrator only)",
+          "native_stage_83": "Stage SP 83 — DHW normal target (one-degree trial)",
+          "native_min_83": "SP 83 trial minimum (whole degrees)",
+          "native_max_83": "SP 83 trial maximum (minimum + 1)",
+          "native_enable_customer_sp83": "Enable SP 83 customer trial (administrator only)"
         }
       }
     },
@@ -78,6 +98,16 @@
         "confirmation": {
           "name": "Explicit confirmation",
           "description": "Confirm this administrative operation."
+        }
+      }
+    },
+    "native_configuration_snapshot": {
+      "name": "Native configuration snapshot",
+      "description": "Read the latest successful cached heating and DHW settings. Administrator only; no new controller communication.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Configuration entry ID",
+          "description": "Exact ID of the loaded native integration entry."
         }
       }
     }
