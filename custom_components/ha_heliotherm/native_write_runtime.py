@@ -8,11 +8,23 @@ from functools import partial
 import re
 from time import monotonic
 
-from .native_write_policy import authorize_write, validate_installation_candidate
+from .native_write_policy import (authorize_write, validate_installation_candidate,
+    EXTENDED_TRIAL, CURVE_NUMBERS, validate_trial_limits, validate_trial_transition)
 from .native_write_journal import (RuntimeJournal, endpoint_binding, Outcome, Result,
                                    unknown_snapshot, validate_actor)
 from .native_write_transport import BoundedNativeSession, NativeFrameCodec, open_bounded_session
 from .native_control_preview import staged_configuration, customer_limits, NUMBERS
+
+
+def _read_trial_dependencies(session, number):
+    """Same-session fresh reads only. Specialist dependencies have no setter."""
+    if number in CURVE_NUMBERS:
+        result = {n: session.exchange(n) for n in CURVE_NUMBERS if n != number}
+        result[79] = session.read_dependency(79)
+        return result
+    if number == 83:
+        return {n: session.read_dependency(n) for n in (85, 347)}
+    return {}
 
 
 def _execute_candidate(engine, journal, session_factory, number, value, limits, *, clock=monotonic, supervised_previous=None, actor=None, customer=False):
@@ -24,6 +36,10 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
     requested = validate_installation_candidate('SP', number, value, limits)
     if customer and (number not in NUMBERS or actor is None):
         raise PermissionError('Only authenticated allowlisted customer settings supported')
+    if number in EXTENDED_TRIAL:
+        if not customer:
+            raise PermissionError('Extended trial requires an authenticated customer caller')
+        validate_trial_limits(number, limits)
     if supervised_previous is not None:
         previous = validate_installation_candidate('SP', number, supervised_previous, limits)
         if number != 69 or {previous, requested} != {20, 20.5} or limits != (20, 20.5):
@@ -53,6 +69,11 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
                 if not pre.lower <= requested <= pre.upper:
                     session.finish()
                     return Result(Outcome.REJECTED, old, requested, reason='Outside controller limits')
+                dependencies = {}
+                if number in EXTENDED_TRIAL:
+                    dependencies = _read_trial_dependencies(session, number)
+                    validate_trial_transition(number, old, requested, limits,
+                                              {n: r.value for n, r in dependencies.items()})
                 if old == requested:
                     if customer:
                         session.firmware()
@@ -65,6 +86,12 @@ def _execute_candidate(engine, journal, session_factory, number, value, limits, 
                 observed = back.value
                 if (pre.lower, pre.upper) != (ack.lower, ack.upper) or (pre.lower, pre.upper) != (back.lower, back.upper):
                     raise ValueError('Controller limits changed')
+                if number in EXTENDED_TRIAL:
+                    after = _read_trial_dependencies(session, number)
+                    if dependencies != after:
+                        raise ValueError('Trial dependencies changed during transaction')
+                    validate_trial_transition(number, old, requested, limits,
+                                              {n: r.value for n, r in after.items()})
                 if supervised_previous is not None or customer:
                     session.firmware()
                 session.finish()
@@ -217,6 +244,7 @@ class NativeWriteRuntime:
         if limits is None:
             raise PermissionError('Customer control is not enabled')
         requested = validate_installation_candidate('SP',number,value,limits)
+        validate_trial_limits(number, limits)
         def operation():
             codec = NativeFrameCodec.from_installed()
             return _execute_candidate(self._engine,self._journal,
