@@ -121,7 +121,7 @@ def build_previews(hub_name, hub, device_info, data):
         return []
     if not preview:
         return []
-    return [(NativeCustomerControl if p.kind == 'SP' and customer_limits(data, p.number) is not None else NativeControlPreview)
+    return [(NativeCustomerControl if p.address[0] == 'SP' and customer_limits(data, p.number) is not None else NativeControlPreview)
             (hub_name, hub, device_info, p, selected)
             for p in hub.extra_parameters if p.address in {('SP', n) for n in NUMBERS}]
 
