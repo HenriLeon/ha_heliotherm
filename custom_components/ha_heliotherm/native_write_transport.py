@@ -22,12 +22,16 @@ IDENTITIES = {69: ('HKR Soll_Raum', '1'), 71: ('HKR Aufheiztemp. (K)', '0'),
               80: ('HKR RLT Soll_oHG (Heizkurve)', '1'),
               81: ('HKR RLT Soll_0 (Heizkurve)', '1'),
               82: ('HKR RLT Soll_uHG (Heizkurve)', '1'),
-              83: ('WW Normaltemp.', '0')}
+              83: ('WW Normaltemp.', '0'),
+              200: ('MKR1 Soll_Raum','1'), 202: ('MKR1 Aufheiztemp. (K)','0'),
+              203: ('MKR1 Absenktemp. (K)','0'), 223: ('MKR2 Soll_Raum','1'),
+              225: ('MKR2 Aufheiztemp. (K)','0'), 226: ('MKR2 Absenktemp. (K)','0')}
 # Exact DI 3.1.5 catalogue metadata. Dependencies never enter the setter map.
 DEPENDENCY_IDENTITIES = {79: ('HKR RLT_max', '0'),
                          85: ('WW Minimaltemp.', '0'),
-                         347: ('WW Normaltemp_Gw_max', '0')}
-INTEGER_METADATA = frozenset((76, 347))
+                         347: ('WW Normaltemp_Gw_max', '0'),
+                         199: ('MKR1 Aktiviert','0'), 222: ('MKR2 Aktiviert','0')}
+INTEGER_METADATA = frozenset((76, 347, 199, 222))
 FIELDS = frozenset(('NR','ID','NAME','LEN','TP','BIT','VAL','MAX','MIN','WR','US'))
 
 
