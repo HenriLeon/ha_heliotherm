@@ -1,4 +1,6 @@
 """Synthetic customer extension tests. No network or physical controller."""
+import asyncio
+import threading
 from pathlib import Path
 import tempfile
 import types
@@ -126,6 +128,116 @@ class ExtendedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.journal.snapshot()['reconciliation_required'])
         with self.assertRaises(JournalBlocked):
             await self.execute(83,51,50,((85,15),(347,54)))
+
+    async def wait_pending(self):
+        for _ in range(100):
+            if self.runtime._engine._customer_ticket is not None:
+                return
+            await asyncio.sleep(.01)
+        self.fail('Customer priority not reserved')
+
+    async def test_wait_priority_and_single_transmission(self):
+        self.enable(76,18,19)
+        engine=self.runtime._engine
+        with engine.exclusive_session() as acquired:
+            self.assertTrue(acquired)
+            task=asyncio.create_task(self.execute(76,18,19))
+            await self.wait_pending()
+            self.assertFalse(task.done())
+            self.assertEqual(self.journal.snapshot()['reserved'],0)
+            with self.assertRaisesRegex(RuntimeError,'already pending'):
+                await self.runtime.async_request_change(76,19,context=self.admin)
+        # Priority must survive release of the original polling slot.
+        self.assertEqual(engine.poll().status,'skipped')
+        result,wire=await asyncio.wait_for(task,5)
+        self.assertEqual(result.outcome,Outcome.CONFIRMED)
+        self.assertEqual([c for c in wire.sent if b',VAL=' in c],[b'SP,NR=76,VAL=19'])
+        self.assertEqual(self.journal.snapshot()['confirmed'],1)
+        with engine.exclusive_session() as acquired:
+            self.assertTrue(acquired)
+
+    async def test_wait_timeout_no_io_and_cleanup(self):
+        self.enable(76,18,19)
+        engine=self.runtime._engine
+        with engine.exclusive_session() as acquired:
+            self.assertTrue(acquired)
+            with patch('_heliotherm_polling_test.native_write_runtime.monotonic',side_effect=[0,16]), patch('_heliotherm_polling_test.native_write_runtime.open_bounded_session') as factory:
+                with self.assertRaisesRegex(TimeoutError,'wait expired'):
+                    await self.runtime.async_request_change(76,19,context=self.admin)
+                factory.assert_not_called()
+            self.assertIsNone(engine._customer_ticket)
+            self.assertEqual(self.journal.snapshot()['reserved'],0)
+        with engine.exclusive_session() as acquired:
+            self.assertTrue(acquired)
+
+    async def test_cancel_before_acquisition(self):
+        self.enable(76,18,19)
+        engine=self.runtime._engine
+        with engine.exclusive_session() as acquired:
+            self.assertTrue(acquired)
+            with patch('_heliotherm_polling_test.native_write_runtime.open_bounded_session') as factory:
+                task=asyncio.create_task(self.runtime.async_request_change(76,19,context=self.admin))
+                await self.wait_pending()
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+                factory.assert_not_called()
+            self.assertIsNone(engine._customer_ticket)
+        self.assertEqual(self.journal.snapshot()['reserved'],0)
+
+    async def test_revalidate_config_and_admin_after_wait(self):
+        self.enable(76,18,19)
+        engine=self.runtime._engine
+        for change in ('configuration','authorization'):
+            self.enable(76,18,19)
+            with patch('_heliotherm_polling_test.native_write_runtime.open_bounded_session') as factory:
+                with engine.exclusive_session() as acquired:
+                    self.assertTrue(acquired)
+                    task=asyncio.create_task(self.runtime.async_request_change(76,19,context=self.admin))
+                    await self.wait_pending()
+                    if change=='configuration':
+                        self.entry.data['native_enable_customer_sp76']=False
+                    else:
+                        async def revoked(actor):
+                            return types.SimpleNamespace(id=actor,is_active=True,is_admin=False)
+                        self.hass.auth.async_get_user=revoked
+                    # Release while the patch remains active.
+                    # The task cannot run until the next await below.
+                    self.assertFalse(task.done())
+                with self.assertRaises(PermissionError):
+                    await asyncio.wait_for(task,5)
+                factory.assert_not_called()
+                self.assertIsNone(engine._customer_ticket)
+        self.assertEqual(self.journal.snapshot()['reserved'],0)
+
+    async def test_cancel_after_submission_retains_lock(self):
+        self.enable(76,18,19)
+        engine=self.runtime._engine
+        entered=threading.Event()
+        release=threading.Event()
+        def operation(*args,**kwargs):
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError('Test gate timed out')
+            return 'synthetic completion'
+        with patch('_heliotherm_polling_test.native_write_runtime._execute_candidate',side_effect=operation):
+            task=asyncio.create_task(self.runtime.async_request_change(76,19,context=self.admin))
+            try:
+                self.assertTrue(await asyncio.to_thread(entered.wait,3))
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+                self.assertEqual(engine.poll().status,'skipped')
+                self.assertIsNotNone(engine._customer_ticket)
+                with self.assertRaises(RuntimeError):
+                    await self.runtime.async_request_change(76,19,context=self.admin)
+            finally:
+                release.set()
+                if self.runtime._worker.active is not None:
+                    await asyncio.shield(self.runtime._worker.active)
+        self.assertIsNone(engine._customer_ticket)
+        with engine.exclusive_session() as acquired:
+            self.assertTrue(acquired)
 
     async def test_no_opt_in_no_auth_no_specialist_writes(self):
         with patch('_heliotherm_polling_test.native_write_runtime.open_bounded_session') as factory:
