@@ -102,10 +102,27 @@ class WritePolicyTests(unittest.TestCase):
         for address, value in ((69, 20), (83, 50), (347, 55)):
             with self.assertRaises(PermissionError):
                 policy.authorize_write('SP', address, value)
-        for address in (83, 347):
+        self.assertEqual(policy.validate_candidate('SP',83,50), 50)
+        for address in (347,):
             with self.assertRaises(ValueError):
                 policy.validate_candidate('SP', address, 50)
         self.assertFalse(policy.APPROVED_WRITES)
+
+    def test_extended_trial_limits_and_dependencies(self):
+        for n, low, high in ((76, 17, 18), (80, 24, 25), (81, 30, 31), (82, 40, 41), (83, 50, 51)):
+            policy.validate_trial_limits(n, (low, high))
+            with self.assertRaises(ValueError):
+                policy.validate_trial_limits(n, (low, high+1))
+        policy.validate_trial_transition(80, 24, 25, (24,25), {81:30,82:40,79:50})
+        policy.validate_trial_transition(83, 50, 51, (50,51), {85:15,347:55})
+        for deps in ({81:24,82:40,79:50}, {81:30,82:40,79:39}, {81:30,82:40}):
+            with self.assertRaises(ValueError):
+                policy.validate_trial_transition(80,24,25,(24,25),deps)
+        for deps in ({85:15,347:50}, {85:15}, {85:15,347:76}):
+            with self.assertRaises(ValueError):
+                policy.validate_trial_transition(83,50,51,(50,51),deps)
+        with self.assertRaises(ValueError):
+            policy.validate_trial_transition(76,19,18,(17,18),{})
 
     def test_dhw_catalogue_evidence(self):
         import json
