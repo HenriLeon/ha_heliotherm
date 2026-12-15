@@ -1,11 +1,15 @@
 """HA entity previews: no transport, journal provisioning or writable controls."""
+import logging
+
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from .native_control_preview import NUMBERS, staged_configuration, preview_bounds, observed_value, deny_change, customer_limits
-from .native_write_journal import Outcome
+from .native_write_journal import Outcome, JournalBlocked
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class NativeControlPreview(NumberEntity):
@@ -81,7 +85,19 @@ class NativeCustomerControl(NativeControlPreview):
         try:
             result = await runtime.async_request_change(self._parameter.number,value,context=getattr(self,'_context',None))
         except (ValueError, PermissionError, RuntimeError, OSError) as exc:
-            raise HomeAssistantError('Customer parameter request denied or failed; inspect journal before further action') from exc
+            # Do not log raw frames, credentials, endpoint or user identity.
+            _LOGGER.warning("Customer SP%s request failed (%s)", self._parameter.number, type(exc).__name__)
+            if isinstance(exc, JournalBlocked):
+                message = "Transaction journal blocked; inspect journal before further action"
+            elif type(exc) is RuntimeError and str(exc) in ("Communication occupied", "Runtime worker closed or busy"):
+                message = "Native communication busy or unavailable; no new write transaction started"
+            elif isinstance(exc, PermissionError):
+                message = "Customer request not authorised"
+            elif isinstance(exc, ValueError):
+                message = "Customer request or configuration invalid"
+            else:
+                message = "Customer request failed; inspect journal before further action"
+            raise HomeAssistantError(message) from exc
         if result.outcome not in (Outcome.CONFIRMED,Outcome.UNCHANGED):
             raise HomeAssistantError('Customer parameter not confirmed; inspect journal and physical controller')
         await self._hub.async_refresh_modbus_data()
