@@ -236,7 +236,7 @@ class NativeWriteRuntime:
         self._customer_stats = dict(wait_timeouts=0, cancelled_before_submission=0,
             cancelled_after_submission=0, worker_busy_refused=0, validation_refused=0,
             last_outcome=None)
-        self._pending_customer_task = None
+        self._pending_customer_done = None
 
     @classmethod
     def create(cls,hass,entry_id,host,port, *, engine=None):
@@ -273,7 +273,8 @@ class NativeWriteRuntime:
             self._customer_stats['worker_busy_refused'] += 1
             raise RuntimeError('Runtime worker closed or busy')
         ticket = self._engine.begin_customer_wait()
-        self._pending_customer_task = asyncio.current_task()
+        done = asyncio.Event()
+        self._pending_customer_done = done
         acquired = transferred = False
         expires = monotonic() + 15
         try:
@@ -325,8 +326,9 @@ class NativeWriteRuntime:
         finally:
             if not transferred:
                 self._engine.end_customer_wait(ticket, acquired=acquired)
-            if self._pending_customer_task is asyncio.current_task():
-                self._pending_customer_task = None
+            done.set()
+            if self._pending_customer_done is done:
+                self._pending_customer_done = None
 
     def arbitration_diagnostics(self):
         """Volatile counters only; no controller I/O, no secrets."""
@@ -416,13 +418,9 @@ class NativeWriteRuntime:
     async def async_shutdown(self):
         self._closed = True
         # A waiting request must finish its cleanup before this runtime is unloaded.
-        pending = self._pending_customer_task
-        if pending is not None and pending is not asyncio.current_task():
-            pending.cancel()
-            try:
-                await pending
-            except (asyncio.CancelledError, Exception):
-                pass
+        pending = self._pending_customer_done
         await self._worker.shutdown()
+        if pending is not None:
+            await pending.wait()
         if self._active is not None:
             await asyncio.shield(self._active)
