@@ -41,3 +41,10 @@ supervised_sp69_test:
           options:
             - increase
             - restore
+
+native_configuration_snapshot:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
