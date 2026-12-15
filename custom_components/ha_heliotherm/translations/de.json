@@ -110,6 +110,15 @@
           "description": "Exakte ID des geladenen nativen Integrationseintrags."
         }
       }
+    },
+    "native_operational_review": {
+      "name": "Native Betriebsübersicht",
+      "description": "Nur lesende Betriebsdiagnose.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrags-ID"
+        }
+      }
     }
   }
 }
