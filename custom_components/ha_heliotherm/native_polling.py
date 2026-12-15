@@ -134,6 +134,8 @@ class NativePollingEngine:
         self.index = load_catalogue(catalogue_path)
         self._factory = client_factory
         self._lock = Lock()
+        self._arbitration = Lock()
+        self._customer_ticket = None
 
     @contextmanager
     def exclusive_session(self):
@@ -143,12 +145,36 @@ class NativePollingEngine:
         I/O and cleanup inside the context, in the same worker. Non-reentrant;
         contention returns False immediately. This grants no write permission.
         """
-        acquired = self._lock.acquire(blocking=False)
+        with self._arbitration:
+            acquired = self._customer_ticket is None and self._lock.acquire(blocking=False)
         try:
             yield acquired
         finally:
             if acquired:
                 self._lock.release()
+
+    def begin_customer_wait(self):
+        """Reserve priority, not the physical lock or transaction journal."""
+        with self._arbitration:
+            if self._customer_ticket is not None:
+                raise RuntimeError('Customer request already pending')
+            self._customer_ticket = object()
+            return self._customer_ticket
+
+    def try_customer_session(self, ticket):
+        """Nonblocking acquisition; caller must release with end_customer_wait."""
+        with self._arbitration:
+            if ticket is None or ticket is not self._customer_ticket:
+                raise RuntimeError('Invalid customer ticket')
+            return self._lock.acquire(blocking=False)
+
+    def end_customer_wait(self, ticket, *, acquired=False):
+        with self._arbitration:
+            if ticket is None or ticket is not self._customer_ticket:
+                raise RuntimeError('Invalid customer ticket')
+            if acquired:
+                self._lock.release()
+            self._customer_ticket = None
 
     def poll(self, extra_keys=()):
         parameters = select_parameters(self.index, extra_keys)
