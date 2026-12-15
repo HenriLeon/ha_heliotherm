@@ -149,6 +149,22 @@ class PollingTests(unittest.TestCase):
         self.assertFalse(worker.is_alive())
         self.assertEqual(len(self.hp.requests), 20)
 
+    def test_failed_stream_not_logged_out(self):
+        engine=self.engine(mismatch=('MP',3))
+        self.assertEqual(engine.poll().status,'failed')
+        self.assertTrue(self.hp.closed)
+        self.assertFalse(self.hp.logged_out)
+
+    def test_logout_failure_closes_and_discards_cycle(self):
+        engine=self.engine()
+        def bad_logout():
+            raise OSError('fixture')
+        self.hp.logout=bad_logout
+        result=engine.poll()
+        self.assertEqual(result.status,'failed')
+        self.assertFalse(result.values)
+        self.assertTrue(self.hp.closed)
+
     def test_factory_failure_and_recovery(self):
         hp = FakeHeatpump(self.index)
         calls = []
