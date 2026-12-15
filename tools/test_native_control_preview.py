@@ -136,6 +136,19 @@ class PreviewTests(unittest.IsolatedAsyncioTestCase):
         entities = self.previews(data)
         self.assertTrue(next(e for e in entities if e._parameter.number==72)._attr_unique_id.endswith('_control_preview'))
 
+    async def test_extended_opt_in_only_with_narrow_limits(self):
+        from _heliotherm_polling_test.native_control_preview import customer_limits
+        data = configured(76,'17','18')
+        data['native_enable_customer_sp76'] = True
+        self.assertEqual(customer_limits(data,76),(17,18))
+        self.assertIsNone(customer_limits(data,80))
+        self.assertTrue(any(e._parameter.number == 76 and
+                            e._attr_unique_id.endswith('_customer_control')
+                            for e in self.previews(data)))
+        for bad in ('19','17','17.5'):
+            with self.assertRaises(ValueError):
+                staged_configuration({**data,'native_max_76':bad})
+
     async def test_no_default_entities(self):
         self.assertEqual(self.previews({}),[])
         self.assertEqual(build_status('test',self.hub,self.device,{}),[])
@@ -238,7 +251,7 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         flow,step,events=self.make_flow()
         flow.config_entry.data.update(native_min_69='18', native_max_69='22')
         await step(flow)
-        self.assertEqual(set(flow.optional), {f'native_{bound}_{n}' for n in (69,71,72) for bound in ('min','max')})
+        self.assertEqual(set(flow.optional), {f'native_{bound}_{n}' for n in (69,71,72,76,80,81,82,83) for bound in ('min','max')})
         self.assertEqual(flow.optional['native_min_69'], {'suggested_value':'18'})
         self.assertFalse(events)
 
