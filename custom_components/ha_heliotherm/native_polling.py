@@ -136,9 +136,15 @@ class NativePollingEngine:
         self._lock = Lock()
         self._arbitration = Lock()
         self._customer_ticket = None
+        self._customer_acquired = False
+        self._customer_started = None
+        self._customer_contended = False
+        self._arbitration_stats = dict(requests=0, concurrent_refused=0, contended=0,
+            acquired=0, abandoned=0, poll_priority_skips=0, last_wait_seconds=None,
+            max_wait_seconds=0.0, total_wait_seconds=0.0)
 
     @contextmanager
-    def exclusive_session(self):
+    def exclusive_session(self, *, polling=False):
         """Try to own this engine's communication slot for a synchronous session.
 
         The caller must not perform I/O unless ownership was granted. Keep all
@@ -147,6 +153,8 @@ class NativePollingEngine:
         """
         with self._arbitration:
             acquired = self._customer_ticket is None and self._lock.acquire(blocking=False)
+            if polling and self._customer_ticket is not None:
+                self._arbitration_stats['poll_priority_skips'] += 1
         try:
             yield acquired
         finally:
@@ -157,7 +165,12 @@ class NativePollingEngine:
         """Reserve priority, not the physical lock or transaction journal."""
         with self._arbitration:
             if self._customer_ticket is not None:
+                self._arbitration_stats['concurrent_refused'] += 1
                 raise RuntimeError('Customer request already pending')
+            self._arbitration_stats['requests'] += 1
+            self._customer_started = time.monotonic()
+            self._customer_contended = False
+            self._customer_acquired = False
             self._customer_ticket = object()
             return self._customer_ticket
 
@@ -166,20 +179,50 @@ class NativePollingEngine:
         with self._arbitration:
             if ticket is None or ticket is not self._customer_ticket:
                 raise RuntimeError('Invalid customer ticket')
-            return self._lock.acquire(blocking=False)
+            if self._customer_acquired:
+                raise RuntimeError('Customer session already acquired')
+            acquired = self._lock.acquire(blocking=False)
+            stats = self._arbitration_stats
+            if acquired:
+                self._customer_acquired = True
+                duration = time.monotonic() - self._customer_started
+                stats['acquired'] += 1
+                stats['last_wait_seconds'] = duration
+                stats['max_wait_seconds'] = max(stats['max_wait_seconds'], duration)
+                stats['total_wait_seconds'] += duration
+            elif not self._customer_contended:
+                self._customer_contended = True
+                stats['contended'] += 1
+            return acquired
+
+    def arbitration_snapshot(self):
+        """Read process-local counters without touching controller or journal."""
+        with self._arbitration:
+            result = dict(self._arbitration_stats)
+            result['pending'] = self._customer_ticket is not None
+            result['slot_acquired'] = self._customer_acquired
+            count = result.pop('total_wait_seconds')
+            result['average_wait_seconds'] = count / result['acquired'] if result['acquired'] else None
+            return result
 
     def end_customer_wait(self, ticket, *, acquired=False):
         with self._arbitration:
             if ticket is None or ticket is not self._customer_ticket:
                 raise RuntimeError('Invalid customer ticket')
+            if acquired != self._customer_acquired:
+                raise RuntimeError('Customer lock ownership mismatch')
             if acquired:
                 self._lock.release()
+            else:
+                self._arbitration_stats['abandoned'] += 1
             self._customer_ticket = None
+            self._customer_acquired = False
+            self._customer_started = None
 
     def poll(self, extra_keys=()):
         parameters = select_parameters(self.index, extra_keys)
         requested = len(parameters)
-        with self.exclusive_session() as acquired:
+        with self.exclusive_session(polling=True) as acquired:
             if not acquired:
                 return PollResult("skipped", MappingProxyType({}), (), 0, requested, 0)
             start = time.monotonic()
