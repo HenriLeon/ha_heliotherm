@@ -213,4 +213,40 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
             reason=db.execute("SELECT reason FROM audit WHERE event='reserved'").fetchone()[0]
         self.assertEqual(json.loads(reason),{'actor':'admin'})
 
+    async def test_customer_offsets_individual_opt_in_and_round_trip(self):
+        from test_native_runtime import CODEC, Stream, frame, session_ack
+        from test_native_firmware import firmware_frame
+        from test_native_hub import HubTests
+        from _heliotherm_polling_test.native_write_transport import BoundedNativeSession, BoundedNativeExchange
+        await self.call(PROVISION)
+        hub,_=HubTests().make_hub()
+        self.runtime._engine=hub._engine
+        self.runtime._supervised_endpoint=('entry','offline',502)
+        admin=types.SimpleNamespace(user_id='admin')
+        self.entry.data.update(native_control_preview=True)
+        for n,lo,hi in ((71,'3','4'),(72,'-4','-3')):
+            self.entry.data.update({f'native_stage_{n}':True,f'native_min_{n}':lo,f'native_max_{n}':hi})
+        for n,old,new in ((71,3,4),(72,-3,-4)):
+            key=f'native_enable_customer_sp{n}'
+            with patch('_heliotherm_polling_test.native_write_runtime.open_bounded_session') as factory:
+                with self.assertRaises(PermissionError):
+                    await self.runtime.async_request_change(n,new,context=admin)
+                factory.assert_not_called()
+            self.entry.data[key]=True
+            for before,after in ((old,new),(new,old)):
+                wire=Stream([session_ack(),firmware_frame(),frame(str(before),number=n),
+                    frame(str(after),number=n),frame(str(after),number=n),firmware_frame(),session_ack()])
+                with patch('_heliotherm_polling_test.native_write_runtime.NativeFrameCodec.from_installed',return_value=CODEC), patch('_heliotherm_polling_test.native_write_runtime.open_bounded_session',side_effect=lambda host,port,codec,deadline:BoundedNativeSession(BoundedNativeExchange(wire,codec),deadline)) as factory:
+                    with self.assertRaises(ValueError):
+                        await self.runtime.async_request_change(n,after+0.5,context=admin)
+                    factory.assert_not_called()
+                    result=await self.runtime.async_request_change(n,after,context=admin)
+                self.assertEqual(result.outcome,Outcome.CONFIRMED)
+                self.assertEqual(wire.sent.count(f'SP,NR={n},VAL={after}'.encode()),1)
+        self.assertEqual(self.journal.snapshot()['confirmed'],4)
+        self.assertFalse(self.journal.snapshot()['reconciliation_required'])
+        for n in (3,80,83,347,415):
+            with self.assertRaises(PermissionError):
+                await self.runtime.async_request_change(n,20,context=admin)
+
 if __name__=='__main__':unittest.main(verbosity=2)
