@@ -17,8 +17,15 @@ STATUS = 'native_write_journal_status'
 REVIEW = 'review_native_reconciliation'
 SUPERVISED = 'supervised_sp69_test'
 SNAPSHOT = 'native_configuration_snapshot'
+HEALTH = 'native_operational_review'
 # Explicit review scope: no credentials, raw frames, identifiers or arbitrary addresses.
 REVIEW_NUMBERS = frozenset((69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 347))
+# Explicit additional review addresses, not a claim of specialist access level.
+SPECIALIST_REVIEW = frozenset((28,29,33,34,35,36,37,38,39,40,41,42,43,
+    44,45,46,47,48,140,142,143,148,199,200,202,203,204,205,206,207,208,
+    209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,225,226,
+    227,228,229,230,231,232,233,234,236,237,238,239,240,241,242,243,244,
+    245,246,247,248,270))
 
 
 def _validate(data, *, confirmation):
@@ -129,16 +136,32 @@ def async_setup_services(hass):
         values = dict(hub.data) if good else {}
         rows = {}
         for p in hub.parameter_index.values():
-            if p.kind != 'SP' or p.number not in REVIEW_NUMBERS:
+            if p.kind != 'SP' or p.number not in (REVIEW_NUMBERS | SPECIALIST_REVIEW):
                 continue
             v = values.get(p.key)
             valid = type(v) in (int, float) and math.isfinite(v)
             rows[f'SP{p.number}'] = {'label':p.label, 'unit':p.unit,
                                     'value':v if valid else None,
-                                    'status':'observed' if valid else 'not_observed'}
+                                    'status':'observed' if valid else 'not_observed',
+                                    'review_group':'heating_dhw' if p.number in REVIEW_NUMBERS else 'additional_configuration'}
         return {'source':'cached_poll', 'poll_status':d.get('poll_status'),
                 'last_success':stamp.isoformat() if stamp is not None else None,
                 'parameters':rows}
+
+    async def health(call):
+        runtime = await resolve(call, confirmation=True)
+        journal = await runtime.async_diagnostics()
+        entry = hass.config_entries.async_get_entry(call.data['config_entry_id'])
+        if _runtime(hass, call.data['config_entry_id']) is not runtime:
+            raise ServiceValidationError('Runtime changed during review')
+        hub = hass.data[DOMAIN][entry.data['name']]['hub']
+        d = dict(hub.diagnostics)
+        stamp = d.get('poll_last_success')
+        if stamp is not None:
+            d['poll_last_success'] = stamp.isoformat()
+        return {'polling':d, 'journal':journal,
+                'customer_requests':runtime.arbitration_diagnostics(),
+                'counter_scope':'current runtime; resets on reload or restart'}
 
     async def supervised(call):
         runtime = await resolve(call, confirmation=call.data['confirmation'])
@@ -155,6 +178,8 @@ def async_setup_services(hass):
                 'observed': None if result.observed is None else str(result.observed),
                 'reason': result.reason}
 
+    hass.services.async_register(DOMAIN, HEALTH, health, schema=STATUS_SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, SNAPSHOT, snapshot, schema=STATUS_SCHEMA,
                                  supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, SUPERVISED, supervised, schema=SUPERVISED_SCHEMA,
