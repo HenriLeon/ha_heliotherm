@@ -233,6 +233,10 @@ class NativeWriteRuntime:
         self._active = None
         self._closed = False
         self.diagnostics = unknown_snapshot('not_checked')
+        self._customer_stats = dict(wait_timeouts=0, cancelled_before_submission=0,
+            cancelled_after_submission=0, worker_busy_refused=0, validation_refused=0,
+            last_outcome=None)
+        self._pending_customer_task = None
 
     @classmethod
     def create(cls,hass,entry_id,host,port, *, engine=None):
@@ -266,8 +270,10 @@ class NativeWriteRuntime:
 
         original = validate_current()
         if self._worker.closed or self._worker.active is not None:
+            self._customer_stats['worker_busy_refused'] += 1
             raise RuntimeError('Runtime worker closed or busy')
         ticket = self._engine.begin_customer_wait()
+        self._pending_customer_task = asyncio.current_task()
         acquired = transferred = False
         expires = monotonic() + 15
         try:
@@ -302,11 +308,34 @@ class NativeWriteRuntime:
             # The worker owns cleanup after submission, including caller cancellation
             # and expiry before executor start. Never release while I/O can continue.
             transferred = True
-            return await self._worker.run(operation, start_timeout=min(5, remaining),
+            result = await self._worker.run(operation, start_timeout=min(5, remaining),
                 cleanup=lambda: self._engine.end_customer_wait(ticket, acquired=True))
+            self._customer_stats['last_outcome'] = result.outcome.value if isinstance(result, Result) else None
+            return result
+        except TimeoutError:
+            self._customer_stats['wait_timeouts'] += 1
+            raise
+        except asyncio.CancelledError:
+            key = 'cancelled_after_submission' if transferred else 'cancelled_before_submission'
+            self._customer_stats[key] += 1
+            raise
+        except (ValueError, PermissionError):
+            self._customer_stats['validation_refused'] += 1
+            raise
         finally:
             if not transferred:
                 self._engine.end_customer_wait(ticket, acquired=acquired)
+            if self._pending_customer_task is asyncio.current_task():
+                self._pending_customer_task = None
+
+    def arbitration_diagnostics(self):
+        """Volatile counters only; no controller I/O, no secrets."""
+        engine = self._engine
+        return {**self._customer_stats,
+                'worker_active': self._worker.active is not None,
+                'runtime_closed': self._closed,
+                'arbitration': engine.arbitration_snapshot() if engine is not None else None}
+
 
     async def async_supervised_sp69(self, context, entry, direction, *, confirmation=False):
         """One administrator-confirmed test; no general-purpose setter."""
@@ -386,6 +415,14 @@ class NativeWriteRuntime:
 
     async def async_shutdown(self):
         self._closed = True
+        # A waiting request must finish its cleanup before this runtime is unloaded.
+        pending = self._pending_customer_task
+        if pending is not None and pending is not asyncio.current_task():
+            pending.cancel()
+            try:
+                await pending
+            except (asyncio.CancelledError, Exception):
+                pass
         await self._worker.shutdown()
         if self._active is not None:
             await asyncio.shield(self._active)
