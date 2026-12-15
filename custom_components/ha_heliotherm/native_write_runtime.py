@@ -10,7 +10,7 @@ import re
 from time import monotonic
 
 from .native_write_policy import (authorize_write, validate_installation_candidate,
-    EXTENDED_TRIAL, CURVE_NUMBERS, validate_trial_limits, validate_trial_transition)
+    EXTENDED_TRIAL, CURVE_NUMBERS, validate_trial_limits, validate_trial_transition, MIXER_DEPENDENCY)
 from .native_write_journal import (RuntimeJournal, endpoint_binding, Outcome, Result,
                                    unknown_snapshot, validate_actor)
 from .native_write_transport import BoundedNativeSession, NativeFrameCodec, open_bounded_session
@@ -25,6 +25,9 @@ def _read_trial_dependencies(session, number):
         return result
     if number == 83:
         return {n: session.read_dependency(n) for n in (85, 347)}
+    if number in MIXER_DEPENDENCY:
+        n = MIXER_DEPENDENCY[number]
+        return {n: session.read_dependency(n)}
     return {}
 
 
