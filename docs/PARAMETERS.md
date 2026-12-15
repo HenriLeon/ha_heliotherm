@@ -9,7 +9,7 @@ Descriptions and groups are provisional; blank translations require review. Sens
 Legacy points are always polled; their display names come from the legacy entity definitions.
 Communication diagnostics are integration-generated, not controller addresses.
 
-Public rows: 575; exposed addresses: 326; translation gaps: 186.
+Public rows: 575; exposed addresses: 331; translation gaps: 181.
 
 The accompanying CSV includes internal keys, defaults, applicability, verification and proposed access levels.
 
@@ -269,9 +269,9 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 242 | MKR2 Spreizung(K) | Mixing circuit 2 temperature difference | Mischkreis 2 Spreizung | K | provisional | catalogue |
 | SP 243 | MKR2 Stellzeit | Mixing circuit 2 actuator travel time | Mischkreis 2 Stellzeit |  | provisional | catalogue |
 | SP 244 | MKR2 Betriebsart | Mixing circuit 2 operating mode | Mischkreis 2 Betriebsart |  | provisional | catalogue |
-| SP 249 | HKR Party RLT min. |  |  |  | needs_review | not_exposed |
-| SP 250 | MKR1 Party RLT min. |  |  |  | needs_review | not_exposed |
-| SP 251 | MKR2 Party RLT min. |  |  |  | needs_review | not_exposed |
+| SP 249 | HKR Party RLT min. | Heating party minimum return target | Heizkreis Party Mindest-Rücklauftemperatur | °C | provisional | catalogue |
+| SP 250 | MKR1 Party RLT min. | Mixing circuit 1 party minimum target | Mischkreis 1 Party Mindesttemperatur | °C | provisional | catalogue |
+| SP 251 | MKR2 Party RLT min. | Mixing circuit 2 party minimum target | Mischkreis 2 Party Mindesttemperatur | °C | provisional | catalogue |
 | SP 256 | HKR Soll_Hys_uHGmin |  |  |  | needs_review | not_exposed |
 | SP 265 | PUP im Kuehlbetrieb |  |  |  | needs_review | not_exposed |
 | SP 270 | Heizen nach WW Bereitung | Heating after domestic hot water production | Heizen nach Brauchwasserbereitung |  | provisional | catalogue |
@@ -338,8 +338,8 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | --- | --- | --- | --- | --- | --- | --- |
 | SP 38 | WW_Vorrang Vorlaufzeit (Sec) | Domestic hot water priority pre-run time | Brauchwasservorrang Vorlaufzeit | s | provisional | catalogue |
 | SP 39 | WW_Vorrang Nachlaufzeit (Sec) | Domestic hot water priority overrun time | Brauchwasservorrang Nachlaufzeit | s | provisional | catalogue |
-| SP 49 | WW Zirk.Pumpe Sperrzeit (Sec) |  |  |  | needs_review | not_exposed |
-| SP 50 | WW Zirk.Pumpe Nachl.Zeit (Sec) |  |  |  | needs_review | not_exposed |
+| SP 49 | WW Zirk.Pumpe Sperrzeit (Sec) | Domestic hot water circulation pump blocking time | WW Zirkulationspumpe Sperrzeit | s | provisional | catalogue |
+| SP 50 | WW Zirk.Pumpe Nachl.Zeit (Sec) | Domestic hot water circulation pump overrun time | WW Zirkulationspumpe Nachlaufzeit | s | provisional | catalogue |
 | SP 51 | WW Zirk.Pumpe Schaltuhr | Domestic hot water circulation pump timer | Brauchwasser-Zirkulationspumpenschaltuhr |  | provisional | catalogue |
 | SP 70 | WW Enthitzung_Hgt_Gw |  |  |  | needs_review | not_exposed |
 | SP 83 | WW Normaltemp. | Normal domestic hot water target | Brauchwasser-Normaltemperatur | °C | provisional | catalogue |
