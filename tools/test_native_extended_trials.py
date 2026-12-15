@@ -5,7 +5,7 @@ import types
 import unittest
 from unittest.mock import patch
 from decimal import Decimal
-from test_native_hub import HubTests, FakeHass
+import test_native_hub as hub_tests
 from test_native_runtime import CODEC, Stream, checksum, session_ack
 from test_native_firmware import firmware_frame
 from _heliotherm_polling_test.native_write_runtime import NativeWriteRuntime
@@ -59,8 +59,8 @@ class ExtendedRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(self.tmp.cleanup)
         self.path=Path(self.tmp.name)/'journal.sqlite3'
         self.journal=RuntimeJournal.initialize(self.path,endpoint_binding('entry','offline',502),actor='admin')
-        self.hass=FakeHass()
-        hub,_=HubTests().make_hub()
+        self.hass=hub_tests.FakeHass()
+        hub,_=hub_tests.HubTests().make_hub()
         self.runtime=NativeWriteRuntime(self.hass,self.journal,_engine=hub._engine)
         self.runtime._supervised_endpoint=('entry','offline',502)
         self.addAsyncCleanup(self.runtime.async_shutdown)
