@@ -44,7 +44,7 @@ def read_addresses(hp, requests, delay=0.2):
     if delay < 0:
         raise ValueError("Invalid query delay")
     results = {}
-    connected = logged_in = False
+    connected = logged_in = completed = False
     try:
         hp.open_connection()
         connected = True
@@ -56,15 +56,22 @@ def read_addresses(hp, requests, delay=0.2):
             results[(kind, number)] = fields
             if delay:
                 time.sleep(delay)
+        completed = True
         return results
     finally:
-        if logged_in:
-            try:
-                hp.logout()
-            except Exception:
-                _LOGGER.warning("Native logout failed")
-        if connected:
-            try:
-                hp.close_connection()
-            except Exception:
-                _LOGGER.warning("Native connection cleanup failed")
+        # Do not transmit another command into a possibly desynchronised stream.
+        try:
+            if logged_in and completed:
+                try:
+                    hp.logout()
+                except Exception:
+                    _LOGGER.warning("Native logout failed")
+                    raise
+        finally:
+            if connected:
+                try:
+                    hp.close_connection()
+                except Exception:
+                    _LOGGER.warning("Native connection cleanup failed")
+                    if completed:
+                        raise
