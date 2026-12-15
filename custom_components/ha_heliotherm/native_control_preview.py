@@ -1,15 +1,17 @@
 """Staged customer configuration. Never grants native write permission."""
 from decimal import Decimal, InvalidOperation
-from .native_write_policy import CANDIDATES, validate_installation_candidate, validate_candidate, authorize_write, EXTENDED_TRIAL, validate_trial_limits
+from .native_write_policy import CANDIDATES, validate_installation_candidate, validate_candidate, authorize_write, EXTENDED_TRIAL, validate_trial_limits, PREPARED_CUSTOMER, LIVE_TRIAL_NUMBERS
 
 PREVIEW = 'native_control_preview'
 CUSTOMER_SP69 = 'native_enable_customer_sp69'
-NUMBERS = (69, 71, 72, *EXTENDED_TRIAL)
-CUSTOMER_KEYS = {n: f'native_enable_customer_sp{n}' for n in NUMBERS}
+NUMBERS = (*LIVE_TRIAL_NUMBERS, *PREPARED_CUSTOMER)
+CUSTOMER_KEYS = {n: f'native_enable_customer_sp{n}' for n in LIVE_TRIAL_NUMBERS}
+LOCAL_VERIFICATION = {n: f'native_verify_customer_sp{n}' for n in (200,202,203,223,225,226,13,50,51,249)}
 
 
 def defaults():
-    fields = {PREVIEW: False, **{key: False for key in CUSTOMER_KEYS.values()}}
+    fields = {PREVIEW: False, **{key: False for key in CUSTOMER_KEYS.values()},
+              **{key: False for key in LOCAL_VERIFICATION.values()}}
     for n in NUMBERS:
         fields.update({f'native_stage_{n}': False, f'native_min_{n}': '', f'native_max_{n}': ''})
     return fields
@@ -39,9 +41,14 @@ def staged_configuration(data):
             raise ValueError('Invalid installation limits') from exc
         if enabled:
             selected[n] = limits
+    for key in LOCAL_VERIFICATION.values():
+        if type(fields[key]) is not bool:
+            raise ValueError('Invalid local verification setting')
     for n, key in CUSTOMER_KEYS.items():
         if type(fields[key]) is not bool:
             raise ValueError('Invalid customer control setting')
+        if fields[key] and n in LOCAL_VERIFICATION and fields[LOCAL_VERIFICATION[n]] is not True:
+            raise ValueError(f'Customer SP{n} requires verified local customer menu mapping and applicability')
         if fields[key] and (not fields[PREVIEW] or n not in selected):
             raise ValueError(f'Customer SP{n} requires explicit staging')
     return fields[PREVIEW], selected
