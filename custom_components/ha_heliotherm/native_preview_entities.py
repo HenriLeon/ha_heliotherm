@@ -76,8 +76,13 @@ class NativeCustomerControl(NativeControlPreview):
 
     @property
     def extra_state_attributes(self):
+        runtime = getattr(self._hub, 'write_runtime', None)
+        diagnostic = getattr(runtime, 'arbitration_diagnostics', None)
+        state = diagnostic() if callable(diagnostic) else {}
         return {'staged_candidate': True, 'customer_control_enabled': True,
-                'observed_value': self.native_value, 'preview_only': False}
+                'observed_value': self.native_value, 'preview_only': False,
+                'customer_request_pending': bool((state.get('arbitration') or {}).get('pending')),
+                'runtime_operation_active': bool(state.get('worker_active'))}
 
     async def async_set_native_value(self, value):
         runtime = getattr(self._hub,'write_runtime',None)
@@ -92,8 +97,12 @@ class NativeCustomerControl(NativeControlPreview):
                 message = "Transaction journal blocked; inspect journal before further action"
             elif isinstance(exc, TimeoutError) and str(exc) == "Customer communication wait expired":
                 message = "Communication wait timed out; no new write transaction started"
-            elif type(exc) is RuntimeError and str(exc) in ("Communication occupied", "Runtime worker closed or busy", "Customer request already pending"):
-                message = "Native communication busy or unavailable; no new write transaction started"
+            elif type(exc) is RuntimeError and str(exc) == "Customer request already pending":
+                message = "Another customer request is pending; wait for its result. No new transaction started"
+            elif type(exc) is RuntimeError and str(exc) == "Runtime worker closed or busy":
+                message = "A runtime operation is active or the integration is closing; no new transaction started"
+            elif type(exc) is RuntimeError and str(exc) == "Communication occupied":
+                message = "Native communication occupied; no new transaction started"
             elif isinstance(exc, PermissionError):
                 message = "Customer request not authorised"
             elif isinstance(exc, ValueError):
@@ -121,6 +130,7 @@ class NativeWritePreviewStatus(SensorEntity):
         self._attr_extra_state_attributes = {'configuration_valid': valid,
             'staged_parameters': sorted(selected), 'approved_parameters': sorted(customer),
             'write_authorized': False, 'customer_control_enabled': bool(customer), 'transport_connected': False,
+            'authorization_scope': 'per_request_admin_trial' if customer else 'none',
             'journal_health': 'not_connected', 'reconciliation_required': None,
             'last_outcome': None, 'confirmed': None, 'uncertain': None,
             'mismatch': None, 'rejected': None, 'unchanged': None, 'reconciled': None}
@@ -128,7 +138,10 @@ class NativeWritePreviewStatus(SensorEntity):
     async def async_update(self):
         if self._runtime is not None:
             snapshot = await self._runtime.async_diagnostics()
-            self._attr_extra_state_attributes = {**self._attr_extra_state_attributes, **snapshot}
+            diagnostic = getattr(self._runtime, 'arbitration_diagnostics', None)
+            arbitration = diagnostic() if callable(diagnostic) else {}
+            self._attr_extra_state_attributes = {**self._attr_extra_state_attributes, **snapshot,
+                                                 'customer_request_diagnostics': arbitration}
 
 
 def build_previews(hub_name, hub, device_info, data):
