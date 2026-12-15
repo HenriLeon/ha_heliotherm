@@ -15,8 +15,17 @@ CANDIDATES = MappingProxyType({
     ('SP', 69): Candidate(Decimal('10'), Decimal('25'), Decimal('0.5')),
     ('SP', 71): Candidate(Decimal('1'), Decimal('10'), Decimal('1')),
     ('SP', 72): Candidate(Decimal('-10'), Decimal('-1'), Decimal('1')),
+    # Conservative whole-degree trial increments, not claims about physical UI resolution.
+    ('SP', 76): Candidate(Decimal('0'), Decimal('45'), Decimal('1')),
+    ('SP', 80): Candidate(Decimal('15'), Decimal('40'), Decimal('1')),
+    ('SP', 81): Candidate(Decimal('20'), Decimal('50'), Decimal('1')),
+    ('SP', 82): Candidate(Decimal('25'), Decimal('60'), Decimal('1')),
+    ('SP', 83): Candidate(Decimal('10'), Decimal('75'), Decimal('1')),
 })
 APPROVED_WRITES = frozenset()
+EXTENDED_TRIAL = (76, 80, 81, 82, 83)
+CURVE_NUMBERS = (80, 81, 82)
+DEPENDENCY_RANGES = MappingProxyType({79: (10, 60), 85: (5, 45), 347: (45, 75)})
 
 
 def validate_candidate(kind, number, value):
@@ -90,3 +99,59 @@ def precheck_dhw_normal_bounds(value, ww_max, limits):
     if not lower <= requested <= min(upper, maximum):
         raise ValueError('Outside effective DHW bounds')
     return requested
+
+
+def validate_trial_limits(number, limits):
+    """New customer controls remain one-degree, explicitly bounded trials."""
+    if number in EXTENDED_TRIAL:
+        if type(limits) is not tuple or len(limits) != 2:
+            raise ValueError('Explicit trial bounds required')
+        lower = validate_candidate('SP', number, limits[0])
+        upper = validate_candidate('SP', number, limits[1])
+        if upper - lower != 1:
+            raise ValueError('Extended trial requires two adjacent whole-degree values')
+
+
+def validate_dependency(number, value):
+    """Numeric validation for separately allowlisted read-only dependency points."""
+    if type(number) is not int or number not in DEPENDENCY_RANGES:
+        raise ValueError('Unknown read-only dependency')
+    v = _finite_decimal(value)
+    low, high = DEPENDENCY_RANGES[number]
+    if not low <= v <= high or v != v.to_integral_value():
+        raise ValueError('Invalid read-only dependency')
+    return v
+
+
+def validate_trial_transition(number, old, target, limits, dependencies):
+    """Additional conservative trial guards; not universal installation limits."""
+    if number not in EXTENDED_TRIAL:
+        raise ValueError('Unknown extended trial')
+    validate_trial_limits(number, limits)
+    old = validate_installation_candidate('SP', number, old, limits)
+    target = validate_installation_candidate('SP', number, target, limits)
+    if abs(target - old) > 1:
+        raise ValueError('Trial change exceeds one degree')
+    if number in CURVE_NUMBERS:
+        required = (set(CURVE_NUMBERS) - {number}) | {79}
+        if set(dependencies) != required:
+            raise ValueError('Missing heating curve dependencies')
+        maximum = validate_dependency(79, dependencies[79])
+        others = {n: validate_candidate('SP', n, dependencies[n])
+                  for n in CURVE_NUMBERS if n != number}
+        for v in (old, target):
+            points = {**others, number: v}
+            a, b, c = (points[n] for n in CURVE_NUMBERS)
+            if not a <= b <= c <= maximum:
+                raise ValueError('Heating curve order or return limit violated')
+    elif number == 83:
+        if set(dependencies) != {85, 347}:
+            raise ValueError('Missing DHW dependencies')
+        minimum = validate_dependency(85, dependencies[85])
+        maximum = validate_dependency(347, dependencies[347])
+        for v in (old, target):
+            precheck_dhw_normal_bounds(v, maximum, limits)
+            if v < minimum:
+                raise ValueError('DHW normal target below minimum target')
+    elif dependencies:
+        raise ValueError('Unexpected trial dependencies')
