@@ -90,7 +90,9 @@ class NativeCustomerControl(NativeControlPreview):
             _LOGGER.warning("Customer SP%s request failed (%s)", self._parameter.number, type(exc).__name__)
             if isinstance(exc, JournalBlocked):
                 message = "Transaction journal blocked; inspect journal before further action"
-            elif type(exc) is RuntimeError and str(exc) in ("Communication occupied", "Runtime worker closed or busy"):
+            elif isinstance(exc, TimeoutError) and str(exc) == "Customer communication wait expired":
+                message = "Communication wait timed out; no new write transaction started"
+            elif type(exc) is RuntimeError and str(exc) in ("Communication occupied", "Runtime worker closed or busy", "Customer request already pending"):
                 message = "Native communication busy or unavailable; no new write transaction started"
             elif isinstance(exc, PermissionError):
                 message = "Customer request not authorised"
