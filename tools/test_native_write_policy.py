@@ -124,6 +124,18 @@ class WritePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             policy.validate_trial_transition(76,19,18,(17,18),{})
 
+    def test_mixer_activation_and_mode_guards(self):
+        for n,dep in ((200,199),(223,222)):
+            policy.validate_trial_transition(n,20,20.5,(20,20.5),{dep:2})
+            for bad in (0,1):
+                with self.assertRaises(ValueError):
+                    policy.validate_trial_transition(n,20,20.5,(20,20.5),{dep:bad})
+        policy.validate_trial_transition(13,1,4,(1,4),{})
+        for target in (2,3):
+            with self.assertRaises(ValueError):
+                policy.validate_trial_transition(13,1,target,(1,4),{})
+        self.assertEqual(len(policy.CANDIDATES),24)
+
     def test_dhw_catalogue_evidence(self):
         import json
         rows = json.loads((ROOT / 'custom_components/ha_heliotherm/parameter_catalogue.json').read_text(encoding='utf-8'))['parameters']
