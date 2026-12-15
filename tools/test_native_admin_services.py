@@ -23,7 +23,7 @@ stub('homeassistant.config_entries', ConfigEntryState=types.SimpleNamespace(LOAD
 stub('homeassistant.core', SupportsResponse=types.SimpleNamespace(OPTIONAL='optional', ONLY='only'), callback=lambda f:f)
 stub('homeassistant.exceptions', HomeAssistantError=HAError, ServiceValidationError=ValidationError)
 stub('_heliotherm_polling_test.const', DOMAIN='ha_heliotherm', CONF_PROTOCOL='protocol', PROTOCOL_NATIVE='native_tcp')
-from _heliotherm_polling_test.services import async_setup_services, PROVISION, STATUS, REVIEW, SUPERVISED, SNAPSHOT
+from _heliotherm_polling_test.services import async_setup_services, PROVISION, STATUS, REVIEW, SUPERVISED, SNAPSHOT, HEALTH
 
 class ServicesTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -48,18 +48,18 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
 
     async def call(self, service, *, user='admin', data=None, response=True):
         handler,opts=self.handlers[service]
-        if data is None:data={'config_entry_id':'entry', **({'confirmation':True} if service not in (STATUS,SNAPSHOT) else {})}
+        if data is None:data={'config_entry_id':'entry', **({'confirmation':True} if service not in (STATUS,SNAPSHOT,HEALTH) else {})}
         data=opts['schema'](data)
         return await handler(types.SimpleNamespace(data=data,context=types.SimpleNamespace(user_id=user),return_response=response))
 
     def test_registered_actions_and_response_modes(self):
-        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED,SNAPSHOT})
+        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH})
         self.assertEqual(self.handlers[PROVISION][1]['supports_response'],'optional')
-        for action in (STATUS,REVIEW,SUPERVISED,SNAPSHOT):self.assertEqual(self.handlers[action][1]['supports_response'],'only')
+        for action in (STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH):self.assertEqual(self.handlers[action][1]['supports_response'],'only')
 
     async def test_admin_only_every_action(self):
         for actor in (None,'member','inactive','unknown'):
-            for action in (PROVISION,STATUS,REVIEW,SNAPSHOT):
+            for action in (PROVISION,STATUS,REVIEW,SNAPSHOT,HEALTH):
                 with self.subTest(actor=actor,action=action),self.assertRaises(ValidationError):await self.call(action,user=actor)
         self.assertFalse(self.path.exists())
 
@@ -102,6 +102,19 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
         self.hub.diagnostics['poll_status']='partial'
         result=await self.call(SNAPSHOT)
         self.assertTrue(all(p['value'] is None for p in result['parameters'].values()))
+        self.assertFalse(self.path.exists())
+
+    async def test_operational_review_no_controller_io(self):
+        from datetime import datetime, timezone
+        from test_native_hub import HubTests
+        hub,hp=HubTests().make_hub()
+        self.runtime._engine=hub._engine
+        self.hub.diagnostics={'poll_status':'success','poll_last_success':datetime.now(timezone.utc)}
+        result=await self.call(HEALTH)
+        self.assertEqual(result['polling']['poll_status'],'success')
+        self.assertEqual(result['journal']['journal_health'],'missing')
+        self.assertEqual(result['customer_requests']['arbitration']['requests'],0)
+        self.assertFalse(hp.requests)
         self.assertFalse(self.path.exists())
 
     async def test_status_is_read_only(self):
