@@ -12,12 +12,22 @@ import socket
 import threading
 from time import monotonic
 
-from .native_write_policy import validate_candidate
+from .native_write_policy import validate_candidate, validate_dependency
 
 NORMAL = bytes.fromhex('02 fd e0 d0 00 00')
 # Recorded DI 3.1.5 identities; not claims of support on other firmware.
 IDENTITIES = {69: ('HKR Soll_Raum', '1'), 71: ('HKR Aufheiztemp. (K)', '0'),
-              72: ('HKR Absenktemp. (K)', '0')}
+              72: ('HKR Absenktemp. (K)', '0'),
+              76: ('HKR Heizgrenze', '0'),
+              80: ('HKR RLT Soll_oHG (Heizkurve)', '1'),
+              81: ('HKR RLT Soll_0 (Heizkurve)', '1'),
+              82: ('HKR RLT Soll_uHG (Heizkurve)', '1'),
+              83: ('WW Normaltemp.', '0')}
+# Exact DI 3.1.5 catalogue metadata. Dependencies never enter the setter map.
+DEPENDENCY_IDENTITIES = {79: ('HKR RLT_max', '0'),
+                         85: ('WW Minimaltemp.', '0'),
+                         347: ('WW Normaltemp_Gw_max', '0')}
+INTEGER_METADATA = frozenset((76, 347))
 FIELDS = frozenset(('NR','ID','NAME','LEN','TP','BIT','VAL','MAX','MIN','WR','US'))
 
 
@@ -118,24 +128,40 @@ class NativeFrameCodec:
             raise ValueError('Invalid firmware value representation')
         return fields['NAME']
 
-    def response(self, frame, number):
-        if type(number) is not int or number not in IDENTITIES:
+    def _checked_parameter(self, frame, number, identities, validate):
+        if type(number) is not int or number not in identities:
             raise ValueError('Unverified parameter address')
         fields = self._parameter_fields(frame)
-        name, bit = IDENTITIES[number]
-        if fields.keys() != FIELDS or any(fields[k] != v for k,v in {
-            'NR': str(number), 'ID': str(number), 'NAME': name,
-            'LEN':'4', 'TP':'1', 'BIT':bit, 'WR':'1', 'US':'1'}.items()):
+        name, bit = identities[number]
+        length, value_type = ('1', '0') if number in INTEGER_METADATA else ('4', '1')
+        expected = {'NR':str(number), 'ID':str(number), 'NAME':name,
+                    'LEN':length, 'TP':value_type, 'BIT':bit, 'WR':'1', 'US':'1'}
+        if fields.keys() != FIELDS or any(fields[k] != v for k,v in expected.items()):
             raise ValueError('Unverified response identity or metadata')
         values = []
         for key in ('VAL','MIN','MAX'):
             if not re.fullmatch(r'-?[0-9]{1,6}(?:\.[0-9]{1,6})?', fields[key]):
                 raise ValueError('Invalid numeric representation')
-            values.append(validate_candidate('SP', number, Decimal(fields[key])))
+            values.append(validate(number, Decimal(fields[key])))
         value, lower, upper = values
         if not lower <= value <= upper:
             raise ValueError('Inconsistent controller bounds')
         return Response(value, lower, upper)
+
+    def response(self, frame, number):
+        return self._checked_parameter(frame, number, IDENTITIES,
+                                       lambda n, v: validate_candidate('SP', n, v))
+
+    def dependency_request(self, number):
+        if type(number) is not int or number not in DEPENDENCY_IDENTITIES:
+            raise ValueError('Unverified read-only dependency address')
+        frame = self._create(f'SP,NR={number}')
+        if type(frame) not in (bytes, bytearray) or not 1 <= len(frame) <= 263:
+            raise ValueError('Invalid native request frame')
+        return bytes(frame)
+
+    def dependency_response(self, frame, number):
+        return self._checked_parameter(frame, number, DEPENDENCY_IDENTITIES, validate_dependency)
 
 
 class BoundedNativeExchange:
@@ -171,6 +197,10 @@ class BoundedNativeExchange:
     def exchange(self, number, *, value=None, deadline):
         return self._exchange(lambda: self._codec.request(number, value),
                               lambda frame: self._codec.response(frame, number), deadline)
+
+    def read_dependency(self, number, *, deadline):
+        return self._exchange(lambda: self._codec.dependency_request(number),
+                              lambda frame: self._codec.dependency_response(frame, number), deadline)
 
     def firmware(self, *, deadline):
         return self._exchange(self._codec.firmware_request,
@@ -251,6 +281,17 @@ class BoundedNativeSession:
                 raise RuntimeError('No active native session')
             try:
                 return self._exchange.exchange(number, value=value, deadline=self._deadline)
+            except BaseException:
+                self._state = 'closed'
+                self._exchange.close()
+                raise
+
+    def read_dependency(self, number):
+        with self._lock:
+            if self._state != 'active':
+                raise RuntimeError('No active native session')
+            try:
+                return self._exchange.read_dependency(number, deadline=self._deadline)
             except BaseException:
                 self._state = 'closed'
                 self._exchange.close()
