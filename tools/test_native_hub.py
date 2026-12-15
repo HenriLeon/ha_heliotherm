@@ -270,7 +270,7 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
     def test_extra_metadata(self):
         hub, hp = self.make_hub()
         extras = {p.key: p for p in hub.extra_parameters}
-        self.assertEqual(len(extras), 306)
+        self.assertEqual(len(extras), 311)
         self.assertEqual(len([p for p in extras.values() if p.default_enabled]), 11)
         self.assertFalse(extras['temp_pufferspeicher'].default_enabled)
         self.assertEqual(extras['temp_pufferspeicher'].unit, '°C')
