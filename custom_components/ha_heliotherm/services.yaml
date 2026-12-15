@@ -48,3 +48,10 @@ native_configuration_snapshot:
       required: true
       selector:
         text:
+
+native_operational_review:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
