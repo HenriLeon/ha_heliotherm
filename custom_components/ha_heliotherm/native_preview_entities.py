@@ -8,7 +8,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from .native_control_preview import NUMBERS, staged_configuration, preview_bounds, observed_value, deny_change, customer_limits
 from .native_write_journal import Outcome, JournalBlocked
-from .native_write_policy import EXTENDED_TRIAL, MIXER_DEPENDENCY
+from .native_write_policy import EXTENDED_TRIAL, MIXER_DEPENDENCY, PREPARED_CUSTOMER
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,7 +38,8 @@ class NativeControlPreview(NumberEntity):
     @property
     def extra_state_attributes(self):
         return {'staged_candidate': self._staged, 'write_authorized': False,
-                'observed_value': self.native_value, 'preview_only': True}
+                'observed_value': self.native_value, 'preview_only': True,
+                'mapping_review_required': self._parameter.number in PREPARED_CUSTOMER}
 
     async def async_set_native_value(self, value):
         try:
@@ -159,7 +160,7 @@ def build_previews(hub_name, hub, device_info, data):
     return [(NativeCustomerControl if p.address[0] == 'SP' and customer_limits(data, p.number) is not None else NativeControlPreview)
             (hub_name, hub, device_info, p, selected)
             for p in hub.extra_parameters if p.address in {('SP', n) for n in NUMBERS}
-            and (p.number not in EXTENDED_TRIAL or p.number in selected)]
+            and (p.number not in (*EXTENDED_TRIAL, *PREPARED_CUSTOMER) or p.number in selected)]
 
 
 def build_status(hub_name, hub, device_info, data):
