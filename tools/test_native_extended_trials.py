@@ -17,6 +17,18 @@ from _heliotherm_polling_test.native_write_transport import (
 
 # Independent recorded catalogue metadata fixture. No live values.
 META = {
+    13: ('Betriebsart','1','0','0',0,7),
+    50: ('WW Zirk.Pumpe Nachl.Zeit (Sec)','2','0','0',0,600),
+    51: ('WW Zirk.Pumpe Schaltuhr','1','0','1',0,1),
+    249: ('HKR Party RLT min.','1','0','0',20,40),
+    199: ('MKR1 Aktiviert','1','0','0',0,2),
+    222: ('MKR2 Aktiviert','1','0','0',0,2),
+    200: ('MKR1 Soll_Raum','4','1','1',10,25),
+    202: ('MKR1 Aufheiztemp. (K)','4','1','0',1,10),
+    203: ('MKR1 Absenktemp. (K)','4','1','0',-10,-1),
+    223: ('MKR2 Soll_Raum','4','1','1',10,25),
+    225: ('MKR2 Aufheiztemp. (K)','4','1','0',1,10),
+    226: ('MKR2 Absenktemp. (K)','4','1','0',-10,-1),
     76: ('HKR Heizgrenze','1','0','0',0,45),
     79: ('HKR RLT_max','4','1','0',10,60),
     80: ('HKR RLT Soll_oHG (Heizkurve)','4','1','1',15,40),
@@ -75,7 +87,8 @@ class ExtendedRuntimeTests(unittest.IsolatedAsyncioTestCase):
 
     def enable(self,n,lo,hi):
         self.entry.data.update({f'native_stage_{n}':True,f'native_min_{n}':str(lo),
-                                f'native_max_{n}':str(hi),f'native_enable_customer_sp{n}':True})
+                                f'native_max_{n}':str(hi),f'native_enable_customer_sp{n}':True,
+                                f'native_verify_customer_sp{n}':True})
 
     async def execute(self,n,old,target,deps=(),after=None,*,denied=False):
         before_frames=[fixture(k,v) for k,v in deps]
@@ -109,6 +122,33 @@ class ExtendedRuntimeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(wire.sent.count(f'SP,NR={k}'.encode()),2)
         self.assertEqual(self.journal.snapshot()['confirmed'],10)
         self.assertFalse(self.journal.snapshot()['reconciliation_required'])
+
+    async def test_sprint9_customer_trials_round_trip(self):
+        cases=((200,20,20.5,((199,2),)),(202,3,4,((199,2),)),
+               (203,-4,-3,((199,2),)),(223,20,20.5,((222,2),)),
+               (225,3,4,((222,2),)),(226,-4,-3,((222,2),)),
+               (13,1,4,()),(50,60,61,()),(51,0,1,()),(249,30,31,()))
+        for n,old,target,deps in cases:
+            self.enable(n,old,target)
+            for a,b in ((old,target),(target,old)):
+                result,wire=await self.execute(n,a,b,deps)
+                self.assertEqual(result.outcome,Outcome.CONFIRMED)
+                self.assertEqual(result.observed,Decimal(str(b)))
+                self.assertEqual([c for c in wire.sent if b',VAL=' in c],
+                                 [f'SP,NR={n},VAL={b}'.encode()])
+        self.assertEqual(self.journal.snapshot()['confirmed'],20)
+
+    async def test_inactive_mixer_and_review_only_addresses(self):
+        for n,dep in ((200,199),(223,222)):
+            self.enable(n,20,20.5)
+            result,wire=await self.execute(n,20,20.5,((dep,0),),denied=True)
+            self.assertEqual(result.outcome,Outcome.REJECTED)
+            self.assertFalse(any(b',VAL=' in c for c in wire.sent))
+        for n in (49,85,221,244,250,251,199,222):
+            with self.assertRaises(PermissionError):
+                await self.runtime.async_request_change(n,1,context=self.admin)
+            with self.assertRaises(ValueError):
+                CODEC.request(n,1)
 
     async def test_bad_dependencies_rejected_before_write(self):
         for n,old,target,deps in ((80,24,25,((81,24),(82,40),(79,55))),
