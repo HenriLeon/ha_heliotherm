@@ -1,10 +1,10 @@
 """Staged customer configuration. Never grants native write permission."""
 from decimal import Decimal, InvalidOperation
-from .native_write_policy import CANDIDATES, validate_installation_candidate, validate_candidate, authorize_write
+from .native_write_policy import CANDIDATES, validate_installation_candidate, validate_candidate, authorize_write, EXTENDED_TRIAL, validate_trial_limits
 
 PREVIEW = 'native_control_preview'
 CUSTOMER_SP69 = 'native_enable_customer_sp69'
-NUMBERS = (69, 71, 72)
+NUMBERS = (69, 71, 72, *EXTENDED_TRIAL)
 CUSTOMER_KEYS = {n: f'native_enable_customer_sp{n}' for n in NUMBERS}
 
 
@@ -33,6 +33,8 @@ def staged_configuration(data):
         try:
             limits = (Decimal(low), Decimal(high))
             validate_installation_candidate('SP', n, limits[0], limits)
+            if enabled:
+                validate_trial_limits(n, limits)
         except (InvalidOperation, ValueError, OverflowError) as exc:
             raise ValueError('Invalid installation limits') from exc
         if enabled:
