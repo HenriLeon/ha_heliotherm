@@ -47,6 +47,16 @@ class ConfigurationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 customer_sp69_limits({**data,**bad})
 
+    def test_new_controls_require_local_verification(self):
+        from _heliotherm_polling_test.native_control_preview import customer_limits, NUMBERS
+        self.assertEqual(len(set(NUMBERS)),24)
+        data={**configured(200,'20','20.5'),'native_enable_customer_sp200':True}
+        with self.assertRaises(ValueError):
+            customer_limits(data,200)
+        data['native_verify_customer_sp200']=True
+        self.assertEqual(customer_limits(data,200),(20,20.5))
+        self.assertIsNone(customer_limits(configured(85,'40','41'),85))
+
     def test_negative_bounds(self):
         _, selected = staged_configuration(configured(72, '-5', '-2'))
         self.assertEqual(preview_bounds(72, selected), (-5, -2, 1))
@@ -251,7 +261,7 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         flow,step,events=self.make_flow()
         flow.config_entry.data.update(native_min_69='18', native_max_69='22')
         await step(flow)
-        self.assertEqual(set(flow.optional), {f'native_{bound}_{n}' for n in (69,71,72,76,80,81,82,83) for bound in ('min','max')})
+        self.assertEqual(set(flow.optional), {f'native_{bound}_{n}' for n in __import__('_heliotherm_polling_test.native_control_preview',fromlist=['NUMBERS']).NUMBERS for bound in ('min','max')})
         self.assertEqual(flow.optional['native_min_69'], {'suggested_value':'18'})
         self.assertFalse(events)
 
