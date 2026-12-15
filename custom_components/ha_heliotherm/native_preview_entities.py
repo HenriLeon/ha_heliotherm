@@ -4,7 +4,7 @@ from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
-from .native_control_preview import NUMBERS, staged_configuration, preview_bounds, observed_value, deny_change, customer_sp69_limits
+from .native_control_preview import NUMBERS, staged_configuration, preview_bounds, observed_value, deny_change, customer_limits
 from .native_write_journal import Outcome
 
 
@@ -55,7 +55,7 @@ class NativeControlPreview(NumberEntity):
         self.async_write_ha_state()
 
 
-class NativeCustomerSP69(NativeControlPreview):
+class NativeCustomerControl(NativeControlPreview):
     """Explicitly opted-in trial control; no optimistic value updates."""
     _attr_entity_registry_enabled_default = True
 
@@ -63,7 +63,7 @@ class NativeCustomerSP69(NativeControlPreview):
         super().__init__(hub_name, hub, device_info, parameter, selected)
         # Separate ID: do not silently promote a previously registered preview.
         self._attr_unique_id = f'{hub_name}_{parameter.key}_customer_control'
-        self._attr_name = f'{hub_name} {parameter.label} (SP 69)'
+        self._attr_name = f'{hub_name} {parameter.label} (SP {parameter.number})'
 
     @property
     def available(self):
@@ -79,11 +79,11 @@ class NativeCustomerSP69(NativeControlPreview):
         if runtime is None or not self.available:
             raise HomeAssistantError('Customer control unavailable')
         try:
-            result = await runtime.async_request_change(69,value,context=getattr(self,'_context',None))
+            result = await runtime.async_request_change(self._parameter.number,value,context=getattr(self,'_context',None))
         except (ValueError, PermissionError, RuntimeError, OSError) as exc:
-            raise HomeAssistantError('SP69 request denied or failed; inspect journal before further action') from exc
+            raise HomeAssistantError('Customer parameter request denied or failed; inspect journal before further action') from exc
         if result.outcome not in (Outcome.CONFIRMED,Outcome.UNCHANGED):
-            raise HomeAssistantError('SP69 not confirmed; inspect journal and physical controller')
+            raise HomeAssistantError('Customer parameter not confirmed; inspect journal and physical controller')
         await self._hub.async_refresh_modbus_data()
 
 
@@ -92,7 +92,7 @@ class NativeWritePreviewStatus(SensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_native_value = 'disabled'
 
-    def __init__(self, hub_name, device_info, selected, valid=True, runtime=None, customer=False):
+    def __init__(self, hub_name, device_info, selected, valid=True, runtime=None, customer=()):
         self._runtime = runtime
         self._attr_native_value = 'customer_trial' if customer else 'disabled'
         self._attr_should_poll = runtime is not None
@@ -100,8 +100,8 @@ class NativeWritePreviewStatus(SensorEntity):
         self._attr_unique_id = f'{hub_name}_native_write_preview_status'
         self._attr_name = f'{hub_name} Native write authorisation'
         self._attr_extra_state_attributes = {'configuration_valid': valid,
-            'staged_parameters': sorted(selected), 'approved_parameters': [69] if customer else [],
-            'write_authorized': False, 'customer_control_enabled': customer, 'transport_connected': False,
+            'staged_parameters': sorted(selected), 'approved_parameters': sorted(customer),
+            'write_authorized': False, 'customer_control_enabled': bool(customer), 'transport_connected': False,
             'journal_health': 'not_connected', 'reconciliation_required': None,
             'last_outcome': None, 'confirmed': None, 'uncertain': None,
             'mismatch': None, 'rejected': None, 'unchanged': None, 'reconciled': None}
@@ -121,8 +121,7 @@ def build_previews(hub_name, hub, device_info, data):
         return []
     if not preview:
         return []
-    customer = customer_sp69_limits(data)
-    return [(NativeCustomerSP69 if p.address == ('SP',69) and customer is not None else NativeControlPreview)
+    return [(NativeCustomerControl if p.kind == 'SP' and customer_limits(data, p.number) is not None else NativeControlPreview)
             (hub_name, hub, device_info, p, selected)
             for p in hub.extra_parameters if p.address in {('SP', n) for n in NUMBERS}]
 
@@ -134,4 +133,4 @@ def build_status(hub_name, hub, device_info, data):
         preview, selected = staged_configuration(data)
     except ValueError:
         return [NativeWritePreviewStatus(hub_name, device_info, {}, False, getattr(hub, "write_runtime", None))]
-    return [NativeWritePreviewStatus(hub_name, device_info, selected, runtime=getattr(hub, "write_runtime", None), customer=customer_sp69_limits(data) is not None)] if preview else []
+    return [NativeWritePreviewStatus(hub_name, device_info, selected, runtime=getattr(hub, "write_runtime", None), customer=tuple(n for n in NUMBERS if customer_limits(data,n) is not None))] if preview else []
