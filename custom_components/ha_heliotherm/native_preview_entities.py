@@ -8,7 +8,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from .native_control_preview import NUMBERS, staged_configuration, preview_bounds, observed_value, deny_change, customer_limits
 from .native_write_journal import Outcome, JournalBlocked
-from .native_write_policy import EXTENDED_TRIAL
+from .native_write_policy import EXTENDED_TRIAL, MIXER_DEPENDENCY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,6 +72,9 @@ class NativeCustomerControl(NativeControlPreview):
 
     @property
     def available(self):
+        dependency = MIXER_DEPENDENCY.get(self._parameter.number)
+        if dependency is not None and self._hub.data.get(f'sp_{dependency:03}') != 2:
+            return False
         return self.native_value is not None and getattr(self._hub,'write_runtime',None) is not None
 
     @property
