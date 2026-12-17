@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
+from time import monotonic
 from datetime import datetime, timedelta, timezone
 
 from homeassistant.core import HomeAssistant, callback
@@ -106,10 +107,15 @@ class HaHeliothermNativeHub:
             "poll_utilisation": None, "poll_requested": 0, "poll_received": 0,
             "poll_successes": 0, "poll_partials": 0, "poll_failures": 0,
             "poll_skipped": 0, "poll_last_success": None,
+            "poll_runtime_started": datetime.now(timezone.utc).isoformat(),
+            "poll_last_complete": None, "poll_max_complete_gap": None,
+            "poll_incomplete_streak": 0, "poll_max_incomplete_streak": 0,
+            "poll_overlap_skips": 0, "poll_engine_skips": 0,
             "unsupported_addresses": [], "conversion_failure_addresses": [],
             "poll_error_type": None,
         }
         self._duration_sum = 0.0
+        self._last_complete_tick = None
         self.write_runtime = None
 
     @classmethod
@@ -186,11 +192,28 @@ class HaHeliothermNativeHub:
                 except Exception:
                     _LOGGER.exception("Native sensor callback failed")
 
+    def _record_completion(self, complete):
+        """Track full responses separately from partial communication."""
+        d = self.diagnostics
+        if not complete:
+            d["poll_incomplete_streak"] += 1
+            d["poll_max_incomplete_streak"] = max(
+                d["poll_incomplete_streak"], d["poll_max_incomplete_streak"])
+            return
+        tick = monotonic()
+        if self._last_complete_tick is not None:
+            d["poll_max_complete_gap"] = max(
+                d["poll_max_complete_gap"] or 0, tick - self._last_complete_tick)
+        self._last_complete_tick = tick
+        d["poll_last_complete"] = d["poll_last_success"].isoformat()
+        d["poll_incomplete_streak"] = 0
+
     async def _poll_once(self):
         try:
             keys = tuple(dict.fromkeys(key for keys in self._extra_subscriptions.values() for key in keys))
             result = await self._hass.async_add_executor_job(self._engine.poll, keys)
             if result.status == "skipped":
+                self.diagnostics["poll_engine_skips"] += 1
                 self.diagnostics["poll_skipped"] += 1
                 return self.available
             values = convert_legacy_values(result.values)
@@ -236,6 +259,7 @@ class HaHeliothermNativeHub:
                      poll_received=len(values))
             if self.available:
                 d["poll_last_success"] = datetime.now(timezone.utc)
+            self._record_completion(status == "success" and self.available)
             if status == "failed":
                 _LOGGER.warning("Native polling failed (%s)", result.error_type or "no valid values")
             if result.utilisation > 70:
@@ -248,6 +272,7 @@ class HaHeliothermNativeHub:
             self.available = False
             self.diagnostics["poll_status"] = "failed"
             self.diagnostics["poll_failures"] += 1
+            self._record_completion(False)
             self.diagnostics["poll_received"] = 0
             _LOGGER.exception("Native polling adapter failed")
             return False
@@ -258,6 +283,7 @@ class HaHeliothermNativeHub:
         if self._closed:
             return False
         if self._active_task is not None and not self._active_task.done():
+            self.diagnostics["poll_overlap_skips"] += 1
             self.diagnostics["poll_skipped"] += 1
             self._notify()
             return self.available

@@ -146,6 +146,13 @@ NATIVE_DIAGNOSTICS = (
     ("poll_failures", "Failed polling cycles", None),
     ("poll_skipped", "Skipped polling cycles", None),
     ("poll_last_success", "Last successful communication", None),
+    ("poll_runtime_started", "Polling runtime started", None),
+    ("poll_last_complete", "Last complete poll", None),
+    ("poll_max_complete_gap", "Maximum complete poll gap", "s"),
+    ("poll_incomplete_streak", "Consecutive incomplete polls", None),
+    ("poll_max_incomplete_streak", "Maximum consecutive incomplete polls", None),
+    ("poll_overlap_skips", "Polling overlap skips", None),
+    ("poll_engine_skips", "Polling engine skips", None),
 )
 
 
@@ -161,7 +168,7 @@ class NativePollingDiagnostic(SensorEntity):
         self._attr_unique_id = f"{hub_name}_native_{key}"
         self._attr_name = f"{hub_name} {label}"
         self._attr_native_unit_of_measurement = unit
-        if key == "poll_last_success":
+        if key in ("poll_last_success", "poll_runtime_started", "poll_last_complete"):
             self._attr_device_class = SensorDeviceClass.TIMESTAMP
 
     @property
@@ -174,6 +181,9 @@ class NativePollingDiagnostic(SensorEntity):
     @property
     def native_value(self):
         value = self._hub.diagnostics[self._key]
+        if self._key in ("poll_runtime_started", "poll_last_complete") and value:
+            from datetime import datetime
+            return datetime.fromisoformat(value)
         return round(value, 3) if isinstance(value, float) else value
 
     async def async_added_to_hass(self):

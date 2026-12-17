@@ -1,4 +1,10 @@
-# HaHeliotherm — native TCP development preview
+# HaHeliotherm — Sprint 10B development preview
+
+HaHeliotherm builds on [Michael Buchberger’s original Home Assistant integration](https://github.com/mbuchber/ha_heliotherm). Thank you to Michael and the upstream contributors.
+
+**17 December 2026** · [Sprint 10B diagnostics and control review](docs/SPRINT_10B.md) explains seven new read-only sensors, the remaining physical checks and offline verification. No new writes are enabled.
+
+## Earlier dev.3 baseline
 
 Experimental fork of [mbuchber/ha_heliotherm](https://github.com/mbuchber/ha_heliotherm), retaining original Modbus support and adding native Heliotherm RS232 over transparent TCP. Original author and contributors retain their attribution. Development version: `1.0.44-dev.3`.
 
