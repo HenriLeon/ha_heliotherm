@@ -1,8 +1,10 @@
 # HaHeliotherm - Component
 
-## Native TCP development · Sprint 10
+HaHeliotherm builds on [Michael Buchberger’s original Home Assistant integration](https://github.com/mbuchber/ha_heliotherm). Thank you to Michael and the upstream contributors.
 
-**17 December 2026** — Sprint 9 completed operational acceptance. Sprint 10 focuses on verifying remaining customer-level controls and improving long-term monitoring.
+## Native TCP development · Sprint 10B
+
+**17 December 2026** — Sprint 9 completed operational acceptance. [Sprint 10B](https://github.com/HenriLeon/ha_heliotherm/blob/native-tcp-sprint10b/docs/SPRINT_10B.md) adds seven read-only diagnostic sensors for complete polls, gaps, runtime resets and skipped cycles. Windows and Ubuntu builds produced identical ZIPs.
 
 - **11 of 24** candidate controls have passed physical verification.
 - **7** more have trial implementations awaiting physical checks.
@@ -10,7 +12,7 @@
 
 For each eligible trial, the plan is to verify the result at the controller, restore the original value and compare the transaction journal with the observed outcome. Any uncertain result pauses further testing.
 
-Follow [native TCP development](https://github.com/HenriLeon/ha_heliotherm/tree/native-tcp-sprint9) and the [release checklist](https://github.com/HenriLeon/ha_heliotherm/blob/native-tcp-dev4/docs/RELEASE_CHECKLIST.md). This progress update does not change the software on `main` or announce a release.
+Follow [native TCP development](https://github.com/HenriLeon/ha_heliotherm/tree/native-tcp-sprint10b) and the [release checklist](https://github.com/HenriLeon/ha_heliotherm/blob/native-tcp-dev4/docs/RELEASE_CHECKLIST.md). This progress update does not change the software on `main` or announce a release.
 
 ## Original component
 <img src="https://github.com/mbuchber/ha_heliotherm/blob/b3bb7d035f186dd6520c8395d5a5111821dac922/heliotherm.png"  width="512">
