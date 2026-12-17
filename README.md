@@ -10,7 +10,7 @@
 
 For each eligible trial, the plan is to verify the result at the controller, restore the original value and compare the transaction journal with the observed outcome. Any uncertain result pauses further testing.
 
-Follow [native TCP development](https://github.com/HenriLeon/ha_heliotherm/tree/native-tcp-dev4) and the [release checklist](https://github.com/HenriLeon/ha_heliotherm/blob/native-tcp-dev4/docs/RELEASE_CHECKLIST.md). This progress update does not change the software on `main` or announce a release.
+Follow [native TCP development](https://github.com/HenriLeon/ha_heliotherm/tree/native-tcp-sprint9) and the [release checklist](https://github.com/HenriLeon/ha_heliotherm/blob/native-tcp-dev4/docs/RELEASE_CHECKLIST.md). This progress update does not change the software on `main` or announce a release.
 
 ## Original component
 <img src="https://github.com/mbuchber/ha_heliotherm/blob/b3bb7d035f186dd6520c8395d5a5111821dac922/heliotherm.png"  width="512">
