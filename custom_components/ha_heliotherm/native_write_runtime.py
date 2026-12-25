@@ -24,6 +24,8 @@ def _read_trial_dependencies(session, number):
         result = {n: session.exchange(n) for n in CURVE_NUMBERS if n != number}
         result[79] = session.read_dependency(79)
         return result
+    if number == 85:
+        return {83: session.exchange(83), 347: session.read_dependency(347)}
     if number == 83:
         return {n: session.read_dependency(n) for n in (85, 347)}
     if number in MIXER_DEPENDENCY:

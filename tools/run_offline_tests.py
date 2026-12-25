@@ -28,6 +28,8 @@ COMMANDS = (
     ("test_native_admin_services.py",),
     ("test_native_marker.py",),
     ("test_native_firmware.py",),
+    ("test_native_extended_trials.py",),
+    ("test_poll_continuity.py",),
     ("generate_parameter_reference.py", "--check"),
 )
 

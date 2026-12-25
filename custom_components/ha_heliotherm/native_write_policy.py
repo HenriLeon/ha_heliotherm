@@ -12,12 +12,12 @@ class Candidate:
 
 
 # Additional customer temperature trials; conservative increments pending physical checks.
-MIXER_TRIAL = (200, 202, 203, 223, 225, 226)
-PREPARED_CUSTOMER = (49, 85, 221, 244, 250, 251)
-ADDITIONAL_TRIAL = (13, 50, 51, 249)
+MIXER_TRIAL = (200, 202, 203, 223, 225, 226, 250, 251)
+PREPARED_CUSTOMER = (221, 244)
+ADDITIONAL_TRIAL = (13, 49, 50, 51, 85, 249)
 # Prepared addresses are catalogue-backed previews, not live authorization.
 # Mode transitions restricted to normal heating modes, not off/cooling/holiday/party.
-MIXER_DEPENDENCY = MappingProxyType({200:199,202:199,203:199,223:222,225:222,226:222})
+MIXER_DEPENDENCY = MappingProxyType({200:199,202:199,203:199,223:222,225:222,226:222,250:199,251:222})
 CANDIDATES = MappingProxyType({
     ('SP', 69): Candidate(Decimal('10'), Decimal('25'), Decimal('0.5')),
     ('SP', 71): Candidate(Decimal('1'), Decimal('10'), Decimal('1')),
@@ -173,6 +173,13 @@ def validate_trial_transition(number, old, target, limits, dependencies):
             precheck_dhw_normal_bounds(v, maximum, limits)
             if v < minimum:
                 raise ValueError('DHW normal target below minimum target')
+    elif number == 85:
+        if set(dependencies) != {83, 347}:
+            raise ValueError('Missing DHW dependencies')
+        normal = validate_candidate('SP', 83, dependencies[83])
+        maximum = validate_dependency(347, dependencies[347])
+        if not max(old, target) <= normal <= maximum:
+            raise ValueError('DHW minimum, normal or maximum out of order')
     elif number in MIXER_TRIAL:
         dependency = MIXER_DEPENDENCY[number]
         if set(dependencies) != {dependency} or validate_dependency(dependency, dependencies[dependency]) != 2:

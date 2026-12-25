@@ -18,6 +18,9 @@ from _heliotherm_polling_test.native_write_transport import (
 # Independent recorded catalogue metadata fixture. No live values.
 META = {
     13: ('Betriebsart','1','0','0',0,7),
+    49: ('WW Zirk.Pumpe Sperrzeit (Sec)','2','0','0',0,900),
+    250: ('MKR1 Party RLT min.','1','0','0',20,40),
+    251: ('MKR2 Party RLT min.','1','0','0',20,40),
     50: ('WW Zirk.Pumpe Nachl.Zeit (Sec)','2','0','0',0,600),
     51: ('WW Zirk.Pumpe Schaltuhr','1','0','1',0,1),
     249: ('HKR Party RLT min.','1','0','0',20,40),
@@ -59,6 +62,8 @@ class CodecTests(unittest.TestCase):
         for n,v in ((79,55),(85,15),(347,60)):
             self.assertEqual(CODEC.dependency_request(n),f'SP,NR={n}'.encode())
             self.assertEqual(CODEC.dependency_response(fixture(n,v),n).value,v)
+            if n == 85:
+                continue  # Also an independently gated trial target.
             for value in (None,v):
                 with self.assertRaises(ValueError):
                     CODEC.request(n,value)
@@ -138,13 +143,40 @@ class ExtendedRuntimeTests(unittest.IsolatedAsyncioTestCase):
                                  [f'SP,NR={n},VAL={b}'.encode()])
         self.assertEqual(self.journal.snapshot()['confirmed'],20)
 
+    async def test_sprint11(self):
+        for n,old,deps in ((49,60,()),(85,35,((83,50),(347,55))),
+                           (250,30,((199,2),)),(251,30,((222,2),))):
+            self.enable(n,old,old+1)
+            key=f'native_verify_customer_sp{n}'
+            self.entry.data[key]=False
+            with self.assertRaises((PermissionError,ValueError)):
+                await self.runtime.async_request_change(n,old+1,context=self.admin)
+            self.entry.data[key]=True
+            for a,b in ((old,old+1),(old+1,old)):
+                result,wire=await self.execute(n,a,b,deps)
+                self.assertEqual(result.outcome,Outcome.CONFIRMED)
+                self.assertEqual([c for c in wire.sent if b',VAL=' in c],
+                                 [f'SP,NR={n},VAL={b}'.encode()])
+                for k,_ in deps:
+                    self.assertEqual(wire.sent.count(f'SP,NR={k}'.encode()),2)
+            with self.assertRaises(ValueError):
+                CODEC.response(fixture(n,old,change=lambda s:s.replace('US=1','US=0')),n)
+
+    async def test_sprint11_dependency_refusals(self):
+        for n,deps in ((85,((83,30),(347,55))),(85,((83,56),(347,55))),
+                       (250,((199,0),)),(251,((222,1),))):
+            self.enable(n,30,31)
+            result,wire=await self.execute(n,30,31,deps,denied=True)
+            self.assertEqual(result.outcome,Outcome.REJECTED)
+            self.assertFalse(any(b',VAL=' in c for c in wire.sent))
+
     async def test_inactive_mixer_and_review_only_addresses(self):
         for n,dep in ((200,199),(223,222)):
             self.enable(n,20,20.5)
             result,wire=await self.execute(n,20,20.5,((dep,0),),denied=True)
             self.assertEqual(result.outcome,Outcome.REJECTED)
             self.assertFalse(any(b',VAL=' in c for c in wire.sent))
-        for n in (49,85,221,244,250,251,199,222):
+        for n in (221,244,199,222):
             with self.assertRaises(PermissionError):
                 await self.runtime.async_request_change(n,1,context=self.admin)
             with self.assertRaises(ValueError):
@@ -259,7 +291,8 @@ class ExtendedRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(engine._customer_ticket)
         self.assertEqual(self.journal.snapshot()['reserved'],0)
 
-    async def test_cancel_after_submission_retains_lock(self):
+    @patch('_heliotherm_polling_test.native_write_runtime.NativeFrameCodec.from_installed', return_value=CODEC)
+    async def test_cancel_after_submission_retains_lock(self, _codec):
         self.enable(76,18,19)
         engine=self.runtime._engine
         entered=threading.Event()

@@ -6,7 +6,7 @@ PREVIEW = 'native_control_preview'
 CUSTOMER_SP69 = 'native_enable_customer_sp69'
 NUMBERS = (*LIVE_TRIAL_NUMBERS, *PREPARED_CUSTOMER)
 CUSTOMER_KEYS = {n: f'native_enable_customer_sp{n}' for n in LIVE_TRIAL_NUMBERS}
-LOCAL_VERIFICATION = {n: f'native_verify_customer_sp{n}' for n in (200,202,203,223,225,226,13,50,51,249)}
+LOCAL_VERIFICATION = {n: f'native_verify_customer_sp{n}' for n in (200,202,203,223,225,226,13,49,50,51,85,249,250,251)}
 
 
 def defaults():
