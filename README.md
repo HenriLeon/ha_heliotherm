@@ -6,7 +6,7 @@ HaHeliotherm builds on [Michael Buchberger’s original Home Assistant integrati
 
 ## Earlier dev.3 baseline
 
-Experimental fork of [mbuchber/ha_heliotherm](https://github.com/mbuchber/ha_heliotherm), retaining original Modbus support and adding native Heliotherm RS232 over transparent TCP. Original author and contributors retain their attribution. Development version: `1.0.44-dev.3`.
+Experimental fork of [mbuchber/ha_heliotherm](https://github.com/mbuchber/ha_heliotherm), retaining original Modbus support and adding native Heliotherm RS232 over transparent TCP. Original author and contributors retain their attribution. Development version: `1.0.45-dev.1`.
 
 **Not a public release yet.** Redistribution permission, combined live validation, and release packaging checks remain open. No licence file was found in the supplied original or development source archive. Do not infer permission from public visibility of a repository. See [release checklist](docs/RELEASE_CHECKLIST.md).
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.44-dev.3 — unreleased combined candidate
+## 1.0.45-dev.1 — unreleased combined candidate
 
 - 576 discovered addresses on DI 3.1.5; 575 public reference rows, excluding a sensitive pairing-code entry.
 - Catalogue-driven optional sensors, subscription-based polling, diagnostics and configurable interval/delay/timeout.
