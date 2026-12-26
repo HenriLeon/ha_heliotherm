@@ -19,7 +19,7 @@ Die Bezeichnungen der Kundenfunktionen orientieren sich am
 [Brötje Installationshandbuch BSW NEO 8–20, Kapitel 9](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf).
 Die Zuordnung der Adressen stammt aus dem Projektkatalog. Wo keine
 Menübezeichnung geprüft wurde, dienen Katalogtexte oder Reglernamen als
-Ersatz. Der Menüplan auf S. 42 zeigt für Party M1 – VLT min (SP250)
+Ersatz. Der Menüplan auf S. 42 zeigt für Party M1 – VL_T min (SP250)
 und Party M2 – VLT min (SP251) den Vorlauf, die Rohdaten nennen den Rücklauf.
 Die Zuordnung am Gerät prüfen, bevor eine Schreibfreigabe erwogen wird.
 

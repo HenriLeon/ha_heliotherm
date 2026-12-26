@@ -16,7 +16,7 @@ GERMAN_MENU = {
     83: "WW Norm",
     85: "WW Min",
     249: "Party – RLT min",
-    250: "Party M1 – VLT min",
+    250: "Party M1 – VL_T min",
     251: "Party M2 – VLT min",
 }
 for circuit, base in ((1, 200), (2, 223)):
