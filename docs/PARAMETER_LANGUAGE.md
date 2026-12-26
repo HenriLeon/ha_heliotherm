@@ -4,12 +4,13 @@
 
 Unter **Einstellungen → Geräte & Dienste → HaHeliotherm → Konfigurieren**
 für den nativen TCP-Eintrag die **Sprache der Parameternamen** wählen.
-Deutsch und Englisch stehen zur Auswahl. Ohne gespeicherte Auswahl
-gilt Deutsch bei deutscher HA-Serversprache, sonst Englisch. Beim Speichern
+Deutsch und Englisch stehen unabhängig von der HA-Sprache zur Auswahl.
+Die Voreinstellung ist Englisch. Beim Speichern
 wird der Integrationseintrag neu geladen. Bestehende eigene Namen haben Vorrang.
 
-Die Einstellung gilt für alle Benutzer dieses Eintrags. Die Sprache des
-Optionsformulars folgt dem HA-Profil. Der Parametercode steht in Klammern
+Die Einstellung gilt für alle Benutzer dieses Eintrags. Nach dem Speichern
+und erneuten Öffnen verwendet auch das Formular die gewählten Parameternamen.
+Bedienhinweise folgen weiterhin dem HA-Profil. Der Parametercode steht in Klammern
 hinter dem Namen, etwa **Betriebsart (SP13)**. Die Textsensoren behalten
 ihren bisherigen Zustandswert für Automatisierungen. Die Attribute
 `description_de` und `description_en` enthalten die jeweiligen Texte.
@@ -26,9 +27,10 @@ Die Zuordnung am Gerät prüfen, bevor eine Schreibfreigabe erwogen wird.
 
 Choose **Settings → Devices & services → HaHeliotherm → Configure →
 Parameter name language** for a native TCP entry. This changes shared names
-such as **Operating mode (SP13)** and reloads the entry. German HA servers
-default to German and other servers to English. User-assigned names take
-precedence. The options form follows the viewer's HA profile.
+such as **Operating mode (SP13)** and reloads the entry. English is the default.
+Choose **Deutsch**, save and reopen Configure to see **Betriebsart (SP13)**
+in the English interface. Parameter names are shared per entry and independent
+of server and profile language. User-assigned names take precedence.
 Text sensor states remain stable for automations. Both translations are
 available in the attributes above. The Modbus path is unchanged.
 
@@ -36,3 +38,10 @@ Menu labels are mapped using the project catalogue. The manual's mixer
 party menus refer to flow temperature, while the firmware labels refer to
 return temperature. Verify the mapping on the physical controller first.
 Changing the display language does not grant write access.
+
+The Brötje operating manual 7709621-06 (figure 4, p. 19) and installation
+manual 7709620-05 (figure 24, p. 42) place both minima under Zeitprogramme.
+Heliotherm web control 321, Kundenebene, section 17.3 (p. 28) marks the
+mixer entry as dependent on model, software and settings. These diagrams
+do not establish native addresses or availability on an individual unit.
+If the menu item cannot be verified, leave its write trial disabled.

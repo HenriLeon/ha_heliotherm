@@ -103,14 +103,14 @@ class PreviewTests(unittest.IsolatedAsyncioTestCase):
         import re
         from pathlib import Path
         from _heliotherm_polling_test.native_terms import display, language, LANGUAGE
-        self.assertEqual(language({}, 'de-AT'), 'de')
-        self.assertEqual(language({LANGUAGE:'en'}, 'de'), 'en')
-        self.assertEqual(language({LANGUAGE:'de'}, 'en'), 'de')
+        self.assertEqual(language({}), 'en')
+        self.assertEqual(language({LANGUAGE:'en'}), 'en')
+        self.assertEqual(language({LANGUAGE:'de'}), 'de')
         root = Path(__file__).resolve().parents[1] / 'custom_components/ha_heliotherm'
         for lang in ('de', 'en'):
             self.hub.parameter_language = lang
-            labels = json.loads((root / 'translations' / (lang+'.json')).read_text(encoding='utf8'))
-            fields = labels['options']['step']['init']['data']
+            forms = [json.loads(path.read_text(encoding='utf8'))['options']['step']['terms_'+lang]['data']
+                     for path in (root / 'strings.json', *(root / 'translations').glob('*.json'))]
             for p in self.hub.parameter_index.values():
                 title = display(p,self.hub)
                 self.assertTrue(title.endswith(f' ({p.kind}{p.number})'))
@@ -119,7 +119,8 @@ class PreviewTests(unittest.IsolatedAsyncioTestCase):
                 if match := re.search(r'(\d+)$',key):
                     n = int(match.group())
                     p = next(p for p in self.hub.parameter_index.values() if p.address == ('SP',n))
-                    self.assertTrue(fields[key].startswith(display(p,self.hub)+' —'),key)
+                    for fields in forms:
+                        self.assertTrue(fields[key].startswith(display(p,self.hub)+' —'),key)
             data = {**configured(),'native_enable_customer_sp69':True}
             control = next(e for e in self.previews(data) if e._parameter.number == 69)
             self.assertEqual(control._attr_name, 'test '+display(control._parameter,self.hub))
@@ -287,6 +288,15 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result['data_schema']['native_parameter_language'], {'de':'Deutsch','en':'English'})
         self.assertTrue(defaults().keys() <= result['data_schema'].keys())
         self.assertFalse(events)
+
+    async def test_independent_terminology(self):
+        for profile, terms in [('en','de'),('de','en')]:
+            flow,step,events=self.make_flow()
+            flow.hass.config.language=profile
+            flow.config_entry.data['native_parameter_language']=terms
+            result=await step(flow)
+            self.assertEqual(result['step_id'],'terms_'+terms)
+            self.assertFalse(events)
 
     async def test_language_change_preserves_limits(self):
         flow,step,events=self.make_flow()

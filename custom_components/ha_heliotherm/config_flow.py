@@ -166,7 +166,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         }
         if self.config_entry.data.get(CONF_PROTOCOL, DEFAULT_PROTOCOL) == PROTOCOL_NATIVE:
             fields[vol.Required(
-                LANGUAGE, default=language(user_input or self.config_entry.data, self.hass.config.language)
+                LANGUAGE, default=language(user_input or self.config_entry.data)
             )] = vol.In(LANGUAGES)
             for key, default, low, high in (
                 (CONF_SCAN_INTERVAL, 60, 30, 600),
@@ -181,4 +181,15 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 else:
                     # Suggested values are UI hints, not schema defaults.
                     fields[vol.Optional(key, description={"suggested_value": value})] = cv.string
-        return self.async_show_form(step_id="init", data_schema=vol.Schema(fields), errors=errors)
+        # HA chooses the translation file using the profile. Select the step
+        # separately so parameter names follow the native entry in either UI.
+        step_id = "init"
+        if native:
+            step_id = "terms_" + language(user_input or self.config_entry.data)
+        return self.async_show_form(step_id=step_id, data_schema=vol.Schema(fields), errors=errors)
+
+    async def async_step_terms_de(self, user_input=None):
+        return await self.async_step_init(user_input)
+
+    async def async_step_terms_en(self, user_input=None):
+        return await self.async_step_init(user_input)

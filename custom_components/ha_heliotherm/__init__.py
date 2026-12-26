@@ -101,7 +101,7 @@ async def async_setup_entry(
             HaHeliothermNativeHub.create, hass, name, host, port, settings
         )
         try:
-            hub.parameter_language = language(entry.data, hass.config.language)
+            hub.parameter_language = language(entry.data)
             hub.configure_write_runtime(entry.entry_id, host, port)
             if not await hub.async_refresh_modbus_data():
                 raise ConfigEntryNotReady(

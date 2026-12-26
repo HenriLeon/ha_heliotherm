@@ -25,12 +25,12 @@ for circuit, base in ((1, 200), (2, 223)):
         GERMAN_MENU[base + offset] = f"Mischer {circuit} – {term}"
 
 
-def language(data, server_language="en"):
-    """HA entity names are shared. Use the server language until explicitly set."""
+def language(data):
+    """Persist the choice per native entry, independent of server and profile."""
     selected = data.get(LANGUAGE)
     if selected in LANGUAGES:
         return selected
-    return "de" if str(server_language).lower().split("-")[0] == "de" else "en"
+    return "en"
 
 
 def term(kind, number, en, de, lang):

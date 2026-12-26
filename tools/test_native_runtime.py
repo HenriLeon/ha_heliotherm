@@ -271,7 +271,7 @@ class RuntimeLifecycleTests(unittest.IsolatedAsyncioTestCase):
         from _heliotherm_polling_test.native_terms import language
         ns['language'] = language
         hass=self.hub._hass;hass.data={}; events=[]
-        hass.config.language = 'de'
+        hass.config.language = 'en'
         async def forward(entry, platforms): events.append(('setup',list(platforms)))
         async def unload(entry, platforms):
             events.append(('unload',list(platforms)));return True
@@ -281,6 +281,7 @@ class RuntimeLifecycleTests(unittest.IsolatedAsyncioTestCase):
                   CONF_SCAN_INTERVAL='scan_interval',DEFAULT_NATIVE_SCAN_INTERVAL=60,
                   CONF_NATIVE_DELAY_MS='native_delay_ms',CONF_NATIVE_TIMEOUT='native_timeout',ConfigEntryNotReady=RuntimeError)
         entry=types.SimpleNamespace(entry_id='another_entry',data=dict(name='test',host='offline',port=502,protocol='native_tcp'))
+        entry.data['native_parameter_language'] = 'de'
         self.assertTrue(await ns['async_setup_entry'](hass,entry))
         self.assertEqual(fresh.parameter_language, 'de')
         self.assertIs(hass.data['ha_heliotherm']['test']['hub'],fresh)
