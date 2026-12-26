@@ -157,6 +157,8 @@ def async_setup_services(hass):
             raise ServiceValidationError('Runtime changed during review')
         hub = hass.data[DOMAIN][entry.data['name']]['hub']
         d = dict(hub.diagnostics)
+        if getattr(hub, "background", None):
+            d["background"] = hub.background.diagnostics()
         stamp = d.get('poll_last_success')
         if stamp is not None:
             d['poll_last_success'] = stamp.isoformat()

@@ -31,6 +31,9 @@ def catalogue():
                 names=[TERMS.get(sp) or row["description_de"] or fallback,
                        row["description_en"] or fallback],
                 path=path, page=page, raw=fallback, specialist=specialist,
+                restricted=not specialist and row["future_access_proposed"] in ("restricted", "technician")
+                and sp not in (13, 49, 50, 51, 69, 71, 72, 76, 80, 81, 82, 83, 85,
+                               200, 202, 203, 249, 250),
                 exposed=row["entity_availability"] != "not_exposed",
                 review=row["translation_status"] != "present" and sp not in TERMS))
     if index or len(result) != 575 or len({r["code"] for r in result}) != len(result):

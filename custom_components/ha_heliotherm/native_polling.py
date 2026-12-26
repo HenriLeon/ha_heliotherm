@@ -223,6 +223,10 @@ class NativePollingEngine:
 
     def poll(self, extra_keys=()):
         parameters = select_parameters(self.index, extra_keys)
+        return self.poll_points(parameters)
+
+    def poll_points(self, parameters):
+        """One bounded read session sharing the existing customer arbitration."""
         requested = len(parameters)
         with self.exclusive_session(polling=True) as acquired:
             if not acquired:

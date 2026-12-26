@@ -18,7 +18,8 @@ class Menu extends HTMLElement {
       aside{font-size:13px;color:#526c7c}b{text-align:right;font-size:13px;color:#346383}
       details details{margin-left:12px;border-left:2px solid #d6e6ec}
       details details summary{background:#f6fafb;font-weight:500}
-      .provisional{color:#855614}.expert{color:#7137a5;font-weight:600}p{font-size:14px;margin:10px 0}
+      .provisional{color:#855614}.expert,.expert b,.expert aside{color:#7137a5;font-weight:600}
+      article.expert{background:#f8f3ff;border-left:3px solid #874fc5}p{font-size:14px;margin:10px 0}
       </style>
       <main><header><button>English</button><small>HAHELIOTHERM</small>
       <h2></h2><input type=search><p></p></header><section></section></main>`;
@@ -39,6 +40,7 @@ class Menu extends HTMLElement {
     this.missing = !['de','en'].includes(key);
     if (!this.missing) this.termIndex = Number(key === 'en');
     this.states = ha.states;
+    this.background = ha.states[this.config.poll_status]?.attributes.background;
     this.links = {};
     const ref=ha.entities?.[this.config.poll_status];
     const field=ref?.config_entry_id?'config_entry_id':'device_id';
@@ -64,13 +66,18 @@ class Menu extends HTMLElement {
       const groupKey=a.path[0]+'|'+a.page;
       if(!groups.has(groupKey)) groups.set(groupKey,{path,rows:[],page:a.page});
       const state=this.states?.[this.config?.entities?.[a.code]??this.links?.[a.code]];
-      let value=a.exposed?t('Ohne Zuordnung','Unlinked'):t('Keine HA-Entität','No HA entity');
+      let value=this.background?t('Noch ohne Messwert','Awaiting reading'):
+        a.exposed?t('Ohne Zuordnung','Unlinked'):t('Keine HA-Entität','No HA entity');
       if(state) value=['unknown','unavailable'].includes(state.state)?t('Nicht verfügbar','Unavailable'):
         state.state+' '+(state.attributes.unit_of_measurement||'');
       groups.get(groupKey).rows.push([a,value]);
       count++;
     }
     this.el('h2').textContent=t('Parameterübersicht','Parameter index')+' · '+count+' / '+items.length;
+    if(this.background){
+      const b=this.background;
+      this.el('h2').textContent+=t(' · Hintergrund ',' · Background ')+(b.fresh??0)+' / '+(b.target??'…');
+    }
     this.el('p').textContent=(this.config?(this.missing?t('Sprachsignal fehlt · ','Language unavailable · '):''):
       t('Vorschau ohne Live-Daten · ','Preview without live data · '))+
       t('Brötje 7709620-05 · Seiten belegen Menüs, Adressen stammen aus dem Katalog. * Bezeichnung prüfen.',
@@ -106,7 +113,9 @@ class Menu extends HTMLElement {
       if(g.page) add(d,'aside',t('Seite ','Page ')+g.page);
       for(const [a,v] of g.rows){
         const row=add(d,'article'), name=add(row,'div',a.names[l]+' ('+a.code+')'+(a.review?' *':''));
-        if(a.specialist) add(name,'aside',t('Fachmannebene','Specialist level')).className='expert';
+        if(a.specialist||a.restricted) row.className='expert';
+        if(a.specialist) add(name,'aside',t('Fachmannebene · nur Anzeige','Specialist level · read-only'));
+        if(a.restricted) add(name,'aside',t('Eingeschränkt · Zuordnung vorläufig','Restricted · provisional classification'));
         if(a.raw!==a.names[l] && l===0) add(name,'aside',a.raw);
         add(row,'b',v);
       }

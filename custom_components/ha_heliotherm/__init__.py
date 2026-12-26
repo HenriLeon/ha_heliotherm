@@ -102,6 +102,8 @@ async def async_setup_entry(
         )
         try:
             hub.parameter_language = language(entry.data)
+            if entry.data.get("native_full_catalogue") is True:
+                await hass.async_add_executor_job(hub.enable_background)
             hub.configure_write_runtime(entry.entry_id, host, port)
             if not await hub.async_refresh_modbus_data():
                 raise ConfigEntryNotReady(

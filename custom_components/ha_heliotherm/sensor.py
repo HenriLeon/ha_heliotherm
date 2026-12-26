@@ -48,6 +48,18 @@ async def async_setup_entry(hass, entry, async_add_entities):
         entities.append(sensor)
 
     if getattr(hub, "is_native", False):
+        if getattr(hub, "background", None):
+            from homeassistant.helpers import entity_registry as er
+            registry = er.async_get(hass)
+            for code, p in hub.background.points.items():
+                if p.legacy:
+                    continue
+                if p.key in hub.parameter_index:
+                    eid = registry.async_get_entity_id(p.entity_type, DOMAIN, f"{hub_name}_{p.key}")
+                    registered = registry.async_get(eid) if eid else None
+                    if (registered and not registered.disabled_by) or (not registered and p.default_enabled):
+                        continue
+                entities.append(BackgroundReading(hub_name, hub, device_info, code, p))
         entities.extend(NativeCatalogueSensor(hub_name, hub, device_info, p)
                         for p in hub.extra_parameters if p.entity_type == "sensor")
         entities.extend(NativeDescriptionSensor(hub_name, hub, device_info, p)
@@ -189,6 +201,8 @@ class NativePollingDiagnostic(SensorEntity):
         attrs = {key: self._hub.diagnostics[key] for key in (
             "unsupported_addresses", "conversion_failure_addresses", "poll_error_type")}
         attrs["parameter_language"] = getattr(self._hub, "parameter_language", "en")
+        if self._hub.background:
+            attrs["background"] = self._hub.background.diagnostics()
         return attrs
 
     @property
@@ -198,6 +212,38 @@ class NativePollingDiagnostic(SensorEntity):
             from datetime import datetime
             return datetime.fromisoformat(value)
         return round(value, 3) if isinstance(value, float) else value
+
+    async def async_added_to_hass(self):
+        self._hub.async_add_haheliotherm_modbus_sensor(self._updated)
+
+    async def async_will_remove_from_hass(self):
+        self._hub.async_remove_haheliotherm_modbus_sensor(self._updated)
+
+    @callback
+    def _updated(self):
+        self.async_write_ha_state()
+
+
+class BackgroundReading(SensorEntity):
+    """A read-only slow channel. Never subscribe this point to the fast cycle."""
+    _attr_should_poll = False
+
+    def __init__(self, hub_name, hub, device_info, code, p):
+        self._hub, self._code, self._point = hub, code, p
+        self._attr_device_info = device_info
+        self._attr_unique_id = f"{hub_name}_catalogue_{code}"
+        self._attr_name = f"{hub_name} {display(p, hub)}"
+        self._attr_native_unit_of_measurement = p.unit
+        self._attr_extra_state_attributes = {"heliotherm_address": code, "background_reading": True}
+
+    @property
+    def available(self):
+        return self._hub.available and (self._hub.background.fresh(self._code)
+                                        or self._point.key in self._hub.data)
+
+    @property
+    def native_value(self):
+        return self._hub.data.get(self._point.key, self._hub.background.values.get(self._code))
 
     async def async_added_to_hass(self):
         self._hub.async_add_haheliotherm_modbus_sensor(self._updated)

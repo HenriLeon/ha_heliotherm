@@ -168,6 +168,8 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             fields[vol.Required(
                 LANGUAGE, default=language(user_input or self.config_entry.data)
             )] = vol.In(LANGUAGES)
+            fields[vol.Required("native_full_catalogue", default=self.config_entry.data.get(
+                "native_full_catalogue", False))] = bool
             for key, default, low, high in (
                 (CONF_SCAN_INTERVAL, 60, 30, 600),
                 (CONF_NATIVE_DELAY_MS, 50, 0, 500),

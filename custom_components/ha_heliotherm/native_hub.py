@@ -117,6 +117,11 @@ class HaHeliothermNativeHub:
         self._duration_sum = 0.0
         self._last_complete_tick = None
         self.write_runtime = None
+        self.background = None
+
+    def enable_background(self):
+        from .native_background import Background
+        self.background = Background(self._engine)
 
     @classmethod
     def create(cls, hass, name, host, port, settings: PollSettings):
@@ -260,6 +265,12 @@ class HaHeliothermNativeHub:
             if self.available:
                 d["poll_last_success"] = datetime.now(timezone.utc)
             self._record_completion(status == "success" and self.available)
+            if self.background and self._sensors and status == "success" and not self._closed:
+                try:
+                    await self.background.refresh(self._hass, set(keys), result.duration)
+                except Exception as exc:
+                    self.background.stats["failed_batches"] += 1
+                    self.background.stats["last_error"] = type(exc).__name__
             if status == "failed":
                 _LOGGER.warning("Native polling failed (%s)", result.error_type or "no valid values")
             if result.utilisation > 70:
