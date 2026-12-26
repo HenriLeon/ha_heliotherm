@@ -9,6 +9,7 @@ from homeassistant.core import SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .const import DOMAIN, CONF_PROTOCOL, PROTOCOL_NATIVE
+from .native_terms import display
 from .native_write_journal import JournalBlocked
 from .native_write_runtime import NativeWriteRuntime, require_admin
 
@@ -140,7 +141,7 @@ def async_setup_services(hass):
                 continue
             v = values.get(p.key)
             valid = type(v) in (int, float) and math.isfinite(v)
-            rows[f'SP{p.number}'] = {'label':p.label, 'unit':p.unit,
+            rows[f'SP{p.number}'] = {'label':display(p, hub), 'unit':p.unit,
                                     'value':v if valid else None,
                                     'status':'observed' if valid else 'not_observed',
                                     'review_group':'heating_dhw' if p.number in REVIEW_NUMBERS else 'additional_configuration'}

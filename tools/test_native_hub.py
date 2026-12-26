@@ -115,7 +115,7 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
             entity = NativeDescriptionSensor('test', hub, {}, p)
             self.assertFalse(entity._attr_entity_registry_enabled_default)
             self.assertEqual(entity._attr_unique_id, f'test_sp_{number:03}_description')
-            self.assertIn(f'(SP {number})', entity._attr_name)
+            self.assertIn(f'(SP{number})', entity._attr_name)
             self.assertIsNone(entity._attr_native_unit_of_measurement)
             hp.overrides[('SP', number)] = str(code)
             numeric = NativeCatalogueSensor('test', hub, {}, p)
@@ -125,7 +125,15 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         for key, label in [('sp_013', 'Operating mode description'), ('verdichteranforderung', 'Compressor demand')]:
             entity = NativeDescriptionSensor('test', hub, {}, index[key])
             self.assertTrue(entity._attr_entity_registry_enabled_default)
-            self.assertEqual(entity._attr_name, f'test {label}')
+            p = index[key]
+            self.assertEqual(entity._attr_name, f'test {p.label} description ({p.kind}{p.number})')
+            hub.parameter_language = 'de'
+            german = NativeDescriptionSensor('test', hub, {}, p)
+            self.assertEqual(german._attr_unique_id, entity._attr_unique_id)
+            if key == 'sp_013':
+                self.assertEqual(german._attr_name, 'test Betriebsart – Beschreibung (SP13)')
+                self.assertEqual(NativeCatalogueSensor('test',hub,{},p)._attr_name, 'test Betriebsart (SP13)')
+            hub.parameter_language = 'en'
         await hub.async_refresh_modbus_data()
         self.assertEqual(hub.diagnostics['poll_requested'], 28)
         for entity, numeric, label in descriptions:

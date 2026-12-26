@@ -1,4 +1,5 @@
 from .native_applicability import applicability_attributes
+from .native_terms import display
 from .native_efficiency import CALCULATIONS, ELECTRICAL_TOTALS
 from .native_hub import NATIVE_PARAMETER_MAP
 from homeassistant.const import CONF_NAME, EntityCategory
@@ -93,7 +94,10 @@ class HaHeliothermModbusSensor(SensorEntity):
 
     @property
     def name(self):
-        """Return the name."""
+        """Return the translated parameter name for native entities."""
+        if getattr(self._hub, "is_native", False):
+            parameter = self._hub.parameter_index[self.entity_description.key]
+            return f"{self._platform_name} {display(parameter, self._hub)}"
         return f"{self._platform_name} {self.entity_description.name}"
 
     @property
@@ -206,7 +210,7 @@ class NativeCatalogueSensor(SensorEntity):
         self._parameter = parameter
         self._attr_device_info = device_info
         self._attr_unique_id = f"{hub_name}_{parameter.key}"
-        self._attr_name = f"{hub_name} {parameter.label} ({parameter.kind} {parameter.number})"
+        self._attr_name = f"{hub_name} {display(parameter, hub)}"
         self._attr_entity_registry_enabled_default = parameter.default_enabled
         self._attr_native_unit_of_measurement = parameter.unit
         # Only explicitly selected electrical totals are statistical energy meters.
@@ -256,14 +260,7 @@ class NativeDescriptionSensor(NativeCatalogueSensor):
     def __init__(self, hub_name, hub, device_info, parameter):
         super().__init__(hub_name, hub, device_info, parameter)
         self._attr_unique_id = f"{hub_name}_{parameter.key}_description"
-        # Keep the original two descriptive entities unchanged. New ones are optional.
-        if parameter.legacy:
-            label = "Compressor demand"
-        elif parameter.address == ("SP", 13):
-            label = "Operating mode description"
-        else:
-            label = f"{parameter.label} description ({parameter.kind} {parameter.number})"
-        self._attr_name = f"{hub_name} {label}"
+        self._attr_name = f"{hub_name} {display(parameter, hub, 'description')}"
         self._attr_entity_registry_enabled_default = parameter.legacy or parameter.address == ("SP", 13)
         self._attr_native_unit_of_measurement = None
         self._attr_device_class = None
@@ -277,7 +274,8 @@ class NativeDescriptionSensor(NativeCatalogueSensor):
     def extra_state_attributes(self):
         value = self._hub.data.get(self._parameter.key)
         return {**super().extra_state_attributes, "code": value,
-                "description_de": self._parameter.describe(value, "de")}
+                "description_de": self._parameter.describe(value, "de"),
+                "description_en": self._parameter.describe(value, "en")}
 
     async def async_added_to_hass(self):
         if self._parameter.legacy:

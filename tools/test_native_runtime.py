@@ -268,7 +268,10 @@ class RuntimeLifecycleTests(unittest.IsolatedAsyncioTestCase):
         import test_modbus_regression as modbus_tests
         from test_native_polling import PollSettings
         ns=modbus_tests.ModbusTests().namespace()
+        from _heliotherm_polling_test.native_terms import language
+        ns['language'] = language
         hass=self.hub._hass;hass.data={}; events=[]
+        hass.config.language = 'de'
         async def forward(entry, platforms): events.append(('setup',list(platforms)))
         async def unload(entry, platforms):
             events.append(('unload',list(platforms)));return True
@@ -279,6 +282,7 @@ class RuntimeLifecycleTests(unittest.IsolatedAsyncioTestCase):
                   CONF_NATIVE_DELAY_MS='native_delay_ms',CONF_NATIVE_TIMEOUT='native_timeout',ConfigEntryNotReady=RuntimeError)
         entry=types.SimpleNamespace(entry_id='another_entry',data=dict(name='test',host='offline',port=502,protocol='native_tcp'))
         self.assertTrue(await ns['async_setup_entry'](hass,entry))
+        self.assertEqual(fresh.parameter_language, 'de')
         self.assertIs(hass.data['ha_heliotherm']['test']['hub'],fresh)
         self.assertIsNotNone(fresh.write_runtime)
         self.assertFalse(fresh.write_runtime._journal.path.exists())

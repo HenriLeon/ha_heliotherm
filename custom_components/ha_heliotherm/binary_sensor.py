@@ -18,6 +18,7 @@ from .const import (
 
 from .native_hub import NATIVE_BINARY_SENSOR_MAP
 from .native_applicability import applicability_attributes
+from .native_terms import display
 
 
 async def async_setup_entry(
@@ -120,6 +121,9 @@ class HaHeliothermModbusBinarySensor(BinarySensorEntity):
 
     @property
     def name(self):
+        if getattr(self._hub, "is_native", False):
+            parameter = self._hub.parameter_index[self.entity_description.key]
+            return f"{self._platform_name} {display(parameter, self._hub)}"
 
         return (
             f"{self._platform_name} "
@@ -174,7 +178,7 @@ class NativeCatalogueBinarySensor(BinarySensorEntity):
         self._parameter = parameter
         self._attr_device_info = device_info
         self._attr_unique_id = f"{hub_name}_{parameter.key}"
-        self._attr_name = f"{hub_name} {parameter.label} ({parameter.kind} {parameter.number})"
+        self._attr_name = f"{hub_name} {display(parameter, hub)}"
         self._attr_entity_registry_enabled_default = parameter.default_enabled
 
     @property

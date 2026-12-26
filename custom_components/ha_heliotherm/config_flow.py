@@ -28,6 +28,7 @@ from .const import (
     CONF_NATIVE_TIMEOUT,
 )
 
+from .native_terms import LANGUAGE, LANGUAGES, language
 from .native_control_preview import defaults as preview_defaults, staged_configuration
 
 _LOGGER = logging.getLogger(__name__)
@@ -164,6 +165,9 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             vol.Required(CONF_PORT, default=self.config_entry.data[CONF_PORT]): cv.port,
         }
         if self.config_entry.data.get(CONF_PROTOCOL, DEFAULT_PROTOCOL) == PROTOCOL_NATIVE:
+            fields[vol.Required(
+                LANGUAGE, default=language(user_input or self.config_entry.data, self.hass.config.language)
+            )] = vol.In(LANGUAGES)
             for key, default, low, high in (
                 (CONF_SCAN_INTERVAL, 60, 30, 600),
                 (CONF_NATIVE_DELAY_MS, 50, 0, 500),

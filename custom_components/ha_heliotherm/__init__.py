@@ -39,6 +39,7 @@ from .const import (
 )
 
 from .native_hub import HaHeliothermNativeHub
+from .native_terms import language
 from .native_polling import PollSettings
 from homeassistant.exceptions import ConfigEntryNotReady
 
@@ -100,6 +101,7 @@ async def async_setup_entry(
             HaHeliothermNativeHub.create, hass, name, host, port, settings
         )
         try:
+            hub.parameter_language = language(entry.data, hass.config.language)
             hub.configure_write_runtime(entry.entry_id, host, port)
             if not await hub.async_refresh_modbus_data():
                 raise ConfigEntryNotReady(

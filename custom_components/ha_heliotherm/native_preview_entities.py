@@ -6,6 +6,7 @@ from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
+from .native_terms import display
 from .native_control_preview import NUMBERS, staged_configuration, preview_bounds, observed_value, deny_change, customer_limits
 from .native_write_journal import Outcome, JournalBlocked
 from .native_write_policy import EXTENDED_TRIAL, MIXER_DEPENDENCY, PREPARED_CUSTOMER
@@ -25,7 +26,7 @@ class NativeControlPreview(NumberEntity):
         self._staged = parameter.number in selected
         self._attr_device_info = device_info
         self._attr_unique_id = f'{hub_name}_{parameter.key}_control_preview'
-        self._attr_name = f'{hub_name} {parameter.label} control preview (SP {parameter.number})'
+        self._attr_name = f'{hub_name} {display(parameter, hub, "preview")}'
         self._attr_native_unit_of_measurement = parameter.unit
         self._attr_native_min_value, self._attr_native_max_value, self._attr_native_step = preview_bounds(parameter.number, selected)
 
@@ -69,7 +70,7 @@ class NativeCustomerControl(NativeControlPreview):
         super().__init__(hub_name, hub, device_info, parameter, selected)
         # Separate ID: do not silently promote a previously registered preview.
         self._attr_unique_id = f'{hub_name}_{parameter.key}_customer_control'
-        self._attr_name = f'{hub_name} {parameter.label} (SP {parameter.number})'
+        self._attr_name = f'{hub_name} {display(parameter, hub)}'
 
     @property
     def available(self):
