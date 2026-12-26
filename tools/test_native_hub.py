@@ -100,6 +100,12 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         stub('_heliotherm_polling_test.const', ATTR_MANUFACTURER='Heliotherm', DOMAIN='ha_heliotherm', SENSOR_TYPES={}, HaHeliothermSensorEntityDescription=object)
         from _heliotherm_polling_test.sensor import NativeCatalogueSensor, NativeDescriptionSensor
         hub, hp = self.make_hub()
+        from _heliotherm_polling_test.sensor import NativePollingDiagnostic
+        status = NativePollingDiagnostic("test", hub, {}, "poll_status", "Polling", None)
+        for selected in ("en", "de", "en"):
+            hub.parameter_language = selected
+            self.assertEqual(status.extra_state_attributes["parameter_language"], selected)
+            self.assertIn("unsupported_addresses", status.extra_state_attributes)
         index = hub.parameter_index
         cases = {4: (1, 'Ground-source system'), 6: (0, 'No fresh water station'),
                  10: (9, 'Running or pump-down'), 199: (2, 'Enabled (type 2)'),

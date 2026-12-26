@@ -105,6 +105,13 @@ class HaHeliothermModbusSensor(SensorEntity):
         return f"{self._platform_name}_{self.entity_description.key}"
 
     @property
+    def extra_state_attributes(self):
+        if not getattr(self._hub, "is_native", False):
+            return super().extra_state_attributes
+        p = self._hub.parameter_index[self.entity_description.key]
+        return {"heliotherm_address": f"{p.kind}{p.number}"}
+
+    @property
     def available(self):
         """Return whether the sensor is available."""
 
@@ -179,8 +186,10 @@ class NativePollingDiagnostic(SensorEntity):
     def extra_state_attributes(self):
         if self._key != "poll_status":
             return None
-        return {key: self._hub.diagnostics[key] for key in (
+        attrs = {key: self._hub.diagnostics[key] for key in (
             "unsupported_addresses", "conversion_failure_addresses", "poll_error_type")}
+        attrs["parameter_language"] = getattr(self._hub, "parameter_language", "en")
+        return attrs
 
     @property
     def native_value(self):
@@ -237,6 +246,8 @@ class NativeCatalogueSensor(SensorEntity):
     def extra_state_attributes(self):
         limit = self._parameter.possible_saturation_value
         attrs = applicability_attributes(self._parameter, self._hub.data if self._hub.available else {})
+        if type(self) is NativeCatalogueSensor:
+            attrs["heliotherm_address"] = f"{self._parameter.kind}{self._parameter.number}"
         if limit is not None:
             value = self.native_value if self.available else None
             attrs.update(possible_saturation=None if value is None else value == limit,

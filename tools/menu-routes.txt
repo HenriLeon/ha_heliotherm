@@ -1,0 +1,105 @@
+41|Grundbedienung|Basic operation|M36 13
+42|Zeitprogramme › Party|Time programs › Party|249
+42|Zeitprogramme › Party M1|Time programs › Party M1|250
+42|Zeitprogramme › Party M2|Time programs › Party M2|251
+43|Temperaturen|Temperatures|M0 M2-9 M11-18 M20-21 M43 M63 M69
+44|Betriebsstunden › BSZ Verdichter|Operating hours › Compressor|M41 171-173 375
+44|Betriebsstunden › BSZ Pumpen|Operating hours › Pumps|153 155-156 158-159 161-162 164-165 167-168 170 254 277 279-280 282 287 321 323
+44|Betriebsstunden › BSZ 2. Stufe|Operating hours › Second stage|176-178 180
+44|Betriebsstunden › Messung seit|Operating hours › Since|25
+45|Heizkreis › Sollwert|Heating circuit › Setpoint|69 71-72 78
+45|Heizkreis › Heizkurve|Heating circuit › Heating curve|76 80-82
+45|Heizkreis › Parameter|Heating circuit › Parameters|73-75 77 79 270 328 330-331
+45|Heizkreis › Parameter › Kühlen|Heating circuit › Parameters › Cooling|175 266 293 340 438
+45|Heizkreis › Ausheizen|Heating circuit › Screed drying|M44 181-187 268 324-325
+46|Warmwasser › WW Bereitung › Sollwert|Hot water › Preparation › Setpoint|83 85
+46|Warmwasser › WW Bereitung › Parameter FME|Hot water › Preparation › Specialist parameters|84 86 347 339
+46|Warmwasser › WW Zirkulation|Hot water › Circulation|49-51
+46|Warmwasser › FW System|Hot water › Fresh water system|M38 M50 87-93
+47|Mischer 1 › Sollwert M1|Mixer 1 › Setpoint M1|200 202-203 207
+47|Mischer 1 › Grundbed. M1|Mixer 1 › Basic operation M1|221
+47|Mischer 1 › Heizkurve M1|Mixer 1 › Heating curve M1|205 209-211
+47|Mischer 1 › Parameter M1|Mixer 1 › Parameters M1|204 206 208 213-219 351
+47|Mischer 1 › Parameter M1 › Kühlen|Mixer 1 › Parameters M1 › Cooling|348 350 454
+47|Mischer 2 › Sollwert M2|Mixer 2 › Setpoint M2|223 225-226 230
+47|Mischer 2 › Grundbed. M2|Mixer 2 › Basic operation M2|244
+47|Mischer 2 › Heizkurve M2|Mixer 2 › Heating curve M2|228 232-234
+47|Mischer 2 › Parameter M2|Mixer 2 › Parameters M2|227 229 231 236-242 355
+47|Mischer 2 › Parameter M2 › Kühlen|Mixer 2 › Parameters M2 › Cooling|352 354 456
+48|Solaranlage › Sollw. Solar|Solar thermal › Targets|283-285
+48|Solaranlage › Param. Solar|Solar thermal › Parameters|152 272-274 332
+49|WNA Einstellung|System setup|0 3-7 147 199 222 264 267 271 315
+50|WNA Einstellung › 2. Stufe|System setup › Second stage|52-53 61 402-403 407
+50|WNA Einstellung › Erweiterungen|System setup › Extensions|263 428 432 458
+51|Gesamtdaten › Ein-/Ausgänge › Fühler|System data › I/O › Sensors|M1 M64 M70 288-291 447
+52|Gesamtdaten › Ein-/Ausgänge › Eing. Digital|System data › I/O › Digital inputs|M33-35 M37 M39
+52|Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › VD-Mod|System data › I/O › Analog outputs › Compressor modulation|M88 M90 M94-95 245-248 311 345-346 367-368 381 416-417
+52|Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › FWS-Pumpe|System data › I/O › Analog outputs › Fresh water pump|431
+53|Gesamtdaten › Ein-/Ausgänge › HKP-A01|System data › I/O › Heating pump A01|M47 356-359 369 391-392 429
+53|Gesamtdaten › Ein-/Ausgänge › EQ-A02|System data › I/O › Heat source A02|M48 312-314 327 370-374 393-394 430
+53|Gesamtdaten › Ein-/Ausgänge › EQ Pumpe|System data › I/O › Heat source pump|M24 40-41
+53|Gesamtdaten › Ein-/Ausgänge › Heizkreispumpe|System data › I/O › Heating pump|M22 33-37 294-295 388 459
+53|Gesamtdaten › Ein-/Ausgänge › Brauchw.-pumpe|System data › I/O › Hot water pump|38-39 300
+54|Gesamtdaten › Ein-/Ausgänge › Pufferpumpe|System data › I/O › Buffer pump|M23 42-43 265 301 433-435
+54|Gesamtdaten › Ein-/Ausgänge › Pumpe Ext.|System data › I/O › External pump|M28 303-305
+54|Gesamtdaten › Ein-/Ausgänge › Mischerpumpe 1|System data › I/O › Mixer pump 1|M65 44-48 296-297 389
+54|Gesamtdaten › Ein-/Ausgänge › Mischerpumpe 2|System data › I/O › Mixer pump 2|M71 298-299 316-320 390
+54|Gesamtdaten › Ein-/Ausgänge › Solarpumpe 1/2|System data › I/O › Solar pumps|M45-46 275-276
+54|Gesamtdaten › Ein-/Ausgänge › Zirk.-pumpe|System data › I/O › Circulation pump|M29
+55|Gesamtdaten › Ein-/Ausgänge › Pumpenparameter|System data › I/O › Pump parameters|28-32
+55|Gesamtdaten › Ein-/Ausgänge › Verdichter|System data › I/O › Compressor|M30 235 292
+55|Gesamtdaten › Ein-/Ausgänge › Mischer 1/2|System data › I/O › Mixers|M67-68 M73-74 220 243
+55|Gesamtdaten › Ein-/Ausgänge › Ventile und Heizung|System data › I/O › Valves and heater|M26-27 M32
+56|Gesamtdaten › Ein-/Ausgänge › Externe Anforderung|System data › I/O › External demand|306 405-406
+56|Gesamtdaten › Ein-/Ausgänge › Vortexsensoren|System data › I/O › Vortex sensors|M104-105 M113 424-425 462
+57|Gesamtdaten › DSI › Exp. Ventil › HG Sollkurve|System data › DSI › Expansion valve › Discharge gas curve|15-18
+57|Gesamtdaten › DSI › Exp. Ventil › Parameter|System data › DSI › Expansion valve › Parameters|M51 19-21 23-24 26-27 336
+58|Störungen › Akt. Störung|Faults › Current fault|M31
+58|2. Stufe › 2. Stufe HKR|Second stage › Heating circuit|54-60
+58|2. Stufe › 2. Stufe WW|Second stage › Hot water|62-68 360
+58|2. Stufe › 2. Stufe Ext.|Second stage › External|408-414
+59|Effizienz › Stromzähler|Efficiency › Electricity meter|M76-83
+59|Effizienz › Energiezähler|Efficiency › Heat meter|M85-87 M89
+59|Effizienz › Energiewerte|Efficiency › Energy totals|M52-55 M92
+59|Effizienz › Parameter|Efficiency › Parameters|149-150 286 400
+59|Entstörung|Fault reset|14
+60|Modem|Modem|2 252 418
+-|Temperaturen › Weitere Fühler|Temperatures › Other sensors|M10 M19 329
+-|Grundbedienung › Anforderung|Basic operation › Demand|M25 M49 M56
+-|Heizkreis › Regelung|Heating circuit › Control|M57 256 437
+-|Heizkreis › Ausheizen|Heating circuit › Screed drying|269
+-|Mischer 1 › Regelung|Mixer 1 › Control|M66 201 453
+-|Mischer 2 › Regelung|Mixer 2 › Control|M72 224 455
+-|Warmwasser › Enthitzung|Hot water › Desuperheating|70
+-|Warmwasser › Legionellenschutz|Hot water › Legionella protection|361-366
+-|Betriebsstunden › Laufzeiten|Operating hours › Current runtimes|154 157 160 163 166 169 174 179 253 278 281 322
+-|Betriebsstunden › Abtauung|Operating hours › Defrost|144 188-189
+-|Betriebsstunden › Jahreszähler|Operating hours › Annual counters|395-398
+-|Solaranlage › Pendelladung|Solar thermal › Alternating charging|333-334
+-|2. Stufe › Sperre|Second stage › Lockout|385
+-|Effizienz › Gesamtzähler|Efficiency › Totals|M75 M84
+-|Effizienz › PV|Efficiency › Photovoltaics|436
+-|Gesamtdaten › Systemdiagnose|System data › Diagnostics|M40 M42 M111 1 8 9 151 463
+-|Gesamtdaten › Verdichter › Status|System data › Compressor › Status|M91 M96 M107 10-12
+-|Gesamtdaten › Verdichter › Drehzahl|System data › Compressor › Speed|212 257 335 380 452 457
+-|Gesamtdaten › Verdichter › Fehler|System data › Compressor › Faults|M93 M97-102 M108-110
+-|Gesamtdaten › Differenzen|System data › Differences|M59-62
+-|Gesamtdaten › Pumpen und Ausgänge|System data › Pumps and outputs|M112 141 338 461
+-|Gesamtdaten › DSI › EXV|System data › DSI › EXV|M58 22 309-310 344 376
+-|Gesamtdaten › Abtauung|System data › Defrost|M106 140 142-143 145-146 148 195-198 255 302 326 337 382-384 387 442-443 446 460
+-|Gesamtdaten › Kühlventil|System data › Cooling valve|M103 349 404 419-423 426-427 439-441
+-|Gesamtdaten › Kühlen › EQ-Pumpe|System data › Cooling › Source pump|353 448-451
+-|Schutzfunktionen › Hochdruckschalter|Protection › High pressure switch|94-96
+-|Schutzfunktionen › EQ Motorschutz|Protection › Source motor|97-99
+-|Schutzfunktionen › Hochdruck|Protection › High pressure|100-104
+-|Schutzfunktionen › Niederdruck|Protection › Low pressure|105-109 308 444-445
+-|Schutzfunktionen › Heißgas|Protection › Discharge gas|110-114
+-|Schutzfunktionen › Druckdifferenz|Protection › Pressure difference|115-119
+-|Schutzfunktionen › Sauggas|Protection › Suction gas|120-124 307 386
+-|Schutzfunktionen › EQ Differenz|Protection › Source differential|125-129
+-|Schutzfunktionen › EQ Austritt|Protection › Source outlet|130-134
+-|Schutzfunktionen › Kondensation|Protection › Condensation|135-139
+-|Schutzfunktionen › RL/VL Differenz|Protection › Return/flow difference|190-194
+-|Schutzfunktionen › Regeldifferenz|Protection › Control deviation|258-262
+-|Schutzfunktionen › SDS|Protection › SDS|341-343
+-|Schutzfunktionen › Frequenzumrichter|Protection › Inverter|377-379

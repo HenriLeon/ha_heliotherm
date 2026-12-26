@@ -131,6 +131,13 @@ class HaHeliothermModbusBinarySensor(BinarySensorEntity):
         )
 
     @property
+    def extra_state_attributes(self):
+        if not getattr(self._hub, "is_native", False):
+            return super().extra_state_attributes
+        p = self._hub.parameter_index[self.entity_description.key]
+        return {"heliotherm_address": f"{p.kind}{p.number}"}
+
+    @property
     def unique_id(self) -> Optional[str]:
 
         return (
@@ -191,7 +198,9 @@ class NativeCatalogueBinarySensor(BinarySensorEntity):
 
     @property
     def extra_state_attributes(self):
-        return applicability_attributes(self._parameter, self._hub.data if self._hub.available else {})
+        attrs = applicability_attributes(self._parameter, self._hub.data if self._hub.available else {})
+        attrs["heliotherm_address"] = f"{self._parameter.kind}{self._parameter.number}"
+        return attrs
 
     async def async_added_to_hass(self):
         self._hub.async_add_parameter_sensor(self._parameter.key, self._updated)
