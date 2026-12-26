@@ -2,7 +2,7 @@ const items = /*CATALOGUE*/[];
 class Menu extends HTMLElement {
   constructor() {
     super();
-    this.lang = 0;
+    this.termIndex = 0;
     const root = this.attachShadow({mode:'open'});
     root.innerHTML = `
       <style>
@@ -24,7 +24,7 @@ class Menu extends HTMLElement {
       <h2></h2><input type=search><p></p></header><section></section></main>`;
     this.el = s => root.querySelector(s);
     this.el('input').oninput = () => this.render();
-    this.el('button').onclick = () => {this.lang = 1-this.lang; this.render()};
+    this.el('button').onclick = () => {this.termIndex = 1-this.termIndex; this.render()};
     this.render();
   }
   setConfig(config) {
@@ -37,7 +37,7 @@ class Menu extends HTMLElement {
     if (!this.config) return;
     const key = ha.states[this.config.poll_status]?.attributes.parameter_language;
     this.missing = !['de','en'].includes(key);
-    if (!this.missing) this.lang = Number(key === 'en');
+    if (!this.missing) this.termIndex = Number(key === 'en');
     this.states = ha.states;
     this.links = {};
     const ref=ha.entities?.[this.config.poll_status];
@@ -51,7 +51,7 @@ class Menu extends HTMLElement {
     this.render();
   }
   render() {
-    const l=this.lang, t=(de,en)=>l?en:de, area=this.el('section');
+    const l=this.termIndex, t=(de,en)=>l?en:de, area=this.el('section');
     const input=this.el('input'), q=input.value.toLowerCase().trim();
     input.placeholder=t('Parameter, Menü oder Code suchen','Search by parameter, menu or code');
     input.setAttribute('aria-label',input.placeholder);

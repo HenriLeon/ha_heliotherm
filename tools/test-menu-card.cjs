@@ -1,6 +1,7 @@
 /* Offline rendering smoke test. Run after build_menu_preview.py. */
 const assert = require('node:assert/strict');
 class Element {
+  set lang(value){throw Error('Do not mutate native language attributes during construction')}
   children = [];
   value = '';
   dataset = {};
@@ -26,10 +27,10 @@ global.customElements={define:(name,Card)=>{
   for(const lang of ['en','de']){
     card.hass={language:lang==='de'?'en':'de',states:{
       'sensor.status':{attributes:{parameter_language:lang}},
-      'sensor.test':{attributes:{unit_of_measurement:'°C'},state:'30'}
+      'sensor.test':{attributes:{unit_of_measurement:'Â°C'},state:'30'}
     }};
     assert.match(rows()[0].children[0].textContent,lang==='de'?/VL_T min/:/Mixing circuit/);
-    assert.equal(rows()[0].children[1].textContent,'30 °C');
+    assert.equal(rows()[0].children[1].textContent,'30 Â°C');
   }
   card.hass={states:{}};
   assert.doesNotMatch(rows()[0].children[1].textContent,/30/);
