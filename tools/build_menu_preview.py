@@ -45,7 +45,8 @@ if __name__ == "__main__":
     entries = catalogue()
     js = Path(__file__).with_name("menu-card.js").read_text(encoding="utf-8")
     data = json.dumps(entries, ensure_ascii=False).replace("<", "\\u003c")
-    script = js.replace("/*CATALOGUE*/[]", data)
+    weekly = Path(__file__).with_name("weekly-view.js").read_text(encoding="utf-8")
+    script = weekly + "\n" + js.replace("/*CATALOGUE*/[]", data)
     assert script != js
     dest = ROOT / "dist/menu"
     dest.mkdir(exist_ok=True, parents=True)

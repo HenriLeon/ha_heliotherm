@@ -20,10 +20,22 @@ class Menu extends HTMLElement {
       details details summary{background:#f6fafb;font-weight:500}
       .provisional{color:#855614}.expert,.expert b,.expert aside{color:#7137a5;font-weight:600}
       article.expert{background:#f8f3ff;border-left:3px solid #874fc5}p{font-size:14px;margin:10px 0}
+      .weekly:not(:empty){padding:12px 12px 0}
+      .weekly summary{background:#d9f2ee;color:#124e52}
+      .zpnav{display:flex;flex-wrap:wrap;gap:6px}
+      .zpnav button{float:none;background:#edf5f8;color:#19354a;font-size:14px}
+      .zpnav button[aria-pressed=true],.zpnav button:hover{background:#145969;color:white}
+      .zpnav button:disabled{opacity:.65;cursor:wait}
+      .zpday{display:grid;grid-template-columns:110px 1fr;padding:12px 0;border-bottom:1px solid #dfe9ec;font-size:14px;font-variant-numeric:tabular-nums}
+      .zpbar{background:#edf1f3;border-radius:4px;height:13px;overflow:hidden;position:relative;margin:4px 0 7px}
+      .zpbar span{position:absolute;height:100%;background:#c1882b}
+      .zpbar .zp0{background:#a5c4db}.zpbar .zp1{background:#08786e}
+      @media(max-width:550px){.zpday{display:block}}
       </style>
       <main><header><button>English</button><small>HAHELIOTHERM</small>
-      <h2></h2><input type=search><p></p></header><section></section></main>`;
+      <h2></h2><input type=search><p></p></header><div class="weekly"></div><section></section></main>`;
     this.el = s => root.querySelector(s);
+    this.weekly = new WeeklyView(this.el('.weekly'));
     this.el('input').oninput = () => this.render();
     this.el('button').onclick = () => {this.termIndex = 1-this.termIndex; this.render()};
     this.render();
@@ -43,6 +55,7 @@ class Menu extends HTMLElement {
     this.background = ha.states[this.config.poll_status]?.attributes.background;
     this.links = {};
     const ref=ha.entities?.[this.config.poll_status];
+    this.weekly.update(ha,this.config.poll_status,this.termIndex);
     const field=ref?.config_entry_id?'config_entry_id':'device_id';
     const owner=ref?.[field];
     if(owner) for(const [id,entry] of Object.entries(ha.entities)){
