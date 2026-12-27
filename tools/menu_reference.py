@@ -52,6 +52,10 @@ def render_guides(rows, source, md):
               '**Schedules › Mixer 2** may be hidden at the controller when the circuit is absent. '
               'Seven identical full-day slots per day are then unused defaults. No correction is required.'), '',
         ]
+        lines.extend([t(
+            'An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP51) und Party M1 – VL_T min (SP250) über HA geändert und zurückgestellt. Beide Zustände wurden am Regler bestätigt. Bei Party M1 zeigte das Gerät VL_T, obwohl der Rohtext RLT nennt. Die Tests erteilen keine Schreibfreigabe.',
+            'On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (SP51) and mixing circuit 1 party minimum flow temperature (SP250) were changed and restored through HA. Both states were checked at the controller. Its mixer display uses VL_T despite the raw RLT label. These checks do not enable writes.'
+        ), ''])
         for (page, path), members in sorted(groups.items(), key=lambda g:(g[0][0] or 999, g[0][1][idx])):
             ref = (t('S. ', 'p. ') + str(page)) if page else t('vorläufig','provisional')
             lines.extend([f'## {path[idx]} · {ref}', '',

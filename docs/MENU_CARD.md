@@ -11,7 +11,14 @@ The card follows parameter_language from the selected polling sensor, independen
 
 ## Evidence
 
-Brötje BSW NEO 8–20, 7709620-05, pp. 40–60, figures 22–45. Page numbers identify topics in the manual. Labels and menu branches are matched by meaning to the project's controller catalogue and normalized for navigation. They do not prove an address, access right or availability. Purple indicates specialist menu context. Confirm against the controller before use. Party M1 – VL_T min (SP250) retains the observed wording despite the raw RLT label. Its address remains provisional.
+Brötje BSW NEO 8–20, 7709620-05, pp. 40–60, figures 22–45. Page numbers identify topics in the manual. Labels and menu branches are matched by meaning to the project's controller catalogue and normalized for navigation. They do not prove an address, access right or availability. Purple indicates specialist menu context. Confirm against the controller before use.
+
+On the tested BSW NEO 12 with DI 3.1.5, changing Party M1 – VL_T min (SP250) locally and through HA confirmed the address in both directions. The controller's raw RLT label remains visible for comparison. The menu card remains read-only. This test does not establish a mapping for the second mixer or other firmware.
+
+For older manually configured Zeitprogramme views, replace the provisional address warning with the following text only after local verification.
+
+- DE · Nur Anzeige. Die Zuordnung von Party M1 – VL_T min (SP250) wurde an dieser Anlage bestätigt.
+- EN · Read-only. Mixing circuit 1 party minimum flow temperature (SP250) was verified on this installation.
 
 In tools/menu-routes.txt the fields are page, German path, English path and inclusive address ranges. M prefixes measurements, unprefixed numbers are SP. A dash in the page field puts a record in the separate technical tree pending menu evidence. Never infer write authorization from a route. Regenerate after catalogue changes. All 575 public codes must occur exactly once. No pairing data is included.
 

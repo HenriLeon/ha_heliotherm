@@ -19,6 +19,21 @@ global.customElements={define:(name,Card)=>{
   const all=e=>e.tag==='article'?[e]:e.children.flatMap(all);
   const rows=()=>all(card.section);
   assert.equal(rows().length,575);
+  const allCodes=()=>rows().map(r=>r.children[0].textContent.match(/\(([MS]P\d+)\)$/)[1]);
+  const codes=allCodes();
+  assert.equal(new Set(codes).size,575);
+  card.setConfig({poll_status:'sensor.status'});
+  for(const lang of ['en','de']){
+    card.hass={language:lang==='de'?'en':'de',states:{
+      'sensor.status':{attributes:{parameter_language:lang}}
+    }};
+    assert.deepEqual(allCodes().sort(),[...codes].sort());
+    const row=code=>rows()[allCodes().indexOf(code)];
+    assert.equal(row('SP13').children[0].textContent,lang==='de'?'Betriebsart (SP13)':'Operating mode (SP13)');
+    assert.equal(row('SP199').className,'expert');
+    assert.match(row('SP199').children[0].children[0].textContent,/read-only|nur Anzeige/);
+    assert.ok(rows().every(r=>!r.onclick && r.children[1].tag==='b'));
+  }
   card.input.value='SP252';
   card.input.oninput();
   assert.equal(rows()[0].children[0].textContent,'Lebenszeichen – Intervall (SP252)');

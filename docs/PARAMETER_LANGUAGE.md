@@ -15,7 +15,7 @@ No circuit activation or schedule adjustment is needed.
 ## Deutsch
 
 Unter **Einstellungen → Geräte & Dienste → HaHeliotherm → Konfigurieren**
-für den nativen TCP-Eintrag die **Sprache der Parameternamen** wählen.
+für den nativen TCP-Eintrag **HaHeliotherm-Bezeichnungen** wählen.
 Deutsch und Englisch stehen unabhängig von der HA-Sprache zur Auswahl.
 Die Voreinstellung ist Englisch. Beim Speichern
 wird der Integrationseintrag neu geladen. Bestehende eigene Namen haben Vorrang.
@@ -38,7 +38,7 @@ Die Zuordnung am Gerät prüfen, bevor eine Schreibfreigabe erwogen wird.
 ## English
 
 Choose **Settings → Devices & services → HaHeliotherm → Configure →
-Parameter name language** for a native TCP entry. This changes shared names
+HaHeliotherm terminology** for a native TCP entry. This changes shared names
 such as **Operating mode (SP13)** and reloads the entry. English is the default.
 Choose **Deutsch**, save and reopen Configure to see **Betriebsart (SP13)**
 in the English interface. Parameter names are shared per entry and independent

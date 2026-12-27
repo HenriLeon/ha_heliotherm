@@ -14,6 +14,8 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 
 **Schedules › Mixer 2** may be hidden at the controller when the circuit is absent. Seven identical full-day slots per day are then unused defaults. No correction is required.
 
+On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (SP51) and mixing circuit 1 party minimum flow temperature (SP250) were changed and restored through HA. Both states were checked at the controller. Its mixer display uses VL_T despite the raw RLT label. These checks do not enable writes.
+
 ## Basic operation · p. 41
 
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |

@@ -14,6 +14,8 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 
 **Zeitprogramme › ZP Mischer 2** kann bei fehlendem Mischkreis am Gerät ausgeblendet sein. Sieben identische Ganztagseinträge pro Tag sind dann Standardwerte. Es ist keine Korrektur nötig.
 
+An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP51) und Party M1 – VL_T min (SP250) über HA geändert und zurückgestellt. Beide Zustände wurden am Regler bestätigt. Bei Party M1 zeigte das Gerät VL_T, obwohl der Rohtext RLT nennt. Die Tests erteilen keine Schreibfreigabe.
+
 ## Grundbedienung · S. 41
 
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
