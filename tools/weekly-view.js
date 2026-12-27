@@ -52,13 +52,36 @@ class WeeklyView {
     this.node.replaceChildren();
   }
   update(ha,entity,l){
-    const owner=ha.entities?.[entity]?.config_entry_id;
+    const ref=ha.entities?.[entity];
+    const identity=ha.user?.is_admin && ha.states[entity] ?
+      JSON.stringify([ha.user.id,entity,ref?.device_id]) : null;
+    if(identity!==this.identity){
+      this.identity=identity;
+      this.resolved=null;
+      this.lookup=null;
+    }
+    const owner=ref?.config_entry_id || this.resolved;
     const allowed=ha.user?.is_admin && owner && ha.states[entity];
     const key=allowed?JSON.stringify([owner,ha.user.id,entity]):null;
     const changed=this.key!==key || this.l!==l;
     if(this.key!==key) this.clear();
     Object.assign(this,{key,ha,owner,entity,l});
-    if(!key) return;
+    if(!key){
+      if(identity && !this.lookup){
+        const lookup=this.lookup={};
+        ha.callWS({type:'config/entity_registry/get',entity_id:entity}).then(entry=>{
+          if(lookup!==this.lookup || this.key) return;
+          if(entry.entity_id!==entity || entry.platform!=='ha_heliotherm' || !entry.config_entry_id)
+            throw Error('entry');
+          this.resolved=entry.config_entry_id;
+          this.update(this.ha,entity,this.l);
+        }).catch(()=>{
+          if(lookup===this.lookup && !this.key)
+            this.node.textContent=this.l?'Schedule entry unavailable':'Zeitprogramme · Eintrag nicht verfügbar';
+        });
+      }else if(!identity) this.node.replaceChildren();
+      return;
+    }
     if(changed) this.draw();
     this.dispatch();
   }

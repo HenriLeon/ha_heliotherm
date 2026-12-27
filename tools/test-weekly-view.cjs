@@ -56,5 +56,15 @@ const tick=()=>new Promise(r=>setImmediate(r));
   view.update(ha,'sensor',0);
   assert.equal(view.cache.size,0);
   assert.equal(root.children.length,0);
+  ha.user.is_admin=true;
+  ha.entities.sensor={device_id:'device'};
+  ha.callWS=async msg=>{
+    assert.deepEqual(msg,{type:'config/entity_registry/get',entity_id:'sensor'});
+    return {entity_id:'sensor',platform:'ha_heliotherm',config_entry_id:'resolved'};
+  };
+  view.update(ha,'sensor',0);
+  await tick();
+  assert.equal(view.owner,'resolved');
+  assert.match(root.text,/Programme laden/);
   console.log('Schedule tests passed');
 })().catch(err=>{console.error(err);process.exitCode=1});
