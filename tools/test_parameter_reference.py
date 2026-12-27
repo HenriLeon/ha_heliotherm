@@ -37,13 +37,28 @@ class ReferenceTests(unittest.TestCase):
         import re
         guides = render_guides(self.rows, CATALOGUE, str)
         for name, text in guides.items():
-            codes = re.findall(r'^\| .*?\(([MS]P\d+)\)(?: †)? \|', text, re.M)
+            codes = re.findall(r'^\| .*?\(([MS]P\d+)\)(?: †)?(?: \(\?\))? \|', text, re.M)
             self.assertCountEqual(codes, [r['address'].replace(' ', '') for r in self.rows])
             self.assertNotIn('(SP415)', text)
             self.assertIn('Party M1 – VL_T min (SP250)' if 'DE' in name else
                           'Mixing circuit 1 party minimum flow temperature (SP250)', text)
             self.assertIn('1 = Ja' if 'DE' in name else '1 = Yes', text)
         self.assertTrue(all(r['translation_status']=='present' for r in self.rows))
+
+    def test_reviewed_terminology(self):
+        from menu_reference import OPEN_TERMS, render_guides
+        import re
+        guides = render_guides(self.rows, CATALOGUE, str)
+        for text in guides.values():
+            self.assertCountEqual(re.findall(r'\((SP\d+)\) † \(\?\)', text), OPEN_TERMS)
+        for n, token in [(1,'TBF'), (141,'VNG'), (256,'uHGmin'), (349,'SG'),
+                         (403,'AH_ZP'), (431,'FWP'), (458,'KKM'), (461,'WWP')]:
+            for lang in ('de', 'en'):
+                self.assertIn(token, self.by_address[f'SP {n}']['description_'+lang])
+        self.assertEqual(self.by_address['SP 432']['description_en'], 'External compressor speed setpoint')
+        self.assertEqual(self.by_address['SP 452']['description_de'], 'Externer Drehzahlsollwert')
+        self.assertEqual(self.by_address['SP 221']['controller_name'], 'MKR1 Betriebsart')
+        self.assertEqual(self.by_address['SP 231']['controller_name'], 'MKR2 RLT_max')
 
     def test_translation_gaps(self):
         for row in self.rows:

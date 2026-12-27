@@ -10,7 +10,7 @@ Suche nach einem Namen oder Code, etwa **Betriebsart (SP13)**. Die Menüpfade be
 
 Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Schreibfreigabe. Einheiten sind vorläufig. Nur bekannte Schritte und Zustände sind aufgeführt. Ein Strich bedeutet fehlende Angaben.
 
-† 181 Benennungen wurden aus Reglertexten abgeleitet. Unklare Kürzel bleiben erhalten.
+† 181 Benennungen beruhen auf Reglertexten. Bei 27 davon ist die Bedeutung oder die Zuordnung noch offen (?).
 
 **Zeitprogramme › ZP Mischer 2** kann bei fehlendem Mischkreis am Gerät ausgeblendet sein. Sieben identische Ganztagseinträge pro Tag sind dann Standardwerte. Es ist keine Korrektur nötig.
 
@@ -127,7 +127,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Ausheizprogramm – Aufheiztage (SP184) † | Ausheizprog. Aufheiztage | Fachmann | — | 1 … 10 | — |
 | Ausheizprogramm – Haltetage (SP185) † | Ausheizprog. Haltetage | Fachmann | — | 0 … 5 | — |
 | Ausheizprogramm – Absenktage (SP186) † | Ausheizprog. Absenktage | Fachmann | — | 0 … 10 | — |
-| Ausheizprogramm – Heizkreis (SP187) † | Ausheizprog. HKR | Fachmann | — | 0 … 3 | — |
+| Ausheizprogramm – Heizkreis (SP187) † (?) | Ausheizprog. HKR | Fachmann | — | 0 … 3 | — |
 | Ausheizprogramm – Aufheiztage 2 (SP268) † | Ausheizprog Aufheiztage2 | Fachmann | — | 1 … 10 | — |
 | Ausheizprogramm – Verzögerungstage (SP324) † | Ausheizprog. Verz.-tage | Fachmann | — | 0 … 250 | — |
 | Ausheizprogramm – Sollhysterese (SP325) † | Ausheizprog. Sollhys. | Fachmann | — | 1 … 10 | — |
@@ -247,7 +247,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
-| Mischkreis 1 – minimale Rücklauftemperatur Kühlen (SP348) † | MKR1 Kuehlen RLT min. | Fachmann | — | 5 … 25 | — |
+| Mischer 1 – Kühlen – RLT min. (SP348) † | MKR1 Kuehlen RLT min. | Fachmann | — | 5 … 25 | — |
 | Mischkreis 1 – Schalthysterese Kühlen (SP350) † | MKR1 Kuehlen Schalthys. | Fachmann | — | 1 … 15 | — |
 | Mischkreis 1 – Kühloffset (SP454) † | MKR1 KUE_Offset | Fachmann | — | 0 … 10 | — |
 
@@ -295,7 +295,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
-| Mischkreis 2 – minimale Rücklauftemperatur Kühlen (SP352) † | MKR2 Kuehlen RLT min. | Fachmann | — | 5 … 25 | — |
+| Mischer 2 – Kühlen – RLT min. (SP352) † | MKR2 Kuehlen RLT min. | Fachmann | — | 5 … 25 | — |
 | Mischkreis 2 – Schalthysterese Kühlen (SP354) † | MKR2 Kuehlen Schalthys. | Fachmann | — | 1 … 15 | — |
 | Mischkreis 2 – Kühloffset (SP456) † | MKR2 KUE_Offset | Fachmann | — | 0 … 10 | — |
 
@@ -352,7 +352,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | 2. Stufe HKR – Betriebsart (SP53) † | 2.Stufe HKR Betriebsart | Fachmann | — | 0 … 3 | — |
 | 2. Stufe WW – Betriebsart (SP61) † | 2. Stufe WW Betriebsart | Fachmann | — | 0 … 3 | — |
 | 2. Stufe bei Frostanforderung (SP402) † | 2.Stufe bei Frostanforderung | Fachmann | — | 0 … 1 | — |
-| 2. Stufe bei AHZP (SP403) † | 2.Stufe bei AHZP | Fachmann | — | 0 … 1 | — |
+| 2. Stufe bei AH_ZP (SP403) † (?) | 2.Stufe bei AHZP | Fachmann | — | 0 … 1 | — |
 | 2. Stufe EXT – Betriebsart (SP407) † | 2.Stufe EXT Betriebsart | Fachmann | — | 0 … 3 | — |
 
 ## WNA Einstellung › Erweiterungen · S. 50
@@ -361,8 +361,8 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 |---|---|---|---|---|---|
 | Energiezählerkonfiguration (SP263) | Energiezaehler | Fachmann | — | 0 … 3 | — |
 | Erweiterungsmodul (SP428) | Erweiterungsmodul | Fachmann | — | 0 … 1 | — |
-| Frequenzumrichter – externer Drehzahlsollwert (SP432) † | FU n-Soll_Extern | Fachmann | — | 0 … 100 | — |
-| KKM-Erweiterung (SP458) † | KKM-Erweiterung | Fachmann | — | 0 … 1 | — |
+| Externe Verdichterdrehzahlvorgabe (SP432) † | FU n-Soll_Extern | Fachmann | — | 0 … 100 | — |
+| NEO_KKM – Erweiterung (SP458) † (?) | KKM-Erweiterung | Fachmann | — | 0 … 1 | — |
 
 ## Gesamtdaten › Ein-/Ausgänge › Fühler · S. 51
 
@@ -371,17 +371,17 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Verzögerte Außentemperatur (MP1) | Temp. Aussen verzoegert | Fachmann | °C | -20.0 … 40.0 | — |
 | Mischerkreis 1 Rücklauftemperatur (MP64) | MKR1_Temp. RLT | Fachmann | °C | 0.0 … 70.0 | — |
 | Mischerkreis 2 Rücklauftemperatur (MP70) | MKR2_Temp. RLT | Fachmann | °C | 0.0 … 70.0 | — |
-| BG1 verwenden (SP288) † | BG1 Verwenden | Fachmann | — | 0 … 2 | — |
-| BG2 verwenden (SP289) † | BG2 Verwenden | Fachmann | — | 0 … 1 | — |
-| BG3 verwenden (SP290) † | BG3 Verwenden | Fachmann | — | 0 … 1 | — |
-| BG4 verwenden (SP291) † | BG4 Verwenden | Fachmann | — | 0 … 1 | — |
+| BG1 verwenden (SP288) † (?) | BG1 Verwenden | Fachmann | — | 0 … 2 | — |
+| BG2 verwenden (SP289) † (?) | BG2 Verwenden | Fachmann | — | 0 … 1 | — |
+| BG3 verwenden (SP290) † (?) | BG3 Verwenden | Fachmann | — | 0 … 1 | — |
+| BG4 verwenden (SP291) † (?) | BG4 Verwenden | Fachmann | — | 0 … 1 | — |
 | Außentemperatur-Verzögerungszeit (SP447) | AT Verzoegerungszeit (Min) | Fachmann | min | 10 … 2880 | — |
 
 ## Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › FWS-Pumpe · S. 52
 
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
-| Frischwasserpumpe invertiert (SP431) † | FWP invertiert | Fachmann | — | 0 … 1 | — |
+| FWP invertiert (SP431) † (?) | FWP invertiert | Fachmann | — | 0 … 1 | — |
 
 ## Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › VD-Mod · S. 52
 
@@ -420,7 +420,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 |---|---|---|---|---|---|
 | Brauchwasservorrang Vorlaufzeit (SP38) | WW_Vorrang Vorlaufzeit (Sec) | Fachmann | s | 0 … 10800 | — |
 | Brauchwasservorrang Nachlaufzeit (SP39) | WW_Vorrang Nachlaufzeit (Sec) | Fachmann | s | 0 … 10800 | — |
-| BWP bei EVU-Sperre (SP300) † | BWP bei EVU-Sperre | Fachmann | — | 0 … 1 | — |
+| Brauchwasserpumpe bei EVU-Sperre (SP300) † | BWP bei EVU-Sperre | Fachmann | — | 0 … 1 | — |
 
 ## Gesamtdaten › Ein-/Ausgänge › EQ Pumpe · S. 53
 
@@ -512,11 +512,11 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Pufferladepumpenstatus (MP23) | Pufferladepumpe | Fachmann | — | 0 … 1 | — |
 | Pufferpumpe Vorlaufzeit (SP42) | PUP_Vorlaufzeit (Sec) | Fachmann | s | 0 … 10800 | — |
 | Pufferpumpe Nachlaufzeit (SP43) | PUP_Nachlaufzeit (Sec) | Fachmann | s | 0 … 10800 | — |
-| PUP im Kühlbetrieb (SP265) † | PUP im Kuehlbetrieb | Fachmann | — | 0 … 1 | — |
-| PUP bei EVU-Sperre (SP301) † | PUP bei EVU-Sperre | Fachmann | — | 0 … 1 | — |
-| PUP – Impulsdauer EIN (SP433) † | PUP_Puls_ein (sec) | Fachmann | — | 0 … 600 | — |
-| PUP – Impulsdauer AUS (SP434) † | PUP_Puls_aus (sec) | Fachmann | — | 0 … 10800 | — |
-| PUP – Betriebsart (SP435) † | PUP_Modus | Fachmann | — | 0 … 2 | — |
+| Pufferpumpe im Kühlbetrieb (SP265) † | PUP im Kuehlbetrieb | Fachmann | — | 0 … 1 | — |
+| Pufferpumpe bei EVU-Sperre (SP301) † | PUP bei EVU-Sperre | Fachmann | — | 0 … 1 | — |
+| Pufferpumpe – Puls ein (SP433) † | PUP_Puls_ein (sec) | Fachmann | — | 0 … 600 | — |
+| Pufferpumpe – Puls aus (SP434) † | PUP_Puls_aus (sec) | Fachmann | — | 0 … 10800 | — |
+| Pufferpumpe – Modus (SP435) † | PUP_Modus | Fachmann | — | 0 … 2 | — |
 
 ## Gesamtdaten › Ein-/Ausgänge › Pumpe Ext. · S. 54
 
@@ -629,7 +629,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | 2. Stufe EXT – Verzögerung (SP409) † | 2.Stufe EXT Zeitverz. (Sec) | Fachmann | — | 0 … 36000 | — |
 | 2. Stufe EXT – Schalthysterese (SP410) † | 2.Stufe EXT Schalthysterese | Fachmann | — | 1 … 10 | — |
 | 2. Stufe EXT – Solldifferenz (SP411) † | 2.Stufe EXT Solldifferenz | Fachmann | — | 0 … 10 | — |
-| 2. Stufe EXT – Gesamtdifferenz (SP412) † | 2.Stufe EXT Gesamtdifferenz | Fachmann | — | — | — |
+| 2. Stufe EXT – Gesamtdifferenz (SP412) † (?) | 2.Stufe EXT Gesamtdifferenz | Fachmann | — | — | — |
 | 2. Stufe EXT – Außentemperatur-Hysterese (SP413) † | 2.Stufe EXT AT Hysterese | Fachmann | — | 1 … 10 | — |
 | 2. Stufe EXT – Außentemperaturgrenze Alternativbetrieb (SP414) † | 2.Stufe EXT Alternativ Gw.AT | Fachmann | — | -15 … 40 | — |
 
@@ -641,7 +641,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | 2. Stufe HKR – Verzögerung (SP55) † | 2.Stufe HKR Zeitverz. (Sec) | Fachmann | — | 0 … 36000 | — |
 | 2. Stufe HKR – Schalthysterese (SP56) † | 2.Stufe HKR Schalthysterese | Fachmann | — | 1 … 10 | — |
 | 2. Stufe HKR – Solldifferenz (SP57) † | 2.Stufe HKR Solldifferenz | Fachmann | — | 0 … 10 | — |
-| 2. Stufe HKR – Gesamtdifferenz (SP58) † | 2.Stufe HKR Gesamtdifferenz | Fachmann | — | — | — |
+| 2. Stufe HKR – Gesamtdifferenz (SP58) † (?) | 2.Stufe HKR Gesamtdifferenz | Fachmann | — | — | — |
 | 2. Stufe HKR – Außentemperatur-Hysterese (SP59) † | 2.Stufe HKR AT Hysterese | Fachmann | — | 1 … 10 | — |
 | 2. Stufe HKR – Außentemperaturgrenze Alternativbetrieb (SP60) † | 2.Stufe HKR Alternativ Gw.AT | Fachmann | — | -15 … 40 | — |
 
@@ -653,7 +653,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | 2. Stufe WW – Verzögerung (SP63) † | 2. Stufe WW Zeitverz. (Sec) | Fachmann | — | 0 … 36000 | — |
 | 2. Stufe WW – Schalthysterese (SP64) † | 2. Stufe WW Schalthysterese | Fachmann | — | 1 … 10 | — |
 | 2. Stufe WW – Solldifferenz (SP65) † | 2. Stufe WW Solldifferenz | Fachmann | — | 0 … 10 | — |
-| 2. Stufe WW – Gesamtdifferenz (SP66) † | 2. Stufe WW Gesamtdifferenz | Fachmann | — | — | — |
+| 2. Stufe WW – Gesamtdifferenz (SP66) † (?) | 2. Stufe WW Gesamtdifferenz | Fachmann | — | — | — |
 | 2. Stufe WW – Außentemperatur-Hysterese (SP67) † | 2. Stufe WW AT Hysterese | Fachmann | — | 1 … 10 | — |
 | 2. Stufe WW – Außentemperaturgrenze Alternativbetrieb (SP68) † | 2. Stufe WW Alternativ Gw.AT | Fachmann | — | -15 … 40 | — |
 | Legionellenschutz Betriebsart (SP360) | Legionellenschutz | Fachmann | — | 0 … 2 | — |
@@ -716,7 +716,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
 | Rückruferlaubnis (SP2) † | Rueckruferlaubnis | Fachmann | — | 0 … 1 | — |
-| Internes Lebenszeichen (SP252) † | Int. Lebenszeichen (s) | Fachmann | — | 300 … 610000 | — |
+| Lebenszeichen – Intervall (SP252) † | Int. Lebenszeichen (s) | Fachmann | — | 300 … 610000 | — |
 | Modeminitialisierung 24 h (SP418) † | Modem Init 24h | Fachmann | — | 0 … 64 | — |
 
 ## 2. Stufe › Sperre · vorläufig
@@ -737,10 +737,10 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
-| S_BSZ – Startzeit (SP395) † | S_BSZ Startzeit | Eingeschränkt | — | 120701 … 999000 | — |
-| S_BSZ – seit Startzeit (SP396) † | S_BSZ seit Startzeit | Offen | — | 0 … 999999 | — |
-| S_BSZ – Jahr 1 (SP397) † | S_BSZ Jahr1 | Offen | — | 0 … 999999 | — |
-| S_BSZ – Jahr 2 (SP398) † | S_BSZ Jahr2 | Offen | — | 0 … 999999 | — |
+| S_BSZ – Startzeit (SP395) † (?) | S_BSZ Startzeit | Eingeschränkt | — | 120701 … 999000 | — |
+| S_BSZ – seit Startzeit (SP396) † (?) | S_BSZ seit Startzeit | Offen | — | 0 … 999999 | — |
+| S_BSZ – Jahr 1 (SP397) † (?) | S_BSZ Jahr1 | Offen | — | 0 … 999999 | — |
+| S_BSZ – Jahr 2 (SP398) † (?) | S_BSZ Jahr2 | Offen | — | 0 … 999999 | — |
 
 ## Betriebsstunden › Laufzeiten · vorläufig
 
@@ -788,7 +788,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Abtaudifferenz bei −15 °C – unterer Grenzwert (SP197) † | Abtaudiff.bei -15C (uGw) | Offen | — | 1 … 15 | — |
 | Abtaudifferenz bei 7 °C – oberer Grenzwert (SP198) † | Abtaudiff.bei  7C (oGw) | Offen | — | 5 … 20 | — |
 | Abtaueinleitung (SP255) † | Abtaueinleitung | Eingeschränkt | — | 0 … 1 | — |
-| Abtauung – Grenzwert Rücklauf/Vorlauf-Differenz BWP (SP302) † | Abtau RL_VLdT_GW_BWP | Offen | — | 1.0 … 20.0 | — |
+| Abtauung – Grenzwert Rücklauf/Vorlauf-Differenz BWP (SP302) † (?) | Abtau RL_VLdT_GW_BWP | Offen | — | 1.0 … 20.0 | — |
 | Mindest-Abtaufreigabeverzögerung (SP326) | Mindest-Abtaufreigabeverz.(Min | Eingeschränkt | min | 1 … 45 | — |
 | Verdichter – Einschaltverzögerung beim Abtauen (SP337) † | Verd.Abtau Einschaltvz.(Sec) | Offen | — | 0 … 10800 | — |
 | Abtauung – minimale WW-Rücklauftemperatur (SP382) † | Abtau RLTmin_WW | Offen | — | 10 … 30 | — |
@@ -806,10 +806,10 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 |---|---|---|---|---|---|
 | Heißgas-Solltemperatur (MP58) | Heissgassollwert | Offen | °C | 0.0 … 130.0 | — |
 | Maximaler Enddifferenzdruck (SP22) † | max_End_Differenzdruck | Eingeschränkt | — | 0 … 50 | — |
-| EXV – Offset bei Drehzahl 0 % (SP309) † | EXV offset bei n_0% (%) | Eingeschränkt | — | -50 … 0 | — |
-| EXV – Offset 0 bei Drehzahl n (SP310) † | EXV offset_0 bei n (%) | Eingeschränkt | — | 0 … 50 | — |
+| EXV – Offset bei Drehzahl 0 % (SP309) † (?) | EXV offset bei n_0% (%) | Eingeschränkt | — | -50 … 0 | — |
+| EXV – Offset 0 bei Drehzahl n (SP310) † (?) | EXV offset_0 bei n (%) | Eingeschränkt | — | 0 … 50 | — |
 | Maximaler Startdifferenzdruck (SP344) † | max_Start_Differenzdruck | Eingeschränkt | — | 1 … 40 | — |
-| EXV – Fehler 100 % (SP376) † | EXV Fehler 100% (min) | Eingeschränkt | — | 0 … 100 | — |
+| EXV – Fehler 100 % (SP376) † (?) | EXV Fehler 100% (min) | Eingeschränkt | — | 0 … 100 | — |
 
 ## Gesamtdaten › Differenzen · vorläufig
 
@@ -835,7 +835,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
 | Kühlventil (MP103) | Kuehlventil | Offen | — | 0.0 … 100.0 | — |
-| Kühlen – SG-Solldifferenz (SP349) † | KUE SG Solldiff(K) | Offen | — | 0 … 20 | — |
+| Kühlen – SG-Solldifferenz (SP349) † (?) | KUE SG Solldiff(K) | Offen | — | 0 … 20 | — |
 | Kühlen – Differenzdruck-Sollwert (SP404) † | Soll p-diff bei Kuehlen | Offen | — | 0.0 … 10.0 | — |
 | KUEVmax PID Proportionalanteil (SP419) | KUEVmax PID_P | Offen | — | 0 … 10000 | — |
 | KUEVmax PID Nachstellzeit (SP420) | KUEVmax PID_I_Tn (sec) | Offen | s | 0 … 30000 | — |
@@ -853,9 +853,9 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
 | Analogausgang 3 Warmwasser (MP112) | AO3 WW | Offen | — | 0 … 100 | — |
-| Externe Anforderung – VNG (SP141) † | Externe Anforderung VNG | Offen | — | 0 … 1 | — |
+| Externe Anforderung – VNG (SP141) † (?) | Externe Anforderung VNG | Offen | — | 0 … 1 | — |
 | Lüfterverzögerung (SP338) † | Luefterverz.(sec) | Offen | — | 0 … 90 | — |
-| WWP invertiert (SP461) † | WWP invertiert | Eingeschränkt | — | 0 … 1 | — |
+| WWP invertiert (SP461) † (?) | WWP invertiert | Eingeschränkt | — | 0 … 1 | — |
 
 ## Gesamtdaten › Systemdiagnose · vorläufig
 
@@ -864,10 +864,10 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | ModStatus (Kodierung offen) (MP40) | ModStatus | Offen | — | 0 … 7 | — |
 | DIP-Schalter (Kodierung offen) (MP42) | DIP_SW | Offen | — | 0 … 255 | — |
 | KKM-Flag (Bedeutung offen) (MP111) | KKM_flg | Offen | — | 0 … 32768 | — |
-| TBF-Bit (SP1) † | TBF_BIT | Eingeschränkt | — | 0 … 1 | — |
+| TBF-Bit (SP1) † (?) | TBF_BIT | Eingeschränkt | — | 0 … 1 | — |
 | Initialisierung (SP8) | Initialisieren | Eingeschränkt | — | 0 … 1 | — |
 | Firmwarekennung (SP9) | 3.1.5 | Offen | — | — | — |
-| Reglerfeld F (SP151) † | F | Offen | — | — | — |
+| Reglerfeld F (SP151) † (?) | F | Offen | — | — | — |
 | KKM-Version (SP463) | KKM_Version | Offen | — | — | — |
 
 ## Gesamtdaten › Verdichter › Drehzahl · vorläufig
@@ -878,8 +878,8 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Drehzahl – Steigung (SP257) † | n_Steigung (ppm) | Offen | — | 1 … 100 | — |
 | Verdichtermodulation Regelabweichung Heizkreis (SP335) | n Regelabweichung_HK(%) | Eingeschränkt | % | 0 … 100 | — |
 | Drehzahlrampe (SP380) † | n_Rampe (ppm) | Offen | — | 1 … 32000 | — |
-| Externer Drehzahlsollwert (SP452) † | n-Soll Extern | Eingeschränkt | — | 0 … 1 | — |
-| n1 – Vorlaufzeit (SP457) † | n1 Vorlaufzeit | Offen | — | 60 … 900 | — |
+| Externer Drehzahlsollwert (SP452) † (?) | n-Soll Extern | Eingeschränkt | — | 0 … 1 | — |
+| n1 – Vorlaufzeit (SP457) † (?) | n1 Vorlaufzeit | Offen | — | 60 … 900 | — |
 
 ## Gesamtdaten › Verdichter › Fehler · vorläufig
 
@@ -926,7 +926,7 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
 | Heizkreis-Solltemperatur (MP57) | HKR_Sollwert | Offen | °C | 5.0 … 55.0 | — |
-| Heizkreis – Sollhysterese uHGmin (SP256) † | HKR Soll_Hys_uHGmin | Offen | — | -20 … -5 | — |
+| Heizkreis – Sollhysterese uHGmin (SP256) † (?) | HKR Soll_Hys_uHGmin | Offen | — | -20 … -5 | — |
 | Heizungs-Offset (SP437) | HZ_Offset | Eingeschränkt | — | 0 … 10 | — |
 
 ## Mischer 1 › Regelung · vorläufig

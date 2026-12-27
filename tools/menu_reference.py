@@ -4,6 +4,10 @@ import json
 
 from build_menu_preview import catalogue
 
+OPEN_TERMS = {f'SP{n}' for n in (
+    1, 58, 66, 141, 151, 187, 256, 288, 289, 290, 291, 302, 309, 310, 349,
+    376, 395, 396, 397, 398, 403, 412, 431, 452, 457, 458, 461)}
+
 STEPS = {'SP49':'1 s', 'SP50':'1 s', 'SP69':'0.5 °C', 'SP71':'1 K', 'SP72':'1 K'}
 TIMER = {'0':{'de':'Nein','en':'No'}, '1':{'de':'Ja','en':'Yes'}}
 
@@ -41,8 +45,8 @@ def render_guides(rows, source, md):
               'Einheiten sind vorläufig. Nur bekannte Schritte und Zustände sind aufgeführt. Ein Strich bedeutet fehlende Angaben.',
               'Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise changes. '
               'Units are provisional. Only known steps and states are listed. A dash means information is unavailable.'), '',
-            t(f'† {review} Benennungen wurden aus Reglertexten abgeleitet. Unklare Kürzel bleiben erhalten.',
-              f'† {review} terms were derived from controller labels. Unresolved abbreviations are retained.'), '',
+            t(f'† {review} Benennungen beruhen auf Reglertexten. Bei {len(OPEN_TERMS)} davon ist die Bedeutung oder die Zuordnung noch offen (?).',
+              f'† {review} terms are based on controller labels. Of these, {len(OPEN_TERMS)} still need clarification of meaning or mapping (?).'), '',
             t('**Zeitprogramme › ZP Mischer 2** kann bei fehlendem Mischkreis am Gerät ausgeblendet sein. '
               'Sieben identische Ganztagseinträge pro Tag sind dann Standardwerte. Es ist keine Korrektur nötig.',
               '**Schedules › Mixer 2** may be hidden at the controller when the circuit is absent. '
@@ -67,6 +71,8 @@ def render_guides(rows, source, md):
                          t('Eingeschränkt','Restricted') if item['restricted'] else
                          'Standard' if page else t('Offen','Unknown'))
                 label = f"{item['names'][idx]} ({code})" + (' †' if item['review'] else '')
+                if code in OPEN_TERMS:
+                    label += ' (?)'
                 fields = [label, item['raw'], level, row['unit_proposed'] or '—', bounds,
                           values or STEPS.get(code, '—')]
                 lines.append('| ' + ' | '.join(md(x) for x in fields) + ' |')

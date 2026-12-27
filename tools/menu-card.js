@@ -98,8 +98,8 @@ class Menu extends HTMLElement {
     }
     this.el('p').textContent=(this.config?(this.missing?t('Sprachsignal fehlt · ','Language unavailable · '):''):
       t('Vorschau ohne Live-Daten · ','Preview without live data · '))+
-      t('Brötje 7709620-05 · Seiten belegen Menüs, Adressen stammen aus dem Katalog. * Bezeichnung prüfen.',
-        'Brötje 7709620-05 · Pages document menus. Addresses come from the catalogue. * Check wording.');
+      t('Brötje 7709620-05 · Seiten belegen Menüs, Adressen stammen aus dem Katalog.',
+        'Brötje 7709620-05 · Pages document menus. Addresses come from the catalogue.');
     const signature=JSON.stringify([l,q,[...groups]]);
     if(signature===this.last) return;
     this.last=signature;
@@ -130,7 +130,7 @@ class Menu extends HTMLElement {
       }
       if(g.page) add(d,'aside',t('Seite ','Page ')+g.page);
       for(const [a,v] of g.rows){
-        const row=add(d,'article'), name=add(row,'div',a.names[l]+' ('+a.code+')'+(a.review?' *':''));
+        const row=add(d,'article'), name=add(row,'div',a.names[l]+' ('+a.code+')');
         if(a.specialist||a.restricted) row.className='expert';
         if(a.specialist) add(name,'aside',t('Fachmannebene · nur Anzeige','Specialist level · read-only'));
         if(a.restricted) add(name,'aside',t('Eingeschränkt · Zuordnung vorläufig','Restricted · provisional classification'));

@@ -275,7 +275,7 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 250 | MKR1 Party RLT min. | Mixing circuit 1 party minimum target | Mischkreis 1 Party Mindesttemperatur | °C | provisional | catalogue |
 | SP 251 | MKR2 Party RLT min. | Mixing circuit 2 party minimum target | Mischkreis 2 Party Mindesttemperatur | °C | provisional | catalogue |
 | SP 256 | HKR Soll_Hys_uHGmin | Heating circuit target hysteresis uHGmin | Heizkreis – Sollhysterese uHGmin |  | needs_review | not_exposed |
-| SP 265 | PUP im Kuehlbetrieb | PUP in cooling mode | PUP im Kühlbetrieb |  | needs_review | not_exposed |
+| SP 265 | PUP im Kuehlbetrieb | Buffer charging pump in cooling mode | Pufferpumpe im Kühlbetrieb |  | needs_review | not_exposed |
 | SP 270 | Heizen nach WW Bereitung | Heating after domestic hot water production | Heizen nach Brauchwasserbereitung |  | provisional | catalogue |
 | SP 288 | BG1 Verwenden | Use BG1 | BG1 verwenden |  | needs_review | not_exposed |
 | SP 289 | BG2 Verwenden | Use BG2 | BG2 verwenden |  | needs_review | not_exposed |
@@ -287,7 +287,7 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 297 | MKP1 WW-Anforderungsabhaengig | Mixing circuit pump 1 linked to DHW demand | Mischkreispumpe 1 abhängig von WW-Anforderung |  | needs_review | not_exposed |
 | SP 298 | MKP2 bei EVU-Sperre | Mixing circuit pump 2 during utility lockout | Mischkreispumpe 2 bei EVU-Sperre |  | needs_review | not_exposed |
 | SP 299 | MKP2 WW-Anforderungsabhaengig | Mixing circuit pump 2 linked to DHW demand | Mischkreispumpe 2 abhängig von WW-Anforderung |  | needs_review | not_exposed |
-| SP 301 | PUP bei EVU-Sperre | PUP during utility lockout | PUP bei EVU-Sperre |  | needs_review | not_exposed |
+| SP 301 | PUP bei EVU-Sperre | Buffer charging pump during utility lockout | Pufferpumpe bei EVU-Sperre |  | needs_review | not_exposed |
 | SP 312 | AO2min bei Heizanf | AO2 minimum during heating demand | AO2 – Minimum bei Heizanforderung |  | needs_review | not_exposed |
 | SP 313 | AO2max bei WW-Bereitung | AO2 maximum during DHW production | AO2 – Maximum bei WW-Bereitung |  | needs_review | not_exposed |
 | SP 314 | AO2max bei Heizanf | AO2 maximum during heating demand | AO2 – Maximum bei Heizanforderung |  | needs_review | not_exposed |
@@ -300,10 +300,10 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 328 | Verz.Zeit Heizen nach WW (sec) | Heating delay after DHW production | Heizverzögerung nach WW-Bereitung |  | needs_review | not_exposed |
 | SP 330 | Sollwert M1 aktiv | M1 setpoint active | Sollwert M1 aktiv |  | needs_review | not_exposed |
 | SP 331 | Sollwert M2 aktiv | M2 setpoint active | Sollwert M2 aktiv |  | needs_review | not_exposed |
-| SP 348 | MKR1 Kuehlen RLT min. | Mixing circuit 1 minimum cooling return temperature | Mischkreis 1 – minimale Rücklauftemperatur Kühlen |  | needs_review | not_exposed |
+| SP 348 | MKR1 Kuehlen RLT min. | Mixer circuit 1 – minimum return temperature in cooling mode | Mischer 1 – Kühlen – RLT min. |  | needs_review | not_exposed |
 | SP 350 | MKR1 Kuehlen Schalthys. | Mixing circuit 1 cooling switching hysteresis | Mischkreis 1 – Schalthysterese Kühlen |  | needs_review | not_exposed |
 | SP 351 | MKR1 Sollhysterese(K) | Mixing circuit 1 target hysteresis | Mischkreis 1 – Sollhysterese |  | needs_review | not_exposed |
-| SP 352 | MKR2 Kuehlen RLT min. | Mixing circuit 2 minimum cooling return temperature | Mischkreis 2 – minimale Rücklauftemperatur Kühlen |  | needs_review | not_exposed |
+| SP 352 | MKR2 Kuehlen RLT min. | Mixer circuit 2 – minimum return temperature in cooling mode | Mischer 2 – Kühlen – RLT min. |  | needs_review | not_exposed |
 | SP 354 | MKR2 Kuehlen Schalthys. | Mixing circuit 2 cooling switching hysteresis | Mischkreis 2 – Schalthysterese Kühlen |  | needs_review | not_exposed |
 | SP 355 | MKR2 Sollhysterese(K) | Mixing circuit 2 target hysteresis | Mischkreis 2 – Sollhysterese |  | needs_review | not_exposed |
 | SP 356 | HKP PID_P | Heating circuit pump PID proportional gain | Heizkreispumpe PID Proportionalanteil |  | provisional | catalogue |
@@ -323,9 +323,9 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 392 | HKP VRW | Heating circuit pump pre-control value | Heizkreispumpe – Vorregelwert |  | needs_review | not_exposed |
 | SP 393 | EQP VRZ | Heat source pump pre-control duration | Energiequellenpumpe – Vorregelzeit |  | needs_review | not_exposed |
 | SP 394 | EQP VRW | Heat source pump pre-control value | Energiequellenpumpe – Vorregelwert |  | needs_review | not_exposed |
-| SP 433 | PUP_Puls_ein (sec) | PUP pulse on time | PUP – Impulsdauer EIN |  | needs_review | not_exposed |
-| SP 434 | PUP_Puls_aus (sec) | PUP pulse off time | PUP – Impulsdauer AUS |  | needs_review | not_exposed |
-| SP 435 | PUP_Modus | PUP operating mode | PUP – Betriebsart |  | needs_review | not_exposed |
+| SP 433 | PUP_Puls_ein (sec) | Buffer charging pump on time | Pufferpumpe – Puls ein |  | needs_review | not_exposed |
+| SP 434 | PUP_Puls_aus (sec) | Buffer charging pump off time | Pufferpumpe – Puls aus |  | needs_review | not_exposed |
+| SP 435 | PUP_Modus | Buffer charging pump mode | Pufferpumpe – Modus |  | needs_review | not_exposed |
 | SP 437 | HZ_Offset | Heating offset | Heizungs-Offset |  | provisional | catalogue |
 | SP 447 | AT Verzoegerungszeit (Min) | Outdoor temperature delay | Außentemperatur-Verzögerungszeit | min | provisional | catalogue |
 | SP 453 | MKR1 HZ_Offset | Mixing circuit 1 heating offset | Mischkreis 1 – Heizoffset |  | needs_review | not_exposed |
@@ -355,7 +355,7 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 91 | FWS Regler PID_D_Tv (sec) | Fresh water station PID derivative time | Frischwasserstation PID Vorhaltezeit | s | provisional | catalogue |
 | SP 92 | FWS Min (%) | Fresh water station minimum | Frischwasserstation – Minimum |  | needs_review | not_exposed |
 | SP 93 | FWS Max (%) | Fresh water station maximum | Frischwasserstation – Maximum |  | needs_review | not_exposed |
-| SP 300 | BWP bei EVU-Sperre | BWP during utility lockout | BWP bei EVU-Sperre |  | needs_review | not_exposed |
+| SP 300 | BWP bei EVU-Sperre | DHW pump during utility lockout | Brauchwasserpumpe bei EVU-Sperre |  | needs_review | not_exposed |
 | SP 347 | WW Normaltemp_Gw_max | Maximum normal domestic hot water temperature limit | Maximaler Grenzwert Brauchwasser-Normaltemperatur | °C | provisional | catalogue |
 | SP 360 | Legionellenschutz | Legionella protection mode | Legionellenschutz Betriebsart |  | provisional | catalogue |
 | SP 361 | Legionellenschutz Dauer | Legionella protection duration | Legionellenschutz Dauer |  | provisional | catalogue |
@@ -428,7 +428,7 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 387 | Abtau Exv Start_NDmax(bar) | Defrost EXV start maximum low pressure | Abtauung – EXV-Start ND max. |  | needs_review | not_exposed |
 | SP 416 | n Start_Drehzahl 2 (%) | Second compressor startup modulation | Zweite Verdichter-Startdrehzahl | % | provisional | catalogue |
 | SP 417 | Verz.Start_Drehzahl 2(sec) | Second startup modulation delay | Verzögerung zweite Startdrehzahl | s | provisional | catalogue |
-| SP 432 | FU n-Soll_Extern | Inverter external speed setpoint | Frequenzumrichter – externer Drehzahlsollwert |  | needs_review | not_exposed |
+| SP 432 | FU n-Soll_Extern | External compressor speed setpoint | Externe Verdichterdrehzahlvorgabe |  | needs_review | not_exposed |
 | SP 442 | Abtauung Vorregelzeit (sec) | Defrost pre-control duration | Abtauung – Vorregelzeit |  | needs_review | not_exposed |
 | SP 443 | Abtauung Vorregelwert (%) | Defrost pre-control value | Abtauung – Vorregelwert |  | needs_review | not_exposed |
 | SP 446 | Abtauung KUEV pdiff(bar) | Defrost KUEV differential pressure | Abtauung – KUEV-Differenzdruck |  | needs_review | not_exposed |
@@ -495,7 +495,7 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 353 | KUE_EQP Min (%) | Heat source pump minimum | Wärmequellenpumpe Minimum | % | provisional | catalogue |
 | SP 385 | 2.Stufe bei EVU | Second stage under utility control | 2. Stufe bei EVU |  | needs_review | not_exposed |
 | SP 402 | 2.Stufe bei Frostanforderung | Second stage on frost demand | 2. Stufe bei Frostanforderung |  | needs_review | not_exposed |
-| SP 403 | 2.Stufe bei AHZP | Second stage during AHZP | 2. Stufe bei AHZP |  | needs_review | not_exposed |
+| SP 403 | 2.Stufe bei AHZP | Second stage during AH_ZP | 2. Stufe bei AH_ZP |  | needs_review | not_exposed |
 | SP 404 | Soll p-diff bei Kuehlen | Cooling differential pressure setpoint | Kühlen – Differenzdruck-Sollwert |  | needs_review | not_exposed |
 | SP 405 | Externe Anforderung RLTmax | External demand maximum return temperature | Externe Anforderung – maximale Rücklauftemperatur |  | needs_review | not_exposed |
 | SP 406 | Externe Anforderung RLThys | External demand return temperature hysteresis | Externe Anforderung – Rücklaufhysterese |  | needs_review | not_exposed |
@@ -628,15 +628,15 @@ The accompanying CSV includes internal keys, defaults, applicability, verificati
 | SP 13 | Betriebsart | Operating mode | Betriebsart |  | provisional | catalogue |
 | SP 14 | Entstoerung | Fault acknowledgement or reset | Entstörung |  | provisional | not_exposed |
 | SP 147 | Vollversion | Full version | Vollversion |  | needs_review | not_exposed |
-| SP 252 | Int. Lebenszeichen (s) | Internal heartbeat | Internes Lebenszeichen |  | needs_review | not_exposed |
+| SP 252 | Int. Lebenszeichen (s) | Heartbeat interval | Lebenszeichen – Intervall |  | needs_review | not_exposed |
 | SP 315 | Verdichter modulierend | Modulating compressor configuration | Modulierender Verdichter |  | provisional | catalogue |
 | SP 329 | TF22 Offset | TF22 offset | TF22 – Offset |  | needs_review | not_exposed |
 | SP 418 | Modem Init 24h | 24-hour modem initialisation | Modeminitialisierung 24 h |  | needs_review | not_exposed |
 | SP 428 | Erweiterungsmodul | Expansion module configuration | Erweiterungsmodul |  | provisional | catalogue |
 | SP 429 | AO1 invertiert | AO1 inverted | AO1 invertiert |  | needs_review | not_exposed |
 | SP 430 | AO2 invertiert | AO2 inverted | AO2 invertiert |  | needs_review | not_exposed |
-| SP 431 | FWP invertiert | Fresh water pump inverted | Frischwasserpumpe invertiert |  | needs_review | not_exposed |
-| SP 458 | KKM-Erweiterung | KKM extension | KKM-Erweiterung |  | needs_review | not_exposed |
+| SP 431 | FWP invertiert | FWP inverted | FWP invertiert |  | needs_review | not_exposed |
+| SP 458 | KKM-Erweiterung | NEO_KKM extension | NEO_KKM – Erweiterung |  | needs_review | not_exposed |
 | SP 461 | WWP invertiert | WWP inverted | WWP invertiert |  | needs_review | not_exposed |
 | SP 463 | KKM_Version | KKM version | KKM-Version |  | needs_review | not_exposed |
 

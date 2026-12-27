@@ -19,6 +19,9 @@ global.customElements={define:(name,Card)=>{
   const all=e=>e.tag==='article'?[e]:e.children.flatMap(all);
   const rows=()=>all(card.section);
   assert.equal(rows().length,575);
+  card.input.value='SP252';
+  card.input.oninput();
+  assert.equal(rows()[0].children[0].textContent,'Lebenszeichen – Intervall (SP252)');
   card.input.value='SP250';
   card.input.oninput();
   assert.equal(rows().length,1);

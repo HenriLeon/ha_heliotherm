@@ -10,7 +10,7 @@ Search by name or code, such as **Operating mode (SP13)**. Paths start at the ma
 
 Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise changes. Units are provisional. Only known steps and states are listed. A dash means information is unavailable.
 
-† 181 terms were derived from controller labels. Unresolved abbreviations are retained.
+† 181 terms are based on controller labels. Of these, 27 still need clarification of meaning or mapping (?).
 
 **Schedules › Mixer 2** may be hidden at the controller when the circuit is absent. Seven identical full-day slots per day are then unused defaults. No correction is required.
 
@@ -160,7 +160,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Screed drying heating days (SP184) † | Ausheizprog. Aufheiztage | Specialist | — | 1 … 10 | — |
 | Screed drying holding days (SP185) † | Ausheizprog. Haltetage | Specialist | — | 0 … 5 | — |
 | Screed drying cooling days (SP186) † | Ausheizprog. Absenktage | Specialist | — | 0 … 10 | — |
-| Screed drying heating circuit (SP187) † | Ausheizprog. HKR | Specialist | — | 0 … 3 | — |
+| Screed drying heating circuit (SP187) † (?) | Ausheizprog. HKR | Specialist | — | 0 … 3 | — |
 | Screed drying heating days 2 (SP268) † | Ausheizprog Aufheiztage2 | Specialist | — | 1 … 10 | — |
 | Screed drying delay days (SP324) † | Ausheizprog. Verz.-tage | Specialist | — | 0 … 250 | — |
 | Screed drying target hysteresis (SP325) † | Ausheizprog. Sollhys. | Specialist | — | 1 … 10 | — |
@@ -247,7 +247,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
-| Mixing circuit 1 minimum cooling return temperature (SP348) † | MKR1 Kuehlen RLT min. | Specialist | — | 5 … 25 | — |
+| Mixer circuit 1 – minimum return temperature in cooling mode (SP348) † | MKR1 Kuehlen RLT min. | Specialist | — | 5 … 25 | — |
 | Mixing circuit 1 cooling switching hysteresis (SP350) † | MKR1 Kuehlen Schalthys. | Specialist | — | 1 … 15 | — |
 | Mixing circuit 1 cooling offset (SP454) † | MKR1 KUE_Offset | Specialist | — | 0 … 10 | — |
 
@@ -295,7 +295,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
-| Mixing circuit 2 minimum cooling return temperature (SP352) † | MKR2 Kuehlen RLT min. | Specialist | — | 5 … 25 | — |
+| Mixer circuit 2 – minimum return temperature in cooling mode (SP352) † | MKR2 Kuehlen RLT min. | Specialist | — | 5 … 25 | — |
 | Mixing circuit 2 cooling switching hysteresis (SP354) † | MKR2 Kuehlen Schalthys. | Specialist | — | 1 … 15 | — |
 | Mixing circuit 2 cooling offset (SP456) † | MKR2 KUE_Offset | Specialist | — | 0 … 10 | — |
 
@@ -350,8 +350,8 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 |---|---|---|---|---|---|
 | Energy meter configuration (SP263) | Energiezaehler | Specialist | — | 0 … 3 | — |
 | Expansion module configuration (SP428) | Erweiterungsmodul | Specialist | — | 0 … 1 | — |
-| Inverter external speed setpoint (SP432) † | FU n-Soll_Extern | Specialist | — | 0 … 100 | — |
-| KKM extension (SP458) † | KKM-Erweiterung | Specialist | — | 0 … 1 | — |
+| External compressor speed setpoint (SP432) † | FU n-Soll_Extern | Specialist | — | 0 … 100 | — |
+| NEO_KKM extension (SP458) † (?) | KKM-Erweiterung | Specialist | — | 0 … 1 | — |
 
 ## System setup › Second stage · p. 50
 
@@ -361,7 +361,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Second stage heating circuit mode (SP53) † | 2.Stufe HKR Betriebsart | Specialist | — | 0 … 3 | — |
 | Second stage DHW mode (SP61) † | 2. Stufe WW Betriebsart | Specialist | — | 0 … 3 | — |
 | Second stage on frost demand (SP402) † | 2.Stufe bei Frostanforderung | Specialist | — | 0 … 1 | — |
-| Second stage during AHZP (SP403) † | 2.Stufe bei AHZP | Specialist | — | 0 … 1 | — |
+| Second stage during AH_ZP (SP403) † (?) | 2.Stufe bei AHZP | Specialist | — | 0 … 1 | — |
 | Second stage external demand mode (SP407) † | 2.Stufe EXT Betriebsart | Specialist | — | 0 … 3 | — |
 
 ## System data › I/O › Sensors · p. 51
@@ -371,10 +371,10 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Delayed outdoor temperature (MP1) | Temp. Aussen verzoegert | Specialist | °C | -20.0 … 40.0 | — |
 | Mixing circuit 1 return temperature (MP64) | MKR1_Temp. RLT | Specialist | °C | 0.0 … 70.0 | — |
 | Mixing circuit 2 return temperature (MP70) | MKR2_Temp. RLT | Specialist | °C | 0.0 … 70.0 | — |
-| Use BG1 (SP288) † | BG1 Verwenden | Specialist | — | 0 … 2 | — |
-| Use BG2 (SP289) † | BG2 Verwenden | Specialist | — | 0 … 1 | — |
-| Use BG3 (SP290) † | BG3 Verwenden | Specialist | — | 0 … 1 | — |
-| Use BG4 (SP291) † | BG4 Verwenden | Specialist | — | 0 … 1 | — |
+| Use BG1 (SP288) † (?) | BG1 Verwenden | Specialist | — | 0 … 2 | — |
+| Use BG2 (SP289) † (?) | BG2 Verwenden | Specialist | — | 0 … 1 | — |
+| Use BG3 (SP290) † (?) | BG3 Verwenden | Specialist | — | 0 … 1 | — |
+| Use BG4 (SP291) † (?) | BG4 Verwenden | Specialist | — | 0 … 1 | — |
 | Outdoor temperature delay (SP447) | AT Verzoegerungszeit (Min) | Specialist | min | 10 … 2880 | — |
 
 ## System data › I/O › Analog outputs › Compressor modulation · p. 52
@@ -402,7 +402,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
-| Fresh water pump inverted (SP431) † | FWP invertiert | Specialist | — | 0 … 1 | — |
+| FWP inverted (SP431) † (?) | FWP invertiert | Specialist | — | 0 … 1 | — |
 
 ## System data › I/O › Digital inputs · p. 52
 
@@ -475,7 +475,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 |---|---|---|---|---|---|
 | Domestic hot water priority pre-run time (SP38) | WW_Vorrang Vorlaufzeit (Sec) | Specialist | s | 0 … 10800 | — |
 | Domestic hot water priority overrun time (SP39) | WW_Vorrang Nachlaufzeit (Sec) | Specialist | s | 0 … 10800 | — |
-| BWP during utility lockout (SP300) † | BWP bei EVU-Sperre | Specialist | — | 0 … 1 | — |
+| DHW pump during utility lockout (SP300) † | BWP bei EVU-Sperre | Specialist | — | 0 … 1 | — |
 
 ## System data › I/O › Buffer pump · p. 54
 
@@ -484,11 +484,11 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Buffer charging pump status (MP23) | Pufferladepumpe | Specialist | — | 0 … 1 | — |
 | Buffer pump pre-run time (SP42) | PUP_Vorlaufzeit (Sec) | Specialist | s | 0 … 10800 | — |
 | Buffer pump overrun time (SP43) | PUP_Nachlaufzeit (Sec) | Specialist | s | 0 … 10800 | — |
-| PUP in cooling mode (SP265) † | PUP im Kuehlbetrieb | Specialist | — | 0 … 1 | — |
-| PUP during utility lockout (SP301) † | PUP bei EVU-Sperre | Specialist | — | 0 … 1 | — |
-| PUP pulse on time (SP433) † | PUP_Puls_ein (sec) | Specialist | — | 0 … 600 | — |
-| PUP pulse off time (SP434) † | PUP_Puls_aus (sec) | Specialist | — | 0 … 10800 | — |
-| PUP operating mode (SP435) † | PUP_Modus | Specialist | — | 0 … 2 | — |
+| Buffer charging pump in cooling mode (SP265) † | PUP im Kuehlbetrieb | Specialist | — | 0 … 1 | — |
+| Buffer charging pump during utility lockout (SP301) † | PUP bei EVU-Sperre | Specialist | — | 0 … 1 | — |
+| Buffer charging pump on time (SP433) † | PUP_Puls_ein (sec) | Specialist | — | 0 … 600 | — |
+| Buffer charging pump off time (SP434) † | PUP_Puls_aus (sec) | Specialist | — | 0 … 10800 | — |
+| Buffer charging pump mode (SP435) † | PUP_Modus | Specialist | — | 0 … 2 | — |
 
 ## System data › I/O › Circulation pump · p. 54
 
@@ -635,7 +635,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Second stage external demand delay (SP409) † | 2.Stufe EXT Zeitverz. (Sec) | Specialist | — | 0 … 36000 | — |
 | Second stage external demand switching hysteresis (SP410) † | 2.Stufe EXT Schalthysterese | Specialist | — | 1 … 10 | — |
 | Second stage external demand target differential (SP411) † | 2.Stufe EXT Solldifferenz | Specialist | — | 0 … 10 | — |
-| Second stage external demand total differential (SP412) † | 2.Stufe EXT Gesamtdifferenz | Specialist | — | — | — |
+| Second stage external demand total differential (SP412) † (?) | 2.Stufe EXT Gesamtdifferenz | Specialist | — | — | — |
 | Second stage external demand outdoor temperature hysteresis (SP413) † | 2.Stufe EXT AT Hysterese | Specialist | — | 1 … 10 | — |
 | Second stage external demand alternative mode outdoor temperature threshold (SP414) † | 2.Stufe EXT Alternativ Gw.AT | Specialist | — | -15 … 40 | — |
 
@@ -647,7 +647,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Second stage heating circuit delay (SP55) † | 2.Stufe HKR Zeitverz. (Sec) | Specialist | — | 0 … 36000 | — |
 | Second stage heating circuit switching hysteresis (SP56) † | 2.Stufe HKR Schalthysterese | Specialist | — | 1 … 10 | — |
 | Second stage heating circuit target differential (SP57) † | 2.Stufe HKR Solldifferenz | Specialist | — | 0 … 10 | — |
-| Second stage heating circuit total differential (SP58) † | 2.Stufe HKR Gesamtdifferenz | Specialist | — | — | — |
+| Second stage heating circuit total differential (SP58) † (?) | 2.Stufe HKR Gesamtdifferenz | Specialist | — | — | — |
 | Second stage heating circuit outdoor temperature hysteresis (SP59) † | 2.Stufe HKR AT Hysterese | Specialist | — | 1 … 10 | — |
 | Second stage heating circuit alternative mode outdoor temperature threshold (SP60) † | 2.Stufe HKR Alternativ Gw.AT | Specialist | — | -15 … 40 | — |
 
@@ -659,7 +659,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Second stage DHW delay (SP63) † | 2. Stufe WW Zeitverz. (Sec) | Specialist | — | 0 … 36000 | — |
 | Second stage DHW switching hysteresis (SP64) † | 2. Stufe WW Schalthysterese | Specialist | — | 1 … 10 | — |
 | Second stage DHW target differential (SP65) † | 2. Stufe WW Solldifferenz | Specialist | — | 0 … 10 | — |
-| Second stage DHW total differential (SP66) † | 2. Stufe WW Gesamtdifferenz | Specialist | — | — | — |
+| Second stage DHW total differential (SP66) † (?) | 2. Stufe WW Gesamtdifferenz | Specialist | — | — | — |
 | Second stage DHW outdoor temperature hysteresis (SP67) † | 2. Stufe WW AT Hysterese | Specialist | — | 1 … 10 | — |
 | Second stage DHW alternative mode outdoor temperature threshold (SP68) † | 2. Stufe WW Alternativ Gw.AT | Specialist | — | -15 … 40 | — |
 | Legionella protection mode (SP360) | Legionellenschutz | Specialist | — | 0 … 2 | — |
@@ -716,7 +716,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
 | Callback permission (SP2) † | Rueckruferlaubnis | Specialist | — | 0 … 1 | — |
-| Internal heartbeat (SP252) † | Int. Lebenszeichen (s) | Specialist | — | 300 … 610000 | — |
+| Heartbeat interval (SP252) † | Int. Lebenszeichen (s) | Specialist | — | 300 … 610000 | — |
 | 24-hour modem initialisation (SP418) † | Modem Init 24h | Specialist | — | 0 … 64 | — |
 
 ## Basic operation › Demand · provisional
@@ -745,7 +745,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
 | Heating circuit target temperature (MP57) | HKR_Sollwert | Unknown | °C | 5.0 … 55.0 | — |
-| Heating circuit target hysteresis uHGmin (SP256) † | HKR Soll_Hys_uHGmin | Unknown | — | -20 … -5 | — |
+| Heating circuit target hysteresis uHGmin (SP256) † (?) | HKR Soll_Hys_uHGmin | Unknown | — | -20 … -5 | — |
 | Heating offset (SP437) | HZ_Offset | Restricted | — | 0 … 10 | — |
 
 ## Heating circuit › Screed drying · provisional
@@ -791,10 +791,10 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
-| S_BSZ start time (SP395) † | S_BSZ Startzeit | Restricted | — | 120701 … 999000 | — |
-| S_BSZ since start time (SP396) † | S_BSZ seit Startzeit | Unknown | — | 0 … 999999 | — |
-| S_BSZ year 1 (SP397) † | S_BSZ Jahr1 | Unknown | — | 0 … 999999 | — |
-| S_BSZ year 2 (SP398) † | S_BSZ Jahr2 | Unknown | — | 0 … 999999 | — |
+| S_BSZ start time (SP395) † (?) | S_BSZ Startzeit | Restricted | — | 120701 … 999000 | — |
+| S_BSZ since start time (SP396) † (?) | S_BSZ seit Startzeit | Unknown | — | 0 … 999999 | — |
+| S_BSZ year 1 (SP397) † (?) | S_BSZ Jahr1 | Unknown | — | 0 … 999999 | — |
+| S_BSZ year 2 (SP398) † (?) | S_BSZ Jahr2 | Unknown | — | 0 … 999999 | — |
 
 ## Operating hours › Current runtimes · provisional
 
@@ -994,8 +994,8 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Speed slope (SP257) † | n_Steigung (ppm) | Unknown | — | 1 … 100 | — |
 | Compressor modulation control deviation for heating (SP335) | n Regelabweichung_HK(%) | Restricted | % | 0 … 100 | — |
 | Speed ramp (SP380) † | n_Rampe (ppm) | Unknown | — | 1 … 32000 | — |
-| External speed setpoint (SP452) † | n-Soll Extern | Restricted | — | 0 … 1 | — |
-| n1 lead time (SP457) † | n1 Vorlaufzeit | Unknown | — | 60 … 900 | — |
+| External speed setpoint (SP452) † (?) | n-Soll Extern | Restricted | — | 0 … 1 | — |
+| n1 lead time (SP457) † (?) | n1 Vorlaufzeit | Unknown | — | 60 … 900 | — |
 
 ## System data › Compressor › Status · provisional
 
@@ -1013,7 +1013,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
 | Cooling valve (encoding or scale unverified) (MP103) | Kuehlventil | Unknown | — | 0.0 … 100.0 | — |
-| Cooling SG target differential (SP349) † | KUE SG Solldiff(K) | Unknown | — | 0 … 20 | — |
+| Cooling SG target differential (SP349) † (?) | KUE SG Solldiff(K) | Unknown | — | 0 … 20 | — |
 | Cooling differential pressure setpoint (SP404) † | Soll p-diff bei Kuehlen | Unknown | — | 0.0 … 10.0 | — |
 | KUEVmax PID proportional gain (SP419) | KUEVmax PID_P | Unknown | — | 0 … 10000 | — |
 | KUEVmax PID integral time (SP420) | KUEVmax PID_I_Tn (sec) | Unknown | s | 0 … 30000 | — |
@@ -1042,10 +1042,10 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 |---|---|---|---|---|---|
 | Discharge gas target temperature (MP58) | Heissgassollwert | Unknown | °C | 0.0 … 130.0 | — |
 | Maximum differential pressure at stop (SP22) † | max_End_Differenzdruck | Restricted | — | 0 … 50 | — |
-| EXV offset at zero speed (SP309) † | EXV offset bei n_0% (%) | Restricted | — | -50 … 0 | — |
-| EXV offset 0 at speed n (SP310) † | EXV offset_0 bei n (%) | Restricted | — | 0 … 50 | — |
+| EXV offset at zero speed (SP309) † (?) | EXV offset bei n_0% (%) | Restricted | — | -50 … 0 | — |
+| EXV offset 0 at speed n (SP310) † (?) | EXV offset_0 bei n (%) | Restricted | — | 0 … 50 | — |
 | Maximum differential pressure at start (SP344) † | max_Start_Differenzdruck | Restricted | — | 1 … 40 | — |
-| EXV 100% fault (SP376) † | EXV Fehler 100% (min) | Restricted | — | 0 … 100 | — |
+| EXV 100% fault (SP376) † (?) | EXV Fehler 100% (min) | Restricted | — | 0 … 100 | — |
 
 ## System data › Defrost · provisional
 
@@ -1063,7 +1063,7 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Defrost differential at −15 °C, lower limit (SP197) † | Abtaudiff.bei -15C (uGw) | Unknown | — | 1 … 15 | — |
 | Defrost differential at 7 °C, upper limit (SP198) † | Abtaudiff.bei  7C (oGw) | Unknown | — | 5 … 20 | — |
 | Defrost initiation (SP255) † | Abtaueinleitung | Restricted | — | 0 … 1 | — |
-| Defrost return/flow differential limit for BWP (SP302) † | Abtau RL_VLdT_GW_BWP | Unknown | — | 1.0 … 20.0 | — |
+| Defrost return/flow differential limit for BWP (SP302) † (?) | Abtau RL_VLdT_GW_BWP | Unknown | — | 1.0 … 20.0 | — |
 | Minimum defrost enable delay (SP326) | Mindest-Abtaufreigabeverz.(Min | Restricted | min | 1 … 45 | — |
 | Compressor start delay during defrost (SP337) † | Verd.Abtau Einschaltvz.(Sec) | Unknown | — | 0 … 10800 | — |
 | Defrost minimum DHW return temperature (SP382) † | Abtau RLTmin_WW | Unknown | — | 10 … 30 | — |
@@ -1082,10 +1082,10 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | ModStatus (encoding unknown) (MP40) | ModStatus | Unknown | — | 0 … 7 | — |
 | DIP switch state (encoding unknown) (MP42) | DIP_SW | Unknown | — | 0 … 255 | — |
 | KKM flag (meaning unknown) (MP111) | KKM_flg | Unknown | — | 0 … 32768 | — |
-| TBF bit (SP1) † | TBF_BIT | Restricted | — | 0 … 1 | — |
+| TBF bit (SP1) † (?) | TBF_BIT | Restricted | — | 0 … 1 | — |
 | Initialisation command (SP8) | Initialisieren | Restricted | — | 0 … 1 | — |
 | Firmware identifier (SP9) | 3.1.5 | Unknown | — | — | — |
-| Controller field F (SP151) † | F | Unknown | — | — | — |
+| Controller field F (SP151) † (?) | F | Unknown | — | — | — |
 | KKM version (SP463) | KKM_Version | Unknown | — | — | — |
 
 ## System data › Differences · provisional
@@ -1102,9 +1102,9 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
 | Analog output 3 DHW (scale unverified) (MP112) | AO3 WW | Unknown | — | 0 … 100 | — |
-| External demand – VNG (SP141) † | Externe Anforderung VNG | Unknown | — | 0 … 1 | — |
+| External demand – VNG (SP141) † (?) | Externe Anforderung VNG | Unknown | — | 0 … 1 | — |
 | Fan delay (SP338) † | Luefterverz.(sec) | Unknown | — | 0 … 90 | — |
-| WWP inverted (SP461) † | WWP invertiert | Restricted | — | 0 … 1 | — |
+| WWP inverted (SP461) † (?) | WWP invertiert | Restricted | — | 0 … 1 | — |
 
 ## Temperatures › Other sensors · provisional
 
