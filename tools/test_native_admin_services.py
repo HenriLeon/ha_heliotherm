@@ -23,7 +23,7 @@ stub('homeassistant.config_entries', ConfigEntryState=types.SimpleNamespace(LOAD
 stub('homeassistant.core', SupportsResponse=types.SimpleNamespace(OPTIONAL='optional', ONLY='only'), callback=lambda f:f)
 stub('homeassistant.exceptions', HomeAssistantError=HAError, ServiceValidationError=ValidationError)
 stub('_heliotherm_polling_test.const', DOMAIN='ha_heliotherm', CONF_PROTOCOL='protocol', PROTOCOL_NATIVE='native_tcp')
-from _heliotherm_polling_test.services import async_setup_services, PROVISION, STATUS, REVIEW, SUPERVISED, SNAPSHOT, HEALTH
+from _heliotherm_polling_test.services import async_setup_services, PROVISION, STATUS, REVIEW, SUPERVISED, SNAPSHOT, HEALTH, SCHEDULE
 
 class ServicesTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -48,18 +48,29 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
 
     async def call(self, service, *, user='admin', data=None, response=True):
         handler,opts=self.handlers[service]
-        if data is None:data={'config_entry_id':'entry', **({'confirmation':True} if service not in (STATUS,SNAPSHOT,HEALTH) else {})}
+        if data is None:data={'config_entry_id':'entry', **({'confirmation':True} if service not in (STATUS,SNAPSHOT,HEALTH, SCHEDULE) else {})}
         data=opts['schema'](data)
         return await handler(types.SimpleNamespace(data=data,context=types.SimpleNamespace(user_id=user),return_response=response))
 
+    async def test_schedule_scope(self):
+        from unittest.mock import AsyncMock
+        with patch('_heliotherm_polling_test.services.native_schedules.snapshot', new_callable=AsyncMock) as read:
+            read.return_value = {'programs': []}
+            self.assertEqual(await self.call(SCHEDULE), {'programs': []})
+            read.assert_awaited_once_with(self.hub, None)
+            for value in (True, -1, 16, '0', None, 1.5):
+                with self.assertRaises(Invalid):
+                    await self.call(SCHEDULE, data={'config_entry_id':'entry', 'program':value})
+            self.assertFalse(self.path.exists())
+
     def test_registered_actions_and_response_modes(self):
-        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH})
+        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH, SCHEDULE})
         self.assertEqual(self.handlers[PROVISION][1]['supports_response'],'optional')
-        for action in (STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH):self.assertEqual(self.handlers[action][1]['supports_response'],'only')
+        for action in (STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH, SCHEDULE):self.assertEqual(self.handlers[action][1]['supports_response'],'only')
 
     async def test_admin_only_every_action(self):
         for actor in (None,'member','inactive','unknown'):
-            for action in (PROVISION,STATUS,REVIEW,SNAPSHOT,HEALTH):
+            for action in (PROVISION,STATUS,REVIEW,SNAPSHOT,HEALTH, SCHEDULE):
                 with self.subTest(actor=actor,action=action),self.assertRaises(ValidationError):await self.call(action,user=actor)
         self.assertFalse(self.path.exists())
 

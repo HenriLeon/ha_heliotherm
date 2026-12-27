@@ -306,6 +306,9 @@ class HaHeliothermNativeHub:
         """Stop scheduling and wait for the worker before a normal reload."""
         self._closed = True
         self._stop_timer()
+        schedule = getattr(self, "_schedule_task", None)
+        if schedule is not None:
+            await asyncio.shield(asyncio.gather(schedule, return_exceptions=True))
         if self._active_task is not None:
             await asyncio.shield(self._active_task)
         if self.write_runtime is not None:

@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMANDS = (
     ("test_native_polling.py",),
     ("test_native_hub.py",),
+    ("test_native_schedules.py",),
     ("test_native_background.py",),
     ("test_native_efficiency.py",),
     ("test_parameter_reference.py",),

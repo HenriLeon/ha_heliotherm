@@ -319,6 +319,14 @@
         }
       }
     },
+    "native_schedule_snapshot": {
+      "name": "Read weekly schedules",
+      "description": "Leave the index blank to list programmes or select an index to read one week. Administrators only.",
+      "fields": {
+        "config_entry_id": {"name": "Configuration entry ID"},
+        "program": {"name": "Programme index"}
+      }
+    },
     "native_operational_review": {
       "name": "Native operational review",
       "description": "Read polling, journal and request statistics without new controller communication. Administrator only.",

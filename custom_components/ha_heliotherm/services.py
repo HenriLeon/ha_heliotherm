@@ -1,4 +1,5 @@
-"""Administrator-only journal actions. No native controller I/O in this module."""
+"""Administrator-only actions, including on-demand schedule reads."""
+from . import native_schedules
 import re
 import sqlite3
 import math
@@ -19,6 +20,7 @@ REVIEW = 'review_native_reconciliation'
 SUPERVISED = 'supervised_sp69_test'
 SNAPSHOT = 'native_configuration_snapshot'
 HEALTH = 'native_operational_review'
+SCHEDULE = 'native_schedule_snapshot'
 # Explicit review scope: no credentials, raw frames, identifiers or arbitrary addresses.
 REVIEW_NUMBERS = frozenset((69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 347))
 # Explicit additional review addresses, not a claim of specialist access level.
@@ -55,6 +57,15 @@ def _supervised(data):
     _confirmed({k:v for k,v in data.items() if k != 'direction'})
     if type(data['direction']) is not str or data['direction'] not in ('increase','restore'):
         raise vol.Invalid('Invalid test direction')
+    return data
+
+
+def _schedule(data):
+    if not isinstance(data, dict):
+        raise vol.Invalid('Expected action fields')
+    _status({k:v for k,v in data.items() if k != 'program'})
+    if 'program' in data and (type(data['program']) is not int or not 0 <= data['program'] < 16):
+        raise vol.Invalid('Expected program index 0–15')
     return data
 
 
@@ -181,6 +192,21 @@ def async_setup_services(hass):
                 'observed': None if result.observed is None else str(result.observed),
                 'reason': result.reason}
 
+    async def schedule(call):
+        runtime = await resolve(call, confirmation=True)
+        key = call.data['config_entry_id']
+        entry = hass.config_entries.async_get_entry(key)
+        hub = hass.data[DOMAIN][entry.data['name']]['hub']
+        try:
+            result = await native_schedules.snapshot(hub, call.data.get('program'))
+        except Exception:
+            raise HomeAssistantError('Schedule unavailable, busy or unsupported. No automatic retry.') from None
+        if _runtime(hass, key) is not runtime:
+            raise ServiceValidationError('Runtime changed during schedule read')
+        return result
+
+    hass.services.async_register(DOMAIN, SCHEDULE, schedule, schema=vol.Schema(_schedule),
+                                 supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, HEALTH, health, schema=STATUS_SCHEMA,
                                  supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, SNAPSHOT, snapshot, schema=STATUS_SCHEMA,

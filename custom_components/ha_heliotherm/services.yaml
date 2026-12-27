@@ -49,6 +49,21 @@ native_configuration_snapshot:
       selector:
         text:
 
+native_schedule_snapshot:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
+    program:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 15
+          step: 1
+          mode: box
+
 native_operational_review:
   fields:
     config_entry_id:

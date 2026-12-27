@@ -319,6 +319,14 @@
         }
       }
     },
+    "native_schedule_snapshot": {
+      "name": "Zeitprogramme auslesen",
+      "description": "Ohne Index alle Programme auflisten. Mit Index eine Woche auslesen. Nur für Administratoren.",
+      "fields": {
+        "config_entry_id": {"name": "Konfigurationseintrag"},
+        "program": {"name": "Programmindex"}
+      }
+    },
     "native_operational_review": {
       "name": "Native Betriebsübersicht",
       "description": "Nur lesende Betriebsdiagnose.",
