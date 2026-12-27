@@ -188,8 +188,19 @@ class WeeklyView {
     }catch{if(job===this.job)this.outcome='uncertain'}
     finally{if(job===this.job){this.job=null;this.draw()}}
   }
+  unusedDefaults(item){
+    return this.selected?.index===4 && this.selected.name==='Mischer 2' &&
+      item.scheduleOnly && item.blocked==='layout' && !item.token &&
+      item.days.length===7 && item.days.every(d=>d.slots.length===7 &&
+        d.slots.every(s=>s.a===0 && s.b===1440 && s.state===0));
+  }
   weeklyPanel(panel,add,button,t,state){
     const index=this.selected.index,item=this.cache.get(index);
+    if(this.unusedDefaults(item)){
+      add(panel,'p',t('Mischer 2 · Der Regler meldet sieben identische Standardzeiten pro Tag. Ohne aktiven Mischkreis ist keine Korrektur erforderlich. Es gibt keinen Schaltpunkt für eine Vorschau.',
+        'Mixer 2 · The controller reports seven identical default periods per day. No correction is needed for an unused circuit. There is no switching time to preview.'));
+      return;
+    }
     if(item.scheduleOnly) add(panel,'p',t(
       'Nur Zeitprogramm · Mischer 2 ist nicht als aktiv bestätigt. Die Änderung bleibt gespeichert und kann bei späterer Aktivierung wirken.',
       'Schedule only · Mixer 2 is not confirmed active. Saved changes may take effect if the circuit is activated later.'));
@@ -334,7 +345,7 @@ class WeeklyView {
     if(p.index===1 && p.name==='Zirkulationspumpe') this.editPanel(panel,add,button,t);
     else this.weeklyPanel(panel,add,button,t,state);
     button(actions,this.raw?t('Übersicht','Overview'):t('Alle Einträge','All entries'),()=>{this.raw=!this.raw;this.draw()});
-    if(days.some(d=>d.overlap)) add(panel,'p',t('Überlappende Einträge. Die wirksame Schaltung ist unklar.','Overlapping entries. The effective schedule is uncertain.'),'provisional');
+    if(days.some(d=>d.overlap) && !this.unusedDefaults(this.cache.get(p.index))) add(panel,'p',t('Überlappende Einträge. Die wirksame Schaltung ist unklar.','Overlapping entries. The effective schedule is uncertain.'),'provisional');
     for(const {day,slots,overlap} of days){
       const row=add(panel,'div',null,'zpday');
       add(row,'strong',zpDays[l][day]);

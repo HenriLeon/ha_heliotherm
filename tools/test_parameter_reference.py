@@ -32,6 +32,19 @@ class ReferenceTests(unittest.TestCase):
         for address in ('SP 8', 'SP 14', 'SP 286'):
             self.assertEqual(self.by_address[address]['entity_availability'], 'not_exposed')
 
+    def test_menu_guides(self):
+        from menu_reference import render_guides
+        import re
+        guides = render_guides(self.rows, CATALOGUE, str)
+        for name, text in guides.items():
+            codes = re.findall(r'^\| .*?\(([MS]P\d+)\)(?: †)? \|', text, re.M)
+            self.assertCountEqual(codes, [r['address'].replace(' ', '') for r in self.rows])
+            self.assertNotIn('(SP415)', text)
+            self.assertIn('Party M1 – VL_T min (SP250)' if 'DE' in name else
+                          'Mixing circuit 1 party minimum flow temperature (SP250)', text)
+            self.assertIn('1 = Ja' if 'DE' in name else '1 = Yes', text)
+        self.assertTrue(all(r['translation_status']=='present' for r in self.rows))
+
     def test_translation_gaps(self):
         for row in self.rows:
             self.assertEqual(row['translation_status'], 'present' if row['description_en'] and row['description_de'] else 'needs_review')

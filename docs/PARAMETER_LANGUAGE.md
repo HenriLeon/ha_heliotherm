@@ -1,5 +1,17 @@
 # Parameternamen / Parameter names
 
+[Menüreferenz · Deutsch](PARAMETER_DE.md) · [Menu reference · English](PARAMETER_EN.md)
+
+Die beiden Verzeichnisse enthalten jeweils 575 öffentliche Parameter. Das Zeichen †
+kennzeichnet aus Reglertexten abgeleitete Begriffe. Die Wochenansicht zeigt für
+einen ungenutzten Mischer 2 mit sieben identischen ganztägigen NORMAL-Einträgen
+pro Tag einen Hinweis auf Standardwerte. Der Mischkreis bleibt unverändert.
+
+Each guide lists 575 public parameters. A dagger (†) marks labels derived from
+controller text. When the unused second mixer reports seven identical full-day
+NORMAL entries on every day, the week view identifies the unused defaults.
+No circuit activation or schedule adjustment is needed.
+
 ## Deutsch
 
 Unter **Einstellungen → Geräte & Dienste → HaHeliotherm → Konfigurieren**

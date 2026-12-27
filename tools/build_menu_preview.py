@@ -1,4 +1,4 @@
-"""Build a standalone preview and an optional read-only Lovelace card."""
+"""Build a standalone preview and the Lovelace card with schedule controls."""
 import csv
 import json
 from pathlib import Path
@@ -6,36 +6,34 @@ import runpy
 from menu_index import load_routes
 
 ROOT = Path(__file__).resolve().parents[1]
-TERMS = runpy.run_path(str(ROOT / "custom_components/ha_heliotherm/native_terms.py"))["GERMAN_MENU"]
-TERMS.update({49: "Einschaltverz.", 50: "Nachl. Zeit", 51: "Schaltuhr",
-              69: "Raum soll (HKR)", 76: "Heizgrenze", 80: "RL Soll 18 °C",
-              81: "RL Soll 0 °C", 82: "RL Soll −15 °C", 84: "Hys. Norm",
-              86: "Hys. Min", 347: "WW Max", 339: "GW 2. Stufe"})
+term = runpy.run_path(str(ROOT / "custom_components/ha_heliotherm/native_terms.py"))["term"]
 
 
-def catalogue():
+def catalogue(rows=None):
+    if rows is None:
+        with (ROOT / "docs/PARAMETERS.csv").open(encoding="utf-8-sig") as f:
+            return catalogue(csv.DictReader(f))
     result = []
     index = load_routes()
-    with (ROOT / "docs/PARAMETERS.csv").open(encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            kind, number = row["address"].split()
-            sp = int(number) if kind == "SP" else None
-            path, page = index.pop(kind + number)
-            specialist = bool(page and (49 <= page <= 58 or page == 60
-                              or any(part in path[0] for part in
-                                     ("Parameter", "Ausheizen", "FW System", "Param. Solar"))
-                              or sp in (78, 207, 230)))
-            fallback = row["controller_name"]
-            result.append(dict(
-                code=kind + number,
-                names=[TERMS.get(sp) or row["description_de"] or fallback,
-                       row["description_en"] or fallback],
-                path=path, page=page, raw=fallback, specialist=specialist,
-                restricted=not specialist and row["future_access_proposed"] in ("restricted", "technician")
-                and sp not in (13, 49, 50, 51, 69, 71, 72, 76, 80, 81, 82, 83, 85,
-                               200, 202, 203, 249, 250),
-                exposed=row["entity_availability"] != "not_exposed",
-                review=row["translation_status"] != "present" and sp not in TERMS))
+    for row in rows:
+        kind, number = row["address"].split()
+        sp = int(number) if kind == "SP" else None
+        path, page = index.pop(kind + number)
+        specialist = bool(page and (49 <= page <= 58 or page == 60
+                          or any(part in path[0] for part in
+                                 ("Parameter", "Ausheizen", "FW System", "Param. Solar"))
+                          or sp in (78, 207, 230)))
+        fallback = row["controller_name"]
+        result.append(dict(
+            code=kind + number,
+            names=[term(kind, int(number), row["description_en"], row["description_de"], lang)
+                   for lang in ("de", "en")],
+            path=path, page=page, raw=fallback, specialist=specialist,
+            restricted=not specialist and row["future_access_proposed"] in ("restricted", "technician")
+            and sp not in (13, 49, 50, 51, 69, 71, 72, 76, 80, 81, 82, 83, 85,
+                           200, 202, 203, 249, 250),
+            exposed=row["entity_availability"] != "not_exposed",
+            review=row["translation_source"] == "controller_label"))
     if index or len(result) != 575 or len({r["code"] for r in result}) != len(result):
         raise ValueError("Check catalogue coverage")
     return result

@@ -4079,8 +4079,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "TBF-Bit",
+      "description_en": "TBF bit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -4097,7 +4097,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4114,8 +4115,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Rückruferlaubnis",
+      "description_en": "Callback permission",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -4132,7 +4133,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4149,8 +4151,8 @@
         "US": "1"
       },
       "known_in_htheatpump": true,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Liegenschaft",
+      "description_en": "Site identifier",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -4167,7 +4169,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4663,8 +4666,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – maximale Heißgas-Sollwertdifferenz",
+      "description_en": "EXV maximum discharge gas target difference",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -4681,7 +4684,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4698,8 +4702,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – minimale Heißgas-Sollwertdifferenz",
+      "description_en": "EXV minimum discharge gas target difference",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -4716,7 +4720,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4733,8 +4738,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – maximale Kondensationstemperatur",
+      "description_en": "EXV maximum condensing temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -4751,7 +4756,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4768,8 +4774,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – minimale Kondensationstemperatur",
+      "description_en": "EXV minimum condensing temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -4786,7 +4792,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4908,8 +4915,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Maximaler Enddifferenzdruck",
+      "description_en": "Maximum differential pressure at stop",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -4926,7 +4933,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4943,8 +4951,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – PID-Regler Minimum",
+      "description_en": "EXV minimum PID output",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -4961,7 +4969,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -4978,8 +4987,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – Einspritzzeit",
+      "description_en": "EXV injection time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -4996,7 +5005,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -5013,8 +5023,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Betriebsstundenzähler – Messung seit",
+      "description_en": "Operating hours recorded since",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -5031,7 +5041,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -5048,8 +5059,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – Vorregelzeit",
+      "description_en": "EXV pre-control duration",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -5066,7 +5077,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -5083,8 +5095,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – Vorregelwert",
+      "description_en": "EXV pre-control value",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -5101,7 +5113,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -5962,8 +5975,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe bei Störung",
+      "description_en": "Second stage during a fault",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -5980,7 +5993,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -5997,8 +6011,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe HKR – Betriebsart",
+      "description_en": "Second stage heating circuit mode",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6015,7 +6029,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6032,8 +6047,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe HKR – Außentemperaturgrenze Parallelbetrieb",
+      "description_en": "Second stage heating circuit parallel mode outdoor temperature threshold",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6050,7 +6065,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6067,8 +6083,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe HKR – Verzögerung",
+      "description_en": "Second stage heating circuit delay",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6085,7 +6101,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6102,8 +6119,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe HKR – Schalthysterese",
+      "description_en": "Second stage heating circuit switching hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6120,7 +6137,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6137,8 +6155,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe HKR – Solldifferenz",
+      "description_en": "Second stage heating circuit target differential",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6155,7 +6173,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6172,8 +6191,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe HKR – Gesamtdifferenz",
+      "description_en": "Second stage heating circuit total differential",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6190,7 +6209,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6207,8 +6227,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe HKR – Außentemperatur-Hysterese",
+      "description_en": "Second stage heating circuit outdoor temperature hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6225,7 +6245,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6242,8 +6263,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe HKR – Außentemperaturgrenze Alternativbetrieb",
+      "description_en": "Second stage heating circuit alternative mode outdoor temperature threshold",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6260,7 +6281,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6277,8 +6299,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe WW – Betriebsart",
+      "description_en": "Second stage DHW mode",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6295,7 +6317,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6312,8 +6335,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe WW – Außentemperaturgrenze Parallelbetrieb",
+      "description_en": "Second stage DHW parallel mode outdoor temperature threshold",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6330,7 +6353,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6347,8 +6371,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe WW – Verzögerung",
+      "description_en": "Second stage DHW delay",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6365,7 +6389,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6382,8 +6407,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe WW – Schalthysterese",
+      "description_en": "Second stage DHW switching hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6400,7 +6425,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6417,8 +6443,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe WW – Solldifferenz",
+      "description_en": "Second stage DHW target differential",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6435,7 +6461,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6452,8 +6479,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe WW – Gesamtdifferenz",
+      "description_en": "Second stage DHW total differential",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6470,7 +6497,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6487,8 +6515,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe WW – Außentemperatur-Hysterese",
+      "description_en": "Second stage DHW outdoor temperature hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6505,7 +6533,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6522,8 +6551,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe WW – Außentemperaturgrenze Alternativbetrieb",
+      "description_en": "Second stage DHW alternative mode outdoor temperature threshold",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -6540,7 +6569,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -6592,8 +6622,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "WW Enthitzung – Heißgastemperatur-Grenzwert",
+      "description_en": "DHW desuperheating discharge gas temperature limit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "dhw",
@@ -6610,7 +6640,8 @@
       "confirmation_required": true,
       "category_proposed": "dhw",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -7222,8 +7253,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Frischwasserstation – Vorregelwert",
+      "description_en": "Fresh water station pre-control value",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "fresh_water_station",
@@ -7240,7 +7271,8 @@
       "confirmation_required": true,
       "category_proposed": "fresh_water",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -7362,8 +7394,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Frischwasserstation – Minimum",
+      "description_en": "Fresh water station minimum",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "fresh_water_station",
@@ -7380,7 +7412,8 @@
       "confirmation_required": true,
       "category_proposed": "fresh_water",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -7397,8 +7430,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Frischwasserstation – Maximum",
+      "description_en": "Fresh water station maximum",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "fresh_water_station",
@@ -7415,7 +7448,8 @@
       "confirmation_required": true,
       "category_proposed": "fresh_water",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -9077,8 +9111,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externe Anforderung – VNG",
+      "description_en": "External demand – VNG",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "external_demand",
@@ -9095,7 +9129,8 @@
       "confirmation_required": true,
       "category_proposed": "external",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -9217,8 +9252,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtaugrenze – Differenz Lufteintritt/Verdampfung",
+      "description_en": "Defrost threshold for air inlet and evaporation temperature difference",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -9235,7 +9270,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -9287,8 +9323,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Vollversion",
+      "description_en": "Full version",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -9305,7 +9341,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -9427,8 +9464,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Reglerfeld F",
+      "description_en": "Controller field F",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -9445,7 +9482,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -9462,8 +9500,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – minimale Kollektortemperatur",
+      "description_en": "Solar minimum collector temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -9480,7 +9518,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10331,8 +10370,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe – Betriebsstunden Warmwasser",
+      "description_en": "Second stage DHW operating hours",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -10349,7 +10388,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10366,8 +10406,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe – Betriebsstunden Heizkreis",
+      "description_en": "Second stage heating circuit operating hours",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -10384,7 +10424,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10401,8 +10442,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe – Betriebsstunden gesamt",
+      "description_en": "Second stage total operating hours",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -10419,7 +10460,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10436,8 +10478,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe – aktuelle Laufzeit",
+      "description_en": "Second stage current runtime",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -10454,7 +10496,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10471,8 +10514,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe – Schaltungen",
+      "description_en": "Second stage switching count",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -10489,7 +10532,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10506,8 +10550,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Rücklaufstarttemperatur",
+      "description_en": "Screed drying initial return temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -10524,7 +10568,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10541,8 +10586,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Rücklaufzieltemperatur",
+      "description_en": "Screed drying target return temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -10559,7 +10604,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10576,8 +10622,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Rücklaufendtemperatur",
+      "description_en": "Screed drying final return temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -10594,7 +10640,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10611,8 +10658,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Aufheiztage",
+      "description_en": "Screed drying heating days",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -10629,7 +10676,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10646,8 +10694,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Haltetage",
+      "description_en": "Screed drying holding days",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -10664,7 +10712,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10681,8 +10730,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Absenktage",
+      "description_en": "Screed drying cooling days",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -10699,7 +10748,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10716,8 +10766,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Heizkreis",
+      "description_en": "Screed drying heating circuit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -10734,7 +10784,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -10998,8 +11049,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – minimale Rücklauftemperatur",
+      "description_en": "Defrost minimum return temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -11016,7 +11067,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -11033,8 +11085,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – Rücklauftemperatur-Hysterese",
+      "description_en": "Defrost return temperature hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -11051,7 +11103,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -11068,8 +11121,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtaudifferenz bei −15 °C – unterer Grenzwert",
+      "description_en": "Defrost differential at −15 °C, lower limit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -11086,7 +11139,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -11103,8 +11157,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtaudifferenz bei 7 °C – oberer Grenzwert",
+      "description_en": "Defrost differential at 7 °C, upper limit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -11121,7 +11175,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -12415,8 +12470,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Verdichter – Ölsumpftemperatur-Grenzwert",
+      "description_en": "Compressor oil sump temperature limit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "compressor",
@@ -12433,7 +12488,8 @@
       "confirmation_required": true,
       "category_proposed": "compressor",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13014,8 +13070,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Internes Lebenszeichen",
+      "description_en": "Internal heartbeat",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -13032,7 +13088,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13049,8 +13106,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externe Pumpe – aktuelle Laufzeit",
+      "description_en": "External pump current runtime",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -13067,7 +13124,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13084,8 +13142,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externe Pumpe – Schaltungen",
+      "description_en": "External pump switching count",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -13102,7 +13160,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13119,8 +13178,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtaueinleitung",
+      "description_en": "Defrost initiation",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -13137,7 +13196,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13154,8 +13214,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Heizkreis – Sollhysterese uHGmin",
+      "description_en": "Heating circuit target hysteresis uHGmin",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -13172,7 +13232,8 @@
       "confirmation_required": true,
       "category_proposed": "heating",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13189,8 +13250,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Drehzahl – Steigung",
+      "description_en": "Speed slope",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "compressor",
@@ -13207,7 +13268,8 @@
       "confirmation_required": true,
       "category_proposed": "compressor",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13478,8 +13540,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "PUP im Kühlbetrieb",
+      "description_en": "PUP in cooling mode",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "buffer",
@@ -13496,7 +13558,8 @@
       "confirmation_required": true,
       "category_proposed": "buffer",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13513,8 +13576,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Kühlen – Schalthysterese",
+      "description_en": "Cooling switching hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "cooling",
@@ -13531,7 +13594,8 @@
       "confirmation_required": true,
       "category_proposed": "cooling",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13583,8 +13647,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Aufheiztage 2",
+      "description_en": "Screed drying heating days 2",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -13601,7 +13665,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13618,8 +13683,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Aufheizzähler",
+      "description_en": "Screed drying heating counter",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -13636,7 +13701,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13731,8 +13797,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – maximale Kollektortemperatur",
+      "description_en": "Solar maximum collector temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -13749,7 +13815,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13766,8 +13833,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Hysterese der maximalen Kollektortemperatur",
+      "description_en": "Solar maximum collector temperature hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -13784,7 +13851,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13801,8 +13869,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Normalhysterese",
+      "description_en": "Solar normal hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -13819,7 +13887,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13836,8 +13905,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Impulsdauer EIN",
+      "description_en": "Solar pulse on time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -13854,7 +13923,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -13871,8 +13941,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Impulsdauer AUS",
+      "description_en": "Solar pulse off time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -13889,7 +13959,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14122,8 +14193,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Grenzwert Pufferspeicher",
+      "description_en": "Solar buffer tank limit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -14140,7 +14211,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14157,8 +14229,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Grenzwert Warmwasser",
+      "description_en": "Solar DHW limit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -14175,7 +14247,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14192,8 +14265,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solaranforderung",
+      "description_en": "Solar demand",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -14210,7 +14283,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14262,8 +14336,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externe Pumpe – Betriebsstunden",
+      "description_en": "External pump operating hours",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -14280,7 +14354,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14297,8 +14372,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "BG1 verwenden",
+      "description_en": "Use BG1",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "room_control",
@@ -14315,7 +14390,8 @@
       "confirmation_required": true,
       "category_proposed": "room_control",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14332,8 +14408,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "BG2 verwenden",
+      "description_en": "Use BG2",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "room_control",
@@ -14350,7 +14426,8 @@
       "confirmation_required": true,
       "category_proposed": "room_control",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14367,8 +14444,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "BG3 verwenden",
+      "description_en": "Use BG3",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "room_control",
@@ -14385,7 +14462,8 @@
       "confirmation_required": true,
       "category_proposed": "room_control",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14402,8 +14480,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "BG4 verwenden",
+      "description_en": "Use BG4",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "room_control",
@@ -14420,7 +14498,8 @@
       "confirmation_required": true,
       "category_proposed": "room_control",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14437,8 +14516,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Verdichter – Ölsumpf-Temperaturdifferenz",
+      "description_en": "Compressor oil sump temperature difference",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "compressor",
@@ -14455,7 +14534,8 @@
       "confirmation_required": true,
       "category_proposed": "compressor",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14507,8 +14587,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Heizkreispumpe bei EVU-Sperre",
+      "description_en": "Heating circuit pump during utility lockout",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -14525,7 +14605,8 @@
       "confirmation_required": true,
       "category_proposed": "heating",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14542,8 +14623,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Heizkreispumpe abhängig von WW-Anforderung",
+      "description_en": "Heating circuit pump linked to DHW demand",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -14560,7 +14641,8 @@
       "confirmation_required": true,
       "category_proposed": "heating",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14577,8 +14659,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreispumpe 1 bei EVU-Sperre",
+      "description_en": "Mixing circuit pump 1 during utility lockout",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -14595,7 +14677,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14612,8 +14695,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreispumpe 1 abhängig von WW-Anforderung",
+      "description_en": "Mixing circuit pump 1 linked to DHW demand",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -14630,7 +14713,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14647,8 +14731,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreispumpe 2 bei EVU-Sperre",
+      "description_en": "Mixing circuit pump 2 during utility lockout",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -14665,7 +14749,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14682,8 +14767,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreispumpe 2 abhängig von WW-Anforderung",
+      "description_en": "Mixing circuit pump 2 linked to DHW demand",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -14700,7 +14785,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14717,8 +14803,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "BWP bei EVU-Sperre",
+      "description_en": "BWP during utility lockout",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "dhw",
@@ -14735,7 +14821,8 @@
       "confirmation_required": true,
       "category_proposed": "dhw",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14752,8 +14839,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "PUP bei EVU-Sperre",
+      "description_en": "PUP during utility lockout",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "buffer",
@@ -14770,7 +14857,8 @@
       "confirmation_required": true,
       "category_proposed": "buffer",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14787,8 +14875,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – Grenzwert Rücklauf/Vorlauf-Differenz BWP",
+      "description_en": "Defrost return/flow differential limit for BWP",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -14805,7 +14893,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14822,8 +14911,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externe Pumpe bei EVU-Sperre",
+      "description_en": "External pump during utility lockout",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "external_demand",
@@ -14840,7 +14929,8 @@
       "confirmation_required": true,
       "category_proposed": "external",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14927,8 +15017,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externe Anforderung – Verzögerung",
+      "description_en": "External demand delay",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "external_demand",
@@ -14945,7 +15035,8 @@
       "confirmation_required": true,
       "category_proposed": "external",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14962,8 +15053,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Sauggas – Grenzwert Kühlen",
+      "description_en": "Cooling suction gas limit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -14980,7 +15071,8 @@
       "confirmation_required": true,
       "category_proposed": "protection",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -14997,8 +15089,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "NDT – Grenzwert Kühlen",
+      "description_en": "Cooling NDT limit",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -15015,7 +15107,8 @@
       "confirmation_required": true,
       "category_proposed": "protection",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15032,8 +15125,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – Offset bei Drehzahl 0 %",
+      "description_en": "EXV offset at zero speed",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -15050,7 +15143,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15067,8 +15161,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – Offset 0 bei Drehzahl n",
+      "description_en": "EXV offset 0 at speed n",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -15085,7 +15179,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15137,8 +15232,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "AO2 – Minimum bei Heizanforderung",
+      "description_en": "AO2 minimum during heating demand",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heat_source",
@@ -15155,7 +15250,8 @@
       "confirmation_required": true,
       "category_proposed": "heat_source",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15172,8 +15268,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "AO2 – Maximum bei WW-Bereitung",
+      "description_en": "AO2 maximum during DHW production",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heat_source",
@@ -15190,7 +15286,8 @@
       "confirmation_required": true,
       "category_proposed": "heat_source",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15207,8 +15304,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "AO2 – Maximum bei Heizanforderung",
+      "description_en": "AO2 maximum during heating demand",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heat_source",
@@ -15225,7 +15322,8 @@
       "confirmation_required": true,
       "category_proposed": "heat_source",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15573,8 +15671,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Verzögerungstage",
+      "description_en": "Screed drying delay days",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -15591,7 +15689,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15608,8 +15707,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Ausheizprogramm – Sollhysterese",
+      "description_en": "Screed drying target hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -15626,7 +15725,8 @@
       "confirmation_required": true,
       "category_proposed": "screed",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15678,8 +15778,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "AO2 – Minimum bei WW-Bereitung",
+      "description_en": "AO2 minimum during DHW production",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heat_source",
@@ -15696,7 +15796,8 @@
       "confirmation_required": true,
       "category_proposed": "heat_source",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15713,8 +15814,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Heizverzögerung nach WW-Bereitung",
+      "description_en": "Heating delay after DHW production",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -15731,7 +15832,8 @@
       "confirmation_required": true,
       "category_proposed": "heating",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15748,8 +15850,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "TF22 – Offset",
+      "description_en": "TF22 offset",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -15766,7 +15868,8 @@
       "confirmation_required": true,
       "category_proposed": "sensor_calibration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15783,8 +15886,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Sollwert M1 aktiv",
+      "description_en": "M1 setpoint active",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -15801,7 +15904,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15818,8 +15922,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Sollwert M2 aktiv",
+      "description_en": "M2 setpoint active",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -15836,7 +15940,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15853,8 +15958,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Minimalhysterese",
+      "description_en": "Solar minimum hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -15871,7 +15976,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15888,8 +15994,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Pendelladezeit",
+      "description_en": "Solar alternating charge duration",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -15906,7 +16012,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -15923,8 +16030,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Solar – Pendelpause",
+      "description_en": "Solar alternating charge pause",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "solar_thermal",
@@ -15941,7 +16048,8 @@
       "confirmation_required": true,
       "category_proposed": "solar",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16028,8 +16136,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Verdichter – Einschaltverzögerung beim Abtauen",
+      "description_en": "Compressor start delay during defrost",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -16046,7 +16154,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16063,8 +16172,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Lüfterverzögerung",
+      "description_en": "Fan delay",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -16081,7 +16190,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16098,8 +16208,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "WW – Grenzwert 2. Stufe",
+      "description_en": "DHW second stage threshold",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -16116,7 +16226,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16133,8 +16244,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Kühlgrenze – Hysterese",
+      "description_en": "Cooling threshold hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "cooling",
@@ -16151,7 +16262,8 @@
       "confirmation_required": true,
       "category_proposed": "cooling",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16273,8 +16385,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Maximaler Startdifferenzdruck",
+      "description_en": "Maximum differential pressure at start",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "compressor",
@@ -16291,7 +16403,8 @@
       "confirmation_required": true,
       "category_proposed": "compressor",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16413,8 +16526,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 1 – minimale Rücklauftemperatur Kühlen",
+      "description_en": "Mixing circuit 1 minimum cooling return temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -16431,7 +16544,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16448,8 +16562,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Kühlen – SG-Solldifferenz",
+      "description_en": "Cooling SG target differential",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "cooling",
@@ -16466,7 +16580,8 @@
       "confirmation_required": true,
       "category_proposed": "cooling",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16483,8 +16598,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 1 – Schalthysterese Kühlen",
+      "description_en": "Mixing circuit 1 cooling switching hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -16501,7 +16616,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16518,8 +16634,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 1 – Sollhysterese",
+      "description_en": "Mixing circuit 1 target hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -16536,7 +16652,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16553,8 +16670,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 2 – minimale Rücklauftemperatur Kühlen",
+      "description_en": "Mixing circuit 2 minimum cooling return temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -16571,7 +16688,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16623,8 +16741,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 2 – Schalthysterese Kühlen",
+      "description_en": "Mixing circuit 2 cooling switching hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -16641,7 +16759,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -16658,8 +16777,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 2 – Sollhysterese",
+      "description_en": "Mixing circuit 2 target hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -16676,7 +16795,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17398,8 +17518,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "EXV – Fehler 100 %",
+      "description_en": "EXV 100% fault",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "refrigeration",
@@ -17416,7 +17536,8 @@
       "confirmation_required": true,
       "category_proposed": "refrigeration",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17538,8 +17659,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Drehzahlrampe",
+      "description_en": "Speed ramp",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "compressor",
@@ -17556,7 +17677,8 @@
       "confirmation_required": true,
       "category_proposed": "compressor",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17608,8 +17730,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – minimale WW-Rücklauftemperatur",
+      "description_en": "Defrost minimum DHW return temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -17626,7 +17748,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17643,8 +17766,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – Vorlaufzeit",
+      "description_en": "Defrost lead time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -17661,7 +17784,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17678,8 +17802,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauverzögerung",
+      "description_en": "Defrost delay",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -17696,7 +17820,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17713,8 +17838,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe bei EVU",
+      "description_en": "Second stage under utility control",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -17731,7 +17856,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17748,8 +17874,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Sauggas – Fehlerverzögerung",
+      "description_en": "Suction gas fault delay",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -17766,7 +17892,8 @@
       "confirmation_required": true,
       "category_proposed": "protection",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17783,8 +17910,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – EXV-Start ND max.",
+      "description_en": "Defrost EXV start maximum low pressure",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -17801,7 +17928,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17818,8 +17946,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Heizkreispumpe im Kühlbetrieb",
+      "description_en": "Heating circuit pump in cooling mode",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -17836,7 +17964,8 @@
       "confirmation_required": true,
       "category_proposed": "heating",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17853,8 +17982,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreispumpe 1 im Kühlbetrieb",
+      "description_en": "Mixing circuit pump 1 in cooling mode",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -17871,7 +18000,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17888,8 +18018,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreispumpe 2 im Kühlbetrieb",
+      "description_en": "Mixing circuit pump 2 in cooling mode",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -17906,7 +18036,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17923,8 +18054,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Heizkreispumpe – Vorregelzeit",
+      "description_en": "Heating circuit pump pre-control duration",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -17941,7 +18072,8 @@
       "confirmation_required": true,
       "category_proposed": "heating",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17958,8 +18090,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Heizkreispumpe – Vorregelwert",
+      "description_en": "Heating circuit pump pre-control value",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -17976,7 +18108,8 @@
       "confirmation_required": true,
       "category_proposed": "heating",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -17993,8 +18126,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Energiequellenpumpe – Vorregelzeit",
+      "description_en": "Heat source pump pre-control duration",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heat_source",
@@ -18011,7 +18144,8 @@
       "confirmation_required": true,
       "category_proposed": "heat_source",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18028,8 +18162,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Energiequellenpumpe – Vorregelwert",
+      "description_en": "Heat source pump pre-control value",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heat_source",
@@ -18046,7 +18180,8 @@
       "confirmation_required": true,
       "category_proposed": "heat_source",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18063,8 +18198,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "S_BSZ – Startzeit",
+      "description_en": "S_BSZ start time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -18081,7 +18216,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18098,8 +18234,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "S_BSZ – seit Startzeit",
+      "description_en": "S_BSZ since start time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -18116,7 +18252,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18133,8 +18270,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "S_BSZ – Jahr 1",
+      "description_en": "S_BSZ year 1",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -18151,7 +18288,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18168,8 +18306,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "S_BSZ – Jahr 2",
+      "description_en": "S_BSZ year 2",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -18186,7 +18324,8 @@
       "confirmation_required": true,
       "category_proposed": "counters",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18238,8 +18377,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe bei Frostanforderung",
+      "description_en": "Second stage on frost demand",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18256,7 +18395,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18273,8 +18413,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe bei AHZP",
+      "description_en": "Second stage during AHZP",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18291,7 +18431,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18308,8 +18449,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Kühlen – Differenzdruck-Sollwert",
+      "description_en": "Cooling differential pressure setpoint",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "cooling",
@@ -18326,7 +18467,8 @@
       "confirmation_required": true,
       "category_proposed": "cooling",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18343,8 +18485,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externe Anforderung – maximale Rücklauftemperatur",
+      "description_en": "External demand maximum return temperature",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "external_demand",
@@ -18361,7 +18503,8 @@
       "confirmation_required": true,
       "category_proposed": "external",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18378,8 +18521,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externe Anforderung – Rücklaufhysterese",
+      "description_en": "External demand return temperature hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "external_demand",
@@ -18396,7 +18539,8 @@
       "confirmation_required": true,
       "category_proposed": "external",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18413,8 +18557,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe EXT – Betriebsart",
+      "description_en": "Second stage external demand mode",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18431,7 +18575,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18448,8 +18593,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe EXT – Außentemperaturgrenze Parallelbetrieb",
+      "description_en": "Second stage external demand parallel mode outdoor temperature threshold",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18466,7 +18611,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18483,8 +18629,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe EXT – Verzögerung",
+      "description_en": "Second stage external demand delay",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18501,7 +18647,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18518,8 +18665,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe EXT – Schalthysterese",
+      "description_en": "Second stage external demand switching hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18536,7 +18683,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18553,8 +18701,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe EXT – Solldifferenz",
+      "description_en": "Second stage external demand target differential",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18571,7 +18719,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18588,8 +18737,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe EXT – Gesamtdifferenz",
+      "description_en": "Second stage external demand total differential",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18606,7 +18755,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18623,8 +18773,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe EXT – Außentemperatur-Hysterese",
+      "description_en": "Second stage external demand outdoor temperature hysteresis",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18641,7 +18791,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18658,8 +18809,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "2. Stufe EXT – Außentemperaturgrenze Alternativbetrieb",
+      "description_en": "Second stage external demand alternative mode outdoor temperature threshold",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "auxiliary_heater",
@@ -18676,7 +18827,8 @@
       "confirmation_required": true,
       "category_proposed": "auxiliary",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18798,8 +18950,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Modeminitialisierung 24 h",
+      "description_en": "24-hour modem initialisation",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -18816,7 +18968,8 @@
       "confirmation_required": true,
       "category_proposed": "communications",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18938,8 +19091,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "KUEV – Minimum",
+      "description_en": "KUEV minimum",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "cooling",
@@ -18956,7 +19109,8 @@
       "confirmation_required": true,
       "category_proposed": "cooling",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -18973,8 +19127,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "KUEV – Differenzdruck",
+      "description_en": "KUEV differential pressure",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "cooling",
@@ -18991,7 +19145,8 @@
       "confirmation_required": true,
       "category_proposed": "cooling",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19008,8 +19163,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Vortextyp – primär",
+      "description_en": "Primary vortex type",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "energy_meter",
@@ -19026,7 +19181,8 @@
       "confirmation_required": true,
       "category_proposed": "energy",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19043,8 +19199,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Vortextyp – sekundär",
+      "description_en": "Secondary vortex type",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "energy_meter",
@@ -19061,7 +19217,8 @@
       "confirmation_required": true,
       "category_proposed": "energy",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19078,8 +19235,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "KUEV – Vorregelzeit",
+      "description_en": "KUEV pre-control duration",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "cooling",
@@ -19096,7 +19253,8 @@
       "confirmation_required": true,
       "category_proposed": "cooling",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19113,8 +19271,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "KUEV – Vorregelwert",
+      "description_en": "KUEV pre-control value",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "cooling",
@@ -19131,7 +19289,8 @@
       "confirmation_required": true,
       "category_proposed": "cooling",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19184,8 +19343,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "AO1 invertiert",
+      "description_en": "AO1 inverted",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -19202,7 +19361,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19219,8 +19379,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "AO2 invertiert",
+      "description_en": "AO2 inverted",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -19237,7 +19397,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19254,8 +19415,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Frischwasserpumpe invertiert",
+      "description_en": "Fresh water pump inverted",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -19272,7 +19433,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19289,8 +19451,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Frequenzumrichter – externer Drehzahlsollwert",
+      "description_en": "Inverter external speed setpoint",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "compressor",
@@ -19307,7 +19469,8 @@
       "confirmation_required": true,
       "category_proposed": "compressor",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19324,8 +19487,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "PUP – Impulsdauer EIN",
+      "description_en": "PUP pulse on time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "buffer",
@@ -19342,7 +19505,8 @@
       "confirmation_required": true,
       "category_proposed": "buffer",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19359,8 +19523,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "PUP – Impulsdauer AUS",
+      "description_en": "PUP pulse off time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "buffer",
@@ -19377,7 +19541,8 @@
       "confirmation_required": true,
       "category_proposed": "buffer",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19394,8 +19559,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "PUP – Betriebsart",
+      "description_en": "PUP operating mode",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "buffer",
@@ -19412,7 +19577,8 @@
       "confirmation_required": true,
       "category_proposed": "buffer",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19639,8 +19805,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – Vorregelzeit",
+      "description_en": "Defrost pre-control duration",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -19657,7 +19823,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19674,8 +19841,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – Vorregelwert",
+      "description_en": "Defrost pre-control value",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -19692,7 +19859,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19709,8 +19877,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Kühlen – Niederdruckgrenzwert 2",
+      "description_en": "Cooling low pressure limit 2",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -19727,7 +19895,8 @@
       "confirmation_required": true,
       "category_proposed": "protection",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19744,8 +19913,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Kühlen – Ansprechverzögerung Niederdruckgrenzwert 2",
+      "description_en": "Cooling low pressure limit 2 response delay",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -19762,7 +19931,8 @@
       "confirmation_required": true,
       "category_proposed": "protection",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19779,8 +19949,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Abtauung – KUEV-Differenzdruck",
+      "description_en": "Defrost KUEV differential pressure",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "air_source",
@@ -19797,7 +19967,8 @@
       "confirmation_required": true,
       "category_proposed": "defrost",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -19989,8 +20160,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Externer Drehzahlsollwert",
+      "description_en": "External speed setpoint",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "compressor",
@@ -20007,7 +20178,8 @@
       "confirmation_required": true,
       "category_proposed": "compressor",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20024,8 +20196,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 1 – Heizoffset",
+      "description_en": "Mixing circuit 1 heating offset",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -20042,7 +20214,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20059,8 +20232,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 1 – Kühloffset",
+      "description_en": "Mixing circuit 1 cooling offset",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_1",
@@ -20077,7 +20250,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_1",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20094,8 +20268,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 2 – Heizoffset",
+      "description_en": "Mixing circuit 2 heating offset",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -20112,7 +20286,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20129,8 +20304,8 @@
         "US": "0"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Mischkreis 2 – Kühloffset",
+      "description_en": "Mixing circuit 2 cooling offset",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "mixing_circuit_2",
@@ -20147,7 +20322,8 @@
       "confirmation_required": true,
       "category_proposed": "mixing_2",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20164,8 +20340,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "n1 – Vorlaufzeit",
+      "description_en": "n1 lead time",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "compressor",
@@ -20182,7 +20358,8 @@
       "confirmation_required": true,
       "category_proposed": "compressor",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20199,8 +20376,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "KKM-Erweiterung",
+      "description_en": "KKM extension",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -20217,7 +20394,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20234,8 +20412,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Heizkreispumpe abhängig von externer Anforderung",
+      "description_en": "Heating circuit pump linked to external demand",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "heating",
@@ -20252,7 +20430,8 @@
       "confirmation_required": true,
       "category_proposed": "heating",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20304,8 +20483,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "WWP invertiert",
+      "description_en": "WWP inverted",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "general",
@@ -20322,7 +20501,8 @@
       "confirmation_required": true,
       "category_proposed": "system",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",
@@ -20339,8 +20519,8 @@
         "US": "1"
       },
       "known_in_htheatpump": false,
-      "description_de": null,
-      "description_en": null,
+      "description_de": "Vortextyp – FWP",
+      "description_en": "FWP vortex type",
       "unit_proposed": null,
       "entity_key_proposed": null,
       "applicability_proposed": "fresh_water_station",
@@ -20357,7 +20537,8 @@
       "confirmation_required": true,
       "category_proposed": "fresh_water",
       "entity_type_proposed": null,
-      "enabled_by_default_proposed": false
+      "enabled_by_default_proposed": false,
+      "translation_source": "controller_label"
     },
     {
       "type": "SP",

@@ -2,7 +2,12 @@
 
 HaHeliotherm builds on [Michael Buchberger’s original Home Assistant integration](https://github.com/mbuchber/ha_heliotherm). Thank you to Michael and the upstream contributors.
 
-**17 December 2026** · [Sprint 10B diagnostics and control review](docs/SPRINT_10B.md) explains seven new read-only sensors, the remaining physical checks and offline verification. No new writes are enabled.
+**Sprint 14** · Browse the native menu in [Deutsch](docs/PARAMETER_DE.md) or
+[English](docs/PARAMETER_EN.md). Both guides cover 575 public addresses.
+[Language settings](docs/PARAMETER_LANGUAGE.md) explain how to choose terms independently of the HA profile.
+The [schedule editor](SPRINT13E.md) supports controlled administrator changes.
+
+**17 December 2026** · [Sprint 10B diagnostics and control review](docs/SPRINT_10B.md) records the earlier diagnostics work.
 
 ## Earlier dev.3 baseline
 
