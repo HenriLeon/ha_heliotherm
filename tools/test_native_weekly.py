@@ -20,10 +20,10 @@ def sample(i):
 class Weekly(unittest.IsolatedAsyncioTestCase):
     setUp = base.TestCirculation.setUp
 
-    def prepare(self, i):
+    def prepare(self, i, mixer_type=2):
         self.hp.data = sample(i)
         self.r.weekly_offers = {}
-        self.session.read_dependency.return_value.value = 2
+        self.session.read_dependency.return_value.value = mixer_type
         old = self.hp.send_request
         def request(cmd):
             old(cmd)
@@ -35,9 +35,10 @@ class Weekly(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(cmd.startswith(f'PRE,PR={i},'))
         self.hp.send_request = request
         hub = SimpleNamespace(parameter_index={n:SimpleNamespace(kind='SP',number=n,key=n)
-                                               for n in (199,222)}, data={199:2,222:2})
+                                               for n in (199,222)}, data={199:2,222:mixer_type})
         snap = deepcopy(self.hp.data)
         w.offer(self.r,hub,'user',snap)
+        self.assertEqual(bool(snap.get('schedule_only')), i == 4 and mixer_type != 2)
         return dict(program=i, day=6, move='last' if not i else '1:15',edit_token=snap['edit_token'])
 
     async def test_confirmation_and_replay(self):
@@ -54,6 +55,20 @@ class Weekly(unittest.IsolatedAsyncioTestCase):
             if i in w.MIXERS:
                 self.session.read_dependency.assert_called_with(w.MIXERS[i])
             self.hp.send_request = base.Controller.send_request.__get__(self.hp)
+
+    async def test_stored_mixer_two(self):
+        data = self.prepare(4, 0)
+        self.assertEqual((await w.apply_change(self.r,'user',data))['outcome'],'confirmed')
+        self.assertEqual(self.hp.writes,[(6,2),(6,1)])
+        self.assertEqual(self.session.read_dependency.call_count,2)
+        self.session.read_dependency.assert_called_with(222)
+        self.session.exchange.assert_not_called()
+
+    async def test_circuit_changed_after_preview(self):
+        data = self.prepare(4, 1)
+        self.session.read_dependency.return_value.value=2
+        self.assertEqual((await w.apply_change(self.r,'user',data))['outcome'],'stale')
+        self.assertFalse(self.hp.writes)
 
     async def test_changed_week(self):
         data = self.prepare(2)
@@ -76,8 +91,8 @@ class Weekly(unittest.IsolatedAsyncioTestCase):
 
     async def test_expired(self):
         data = self.prepare(0)
-        actor,token,_,before=self.r.weekly_offers[0]
-        self.r.weekly_offers[0]=(actor,token,0,before)
+        actor,token,_,before,mixer_type=self.r.weekly_offers[0]
+        self.r.weekly_offers[0]=(actor,token,0,before,mixer_type)
         self.assertEqual((await w.apply_change(self.r,'user',data))['outcome'],'stale')
         self.assertFalse(self.hp.writes)
 

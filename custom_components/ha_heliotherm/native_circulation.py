@@ -107,15 +107,19 @@ def _reserve(path, record):
             os.close(directory)
 
 
-def enabled(session, index):
+def enabled(session, index, mixer_type):
     if index == 1:
         return session.exchange(51).value == 1
     if index in native_weekly.MIXERS:
-        return session.read_dependency(native_weekly.MIXERS[index]).value == 2
+        # A stored Mischer 2 programme may exist without an active circuit.
+        # Bind the preview to the actual configuration across both reads.
+        allowed = (0, 1, 2) if index == 4 else (2,)
+        return (type(mixer_type) in (int, float) and mixer_type in allowed
+                and session.read_dependency(native_weekly.MIXERS[index]).value == mixer_type)
     return index in (0, 2)
 
 
-def execute(runtime, actor, before, day, edge, delta, expires):
+def execute(runtime, actor, before, day, edge, delta, expires, mixer_type=None):
     if delta is None:
         target, order = native_weekly.plan(before, day, edge)
     else:
@@ -139,7 +143,7 @@ def execute(runtime, actor, before, day, edge, delta, expires):
             channel = Channel(session)
             channel.program = index
             current = _read(channel, index, deadline)
-            if current != before or not enabled(session, index):
+            if current != before or not enabled(session, index, mixer_type):
                 session.finish()
                 return {'outcome': 'stale'}
             if runtime._closed or monotonic() >= min(expires, deadline-8):
@@ -151,7 +155,7 @@ def execute(runtime, actor, before, day, edge, delta, expires):
             for idx in order:
                 channel.write(day, target['week'][day]['entries'][idx])
             actual = _read(channel, index, deadline)
-            if actual != target or not enabled(session, index):
+            if actual != target or not enabled(session, index, mixer_type):
                 raise IOError('Week verification failed')
             session.finish()
             suffix = '.confirmed' if index == 1 else f'.program{index}.confirmed'

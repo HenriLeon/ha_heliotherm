@@ -96,12 +96,17 @@ def offer(runtime, hub, actor, result):
     if not isinstance(getattr(runtime, 'weekly_offers', None), dict):
         runtime.weekly_offers = {}
     runtime.weekly_offers.pop(index, None)
+    mixer_type = None
     if index in MIXERS:
         key = next((p.key for p in hub.parameter_index.values()
                     if p.kind=='SP' and p.number==MIXERS[index]), None)
-        if key is None or hub.data.get(key) != 2:
+        mixer_type = hub.data.get(key) if key is not None else None
+        if (type(mixer_type) not in (int, float)
+                or mixer_type not in ((0, 1, 2) if index == 4 else (2,))):
             result['edit_blocked'] = 'mixer'
             return
+        if index == 4 and mixer_type != 2:
+            result['schedule_only'] = True
     choices = []
     for row in result['week']:
         day = row['day']
@@ -116,7 +121,7 @@ def offer(runtime, hub, actor, result):
         return
     token = token_hex(16)
     before = deepcopy({k:result[k] for k in ('program', 'week')})
-    runtime.weekly_offers[index] = (actor, token, monotonic()+180, before)
+    runtime.weekly_offers[index] = (actor, token, monotonic()+180, before, mixer_type)
     result.update(edit_token=token, choices=choices)
 
 
@@ -128,7 +133,7 @@ async def apply_change(runtime, actor, data):
     if not item or item[:2] != (actor, data['edit_token']):
         return {'outcome':'stale'}
     del offers[index]
-    _, _, expires, before = item
+    _, _, expires, before, mixer_type = item
     if monotonic() >= expires or identity(before) != index:
         return {'outcome':'stale'}
     try:
@@ -137,6 +142,6 @@ async def apply_change(runtime, actor, data):
         return {'outcome':'refused'}
     try:
         return await runtime._worker.run(partial(execute,runtime,actor,before,data['day'],
-                                                 data['move'],None,expires), start_timeout=2)
+                                                 data['move'],None,expires,mixer_type), start_timeout=2)
     except Exception:
         return {'outcome':'uncertain'}

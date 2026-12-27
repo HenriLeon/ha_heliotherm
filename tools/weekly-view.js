@@ -121,7 +121,7 @@ class WeeklyView {
       if(job.program){
         const days=zpDaysOfWeek(response,job.program);
         this.cache.set(job.program.index,{days,stamp:response.captured_at,token:response.edit_token,
-          choices:response.choices,blocked:response.edit_blocked});
+          choices:response.choices,blocked:response.edit_blocked,scheduleOnly:response.schedule_only});
         this.selected=job.program;
         this.raw=false;
       }else{
@@ -190,6 +190,9 @@ class WeeklyView {
   }
   weeklyPanel(panel,add,button,t,state){
     const index=this.selected.index,item=this.cache.get(index);
+    if(item.scheduleOnly) add(panel,'p',t(
+      'Nur Zeitprogramm · Mischer 2 ist nicht als aktiv bestätigt. Die Änderung bleibt gespeichert und kann bei späterer Aktivierung wirken.',
+      'Schedule only · Mixer 2 is not confirmed active. Saved changes may take effect if the circuit is activated later.'));
     if(item.blocked==='mixer') add(panel,'p',t('Nur Anzeige · Mischer nicht als aktiv bestätigt.',
       'Read only · Mixer not confirmed active.'));
     if(item.blocked==='layout') add(panel,'p',t('Nur Anzeige · Kein eindeutiger, umkehrbarer Schaltpunkt.',

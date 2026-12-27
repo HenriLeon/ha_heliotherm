@@ -115,6 +115,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
       const slots=week('06:15').week[0].entries.slice(0,2);
       if(m.service==='native_schedule_snapshot'){
         response.choices=[{day:0,move:'0:15',slots}];
+        response.schedule_only=index===4;
       }else{
         response.week[0].entries.splice(0,2,...slots);
         response.outcome='confirmed';
@@ -129,6 +130,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
       click('Schaltzeit bearbeiten');
       click('06:00 → 06:15 · '+(index===0?'Warmwasser EIN':index===2?'Heizung ABSENKEN':'Mischer ABSENKEN'));
       assert.match(editor.node.text,/Montag · Vorschau/);
+      if(index===4) assert.match(editor.node.text,/Nur Zeitprogramm · Mischer 2/);
       if(i===0) click('Abbrechen');
     }
     assert.equal(requests.length,count);
