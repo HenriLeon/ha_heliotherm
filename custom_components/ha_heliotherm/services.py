@@ -1,5 +1,5 @@
 """Administrator-only actions, including on-demand schedule reads."""
-from . import native_schedules, native_circulation
+from . import native_schedules, native_circulation, native_weekly
 import re
 import sqlite3
 import math
@@ -22,6 +22,7 @@ SNAPSHOT = 'native_configuration_snapshot'
 HEALTH = 'native_operational_review'
 SCHEDULE = 'native_schedule_snapshot'
 CIRCULATION = 'native_circulation_change'
+WEEKLY = 'native_weekly_change'
 # Explicit review scope: no credentials, raw frames, identifiers or arbitrary addresses.
 REVIEW_NUMBERS = frozenset((69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 347))
 # Explicit additional review addresses, not a claim of specialist access level.
@@ -67,6 +68,21 @@ def _schedule(data):
     _status({k:v for k,v in data.items() if k != 'program'})
     if 'program' in data and (type(data['program']) is not int or not 0 <= data['program'] < 16):
         raise vol.Invalid('Expected program index 0–15')
+    return data
+
+
+def _weekly(data):
+    if not isinstance(data, dict) or set(data) != {
+            'config_entry_id', 'edit_token', 'day', 'program', 'move', 'confirmation'}:
+        raise vol.Invalid('Supply exactly the documented fields')
+    _confirmed({k:data[k] for k in ('config_entry_id','confirmation')})
+    if (type(data['day']) is not int or data['day'] not in range(7)
+            or type(data['program']) is not int or data['program'] not in native_weekly.PROGRAMS
+            or type(data['move']) is not str
+            or not re.fullmatch('first|last|merge|[0-5]:-?15', data['move'])
+            or type(data['edit_token']) is not str
+            or not re.fullmatch('[a-f0-9]{32}', data['edit_token'])):
+        raise vol.Invalid('Invalid weekly change')
     return data
 
 
@@ -219,9 +235,10 @@ def async_setup_services(hass):
         if _runtime(hass, key) is not runtime:
             raise ServiceValidationError('Runtime changed during schedule read')
         native_circulation.offer(runtime, call.context.user_id, result)
+        native_weekly.offer(runtime, hub, call.context.user_id, result)
         return result
 
-    async def circulation(call):
+    async def change(call, editor):
         runtime = await resolve(call, confirmation=call.data['confirmation'])
         entry = hass.config_entries.async_get_entry(call.data['config_entry_id'])
         hub = hass.data[DOMAIN][entry.data['name']]['hub']
@@ -230,7 +247,16 @@ def async_setup_services(hass):
                 or getattr(hub, '_schedule_task', None) is not None
                 or (hub._active_task is not None and not hub._active_task.done())):
             return {'outcome':'refused'}
-        return await native_circulation.apply_change(runtime, call.context.user_id, call.data)
+        return await editor.apply_change(runtime, call.context.user_id, call.data)
+
+    async def circulation(call):
+        return await change(call, native_circulation)
+
+    async def weekly(call):
+        return await change(call, native_weekly)
+
+    hass.services.async_register(DOMAIN, WEEKLY, weekly, schema=vol.Schema(_weekly),
+                                 supports_response=SupportsResponse.ONLY)
 
     hass.services.async_register(DOMAIN, CIRCULATION, circulation, schema=vol.Schema(_circulation),
                                  supports_response=SupportsResponse.ONLY)

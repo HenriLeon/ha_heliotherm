@@ -8,6 +8,7 @@ COMMANDS = (
     ("test_native_polling.py",),
     ("test_native_hub.py",),
     ("test_native_circulation.py",),
+    ("test_native_weekly.py",),
     ("test_native_schedules.py",),
     ("test_native_background.py",),
     ("test_native_efficiency.py",),

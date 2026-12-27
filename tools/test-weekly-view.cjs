@@ -105,5 +105,38 @@ const tick=()=>new Promise(r=>setImmediate(r));
   assert.equal(editor.outcome,'confirmed');
   assert.equal(editor.cache.get(1).token,undefined);
   assert.match(editor.node.text,/gesamte Woche/);
+  for(const [index,name] of [[0,'Warmwasser'],[2,'Heizung'],[3,'Mischer 1'],[4,'Mischer 2']]){
+    const meta={...program,index,name,states:index?3:2};
+    const find=(node,text)=>node.textContent===text?node:node.children.map(n=>find(n,text)).find(Boolean);
+    const click=text=>find(editor.node,text).onclick();
+    ha.callWS=async m=>{
+      requests.push(m);
+      const response={...week('06:00'),program:meta};
+      const slots=week('06:15').week[0].entries.slice(0,2);
+      if(m.service==='native_schedule_snapshot'){
+        response.choices=[{day:0,move:'0:15',slots}];
+      }else{
+        response.week[0].entries.splice(0,2,...slots);
+        response.outcome='confirmed';
+        if(index===4) response.week[6].entries[6].state=1;
+      }
+      return {response};
+    };
+    editor.request(meta);
+    await tick();
+    const count=requests.length;
+    for(let i=0;i<2;i++){
+      click('Schaltzeit bearbeiten');
+      click('06:00 → 06:15 · '+(index===0?'Warmwasser EIN':index===2?'Heizung ABSENKEN':'Mischer ABSENKEN'));
+      assert.match(editor.node.text,/Montag · Vorschau/);
+      if(i===0) click('Abbrechen');
+    }
+    assert.equal(requests.length,count);
+    await editor.commit(editor.draft);
+    assert.equal(requests.at(-1).service,'native_weekly_change');
+    assert.deepEqual(requests.at(-1).service_data,{config_entry_id:'entry',edit_token:'a'.repeat(32),
+      program:index,day:0,move:'0:15',confirmation:true});
+    assert.equal(editor.outcome,index===4?'uncertain':'confirmed');
+  }
   console.log('Schedule tests and controlled circulation confirmation passed');
 })().catch(err=>{console.error(err);process.exitCode=1});

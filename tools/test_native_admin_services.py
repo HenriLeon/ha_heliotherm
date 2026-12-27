@@ -64,9 +64,20 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(self.path.exists())
 
     def test_registered_actions_and_response_modes(self):
-        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH, SCHEDULE, CIRCULATION})
+        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH, SCHEDULE, CIRCULATION, 'native_weekly_change'})
         self.assertEqual(self.handlers[PROVISION][1]['supports_response'],'optional')
         for action in (STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH, SCHEDULE):self.assertEqual(self.handlers[action][1]['supports_response'],'only')
+
+    async def test_weekly_scope(self):
+        action='native_weekly_change'
+        data=dict(config_entry_id='entry',day=1,program=0,move='last',confirmation=True,edit_token='a'*32)
+        for actor in (None,'member','inactive','unknown'):
+            with self.assertRaises(ValidationError):
+                await self.call(action,user=actor,data=data)
+        for change in (dict(program=False),dict(program=1),dict(program=5),dict(day=True),
+                       dict(move='6:15'),dict(confirmation=1),dict(state=1)):
+            with self.assertRaises(Invalid):
+                await self.call(action,data={**data,**change})
 
     async def test_circulation_scope(self):
         data=dict(config_entry_id='entry',day=1,edge='end',delta=-15,confirmation=True,edit_token='a'*32)

@@ -1,4 +1,5 @@
-"""Bounded edits of one circulation boundary. Never retransmit a write."""
+"""Circulation rules and shared weekly transaction. Never retransmit a write."""
+from . import native_weekly
 from copy import deepcopy
 from datetime import datetime, timezone
 from functools import partial
@@ -53,11 +54,13 @@ def plan(before, day, edge, delta):
 class Channel:
     """Strict framing for the multi-response PRL and individual PRE records."""
     def __init__(self, session):
+        self.program = 1
         self.io = session._exchange
         self.deadline = session._deadline
 
     def send_request(self, command):
-        if command != 'PRL' and not re.fullmatch(r'PRE,PR=1,DAY=[0-6],EV=[0-6]', command):
+        if self.program not in range(5) or (command != 'PRL' and not re.fullmatch(
+                rf'PRE,PR={self.program},DAY=[0-6],EV=[0-6]', command)):
             raise ValueError('Unexpected schedule query')
         self._send(command)
 
@@ -77,8 +80,9 @@ class Channel:
     def write(self, day, slot):
         idx = slot['slot']
         state, start, end = slot['state'], slot['start'], slot['end']
-        command = f'PRE,PR=1,DAY={day},EV={idx},ST={state},BEG={start},END={end}'
-        if not re.fullmatch(r'PRE,PR=1,DAY=[0-6],EV=[012],ST=[01],BEG=\d\d:\d\d,END=\d\d:\d\d', command):
+        command = f'PRE,PR={self.program},DAY={day},EV={idx},ST={state},BEG={start},END={end}'
+        if (self.program == 1 and idx not in range(3)) or not re.fullmatch(
+                r'PRE,PR=[0-4],DAY=[0-6],EV=[0-6],ST=[01],BEG=\d\d:\d\d,END=\d\d:\d\d', command):
             raise ValueError('Invalid circulation command')
         self._send(command)
         if _fields(self.read_response(), 'PRE') != _fields(command, 'PRE'):
@@ -103,8 +107,20 @@ def _reserve(path, record):
             os.close(directory)
 
 
+def enabled(session, index):
+    if index == 1:
+        return session.exchange(51).value == 1
+    if index in native_weekly.MIXERS:
+        return session.read_dependency(native_weekly.MIXERS[index]).value == 2
+    return index in (0, 2)
+
+
 def execute(runtime, actor, before, day, edge, delta, expires):
-    target, order = plan(before, day, edge, delta)
+    if delta is None:
+        target, order = native_weekly.plan(before, day, edge)
+    else:
+        target, order = plan(before, day, edge, delta)
+    index = target['program']['index']
     marker = _marker(runtime)
     with runtime._engine.exclusive_session() as acquired:
         if not acquired or runtime._closed or monotonic() >= expires:
@@ -121,8 +137,9 @@ def execute(runtime, actor, before, day, edge, delta, expires):
             session.login()
             session.firmware()
             channel = Channel(session)
-            current = _read(channel, 1, deadline)
-            if current != before or session.exchange(51).value != 1:
+            channel.program = index
+            current = _read(channel, index, deadline)
+            if current != before or not enabled(session, index):
                 session.finish()
                 return {'outcome': 'stale'}
             if runtime._closed or monotonic() >= min(expires, deadline-8):
@@ -133,11 +150,12 @@ def execute(runtime, actor, before, day, edge, delta, expires):
                                   before=before, target=target, day=day))
             for idx in order:
                 channel.write(day, target['week'][day]['entries'][idx])
-            actual = _read(channel, 1, deadline)
-            if actual != target or session.exchange(51).value != 1:
+            actual = _read(channel, index, deadline)
+            if actual != target or not enabled(session, index):
                 raise IOError('Week verification failed')
             session.finish()
-            os.replace(marker, marker.with_suffix('.confirmed'))
+            suffix = '.confirmed' if index == 1 else f'.program{index}.confirmed'
+            os.replace(marker, marker.with_suffix(suffix))
             return dict(outcome='confirmed', **actual, captured_at=datetime.now(timezone.utc).isoformat())
         finally:
             session.close()

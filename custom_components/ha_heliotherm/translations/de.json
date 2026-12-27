@@ -319,6 +319,18 @@
         }
       }
     },
+    "native_weekly_change": {
+      "name": "Zeitprogramm ändern",
+      "description": "Nur für Administratoren. Änderung in der Wochenansicht prüfen und bestätigen.",
+      "fields": {
+        "config_entry_id": {"name": "Konfigurationseintrag"},
+        "edit_token": {"name": "Einmalcode"},
+        "day": {"name": "Tag (Montag = 0)"},
+        "program": {"name": "Programmnummer"},
+        "move": {"name": "Änderung aus der Vorschau"},
+        "confirmation": {"name": "Änderung am Regler bestätigen"}
+      }
+    },
     "native_circulation_change": {
       "name": "ZP Zirk. Pu. ändern",
       "description": "Nur über die geprüfte Wochenansicht verwenden. Zwei getrennte Schreibvorgänge am Regler.",

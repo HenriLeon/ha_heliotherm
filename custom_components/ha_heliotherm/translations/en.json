@@ -319,6 +319,18 @@
         }
       }
     },
+    "native_weekly_change": {
+      "name": "Change weekly schedule",
+      "description": "Administrators only. Review and confirm one change in the week view.",
+      "fields": {
+        "config_entry_id": {"name": "Configuration entry ID"},
+        "edit_token": {"name": "One-time snapshot token"},
+        "day": {"name": "Day (Monday = 0)"},
+        "program": {"name": "Programme index"},
+        "move": {"name": "Change from preview"},
+        "confirmation": {"name": "Confirm controller change"}
+      }
+    },
     "native_circulation_change": {
       "name": "Change circulation schedule",
       "description": "Use the weekly dashboard preview. This makes two separate controller writes.",

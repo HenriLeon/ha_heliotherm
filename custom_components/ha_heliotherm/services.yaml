@@ -49,6 +49,33 @@ native_configuration_snapshot:
       selector:
         text:
 
+native_weekly_change:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
+    edit_token:
+      required: true
+      selector:
+        text:
+    program:
+      required: true
+      selector:
+        number: {min: 0, max: 4, step: 1}
+    day:
+      required: true
+      selector:
+        number: {min: 0, max: 6, step: 1}
+    move:
+      required: true
+      selector:
+        text:
+    confirmation:
+      required: true
+      selector:
+        boolean:
+
 native_circulation_change:
   fields:
     config_entry_id:

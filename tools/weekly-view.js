@@ -1,4 +1,4 @@
-// In-memory snapshots. Only a separate, explicit circulation confirmation can write.
+// In-memory snapshots. Only a separate, explicit confirmation can write.
 const zpDays = [
   ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],
   ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
@@ -120,7 +120,8 @@ class WeeklyView {
       if(job!==this.job) return;
       if(job.program){
         const days=zpDaysOfWeek(response,job.program);
-        this.cache.set(job.program.index,{days,stamp:response.captured_at,token:response.edit_token});
+        this.cache.set(job.program.index,{days,stamp:response.captured_at,token:response.edit_token,
+          choices:response.choices,blocked:response.edit_blocked});
         this.selected=job.program;
         this.raw=false;
       }else{
@@ -158,8 +159,8 @@ class WeeklyView {
     this.draw();
   }
   async commit(draft){
-    const item=this.cache.get(1);
-    if(this.job || draft!==this.draft || !draft || this.selected?.index!==1 ||
+    const index=this.selected?.index,item=this.cache.get(index);
+    if(this.job || draft!==this.draft || !draft?.token || index!==(draft.index??1) ||
        item?.token!==draft.token || !this.canSubmit()){this.updateButton();return}
     const {day,edge,delta,token}=draft;
     delete item.token;
@@ -168,17 +169,67 @@ class WeeklyView {
     this.draw();
     try{
       const {response}=await this.ha.callWS({type:'call_service',domain:'ha_heliotherm',
-        service:'native_circulation_change',return_response:true,
-        service_data:{config_entry_id:this.owner,day,edge,delta,edit_token:token,confirmation:true}});
+        service:index===1?'native_circulation_change':'native_weekly_change',return_response:true,
+        service_data:{config_entry_id:this.owner,day,edit_token:token,confirmation:true,
+          ...(index===1?{edge,delta}:{program:index,move:draft.move})}});
       if(job!==this.job) return;
       if(response.outcome==='confirmed'){
         const days=zpDaysOfWeek(response,this.selected);
-        if(days[day].slots[1].start+'–'+days[day].slots[1].end!==draft.to) throw Error('readback');
-        this.cache.set(1,{days,stamp:response.captured_at});
+        if(index===1){
+          if(days[day].slots[1].start+'–'+days[day].slots[1].end!==draft.to) throw Error('readback');
+        }else for(const row of days) for(const s of row.slots){
+          const change=row.day===day && draft.slots.find(x=>x.slot===s.slot);
+          const expected=change||item.days[row.day].slots[s.slot];
+          if(['start','end','state'].some(k=>s[k]!==expected[k])) throw Error('readback');
+        }
+        this.cache.set(index,{days,stamp:response.captured_at});
         this.outcome='confirmed';
       }else this.outcome=response.outcome==='stale'||response.outcome==='refused'?'refused':'uncertain';
     }catch{if(job===this.job)this.outcome='uncertain'}
     finally{if(job===this.job){this.job=null;this.draw()}}
+  }
+  weeklyPanel(panel,add,button,t,state){
+    const index=this.selected.index,item=this.cache.get(index);
+    if(item.blocked==='mixer') add(panel,'p',t('Nur Anzeige · Mischer nicht als aktiv bestätigt.',
+      'Read only · Mixer not confirmed active.'));
+    if(item.blocked==='layout') add(panel,'p',t('Nur Anzeige · Kein eindeutiger, umkehrbarer Schaltpunkt.',
+      'Read only · No unambiguous reversible transition.'));
+    if(this.job || !item.token || !item.choices?.length || this.outcome==='uncertain') return;
+    const ed=add(panel,'div',null,'zpedit'),d=this.draft;
+    if(!d){
+      button(ed,t('Schaltzeit bearbeiten','Edit switching time'),()=>{this.draft={choose:true};this.draw()});
+      return;
+    }
+    const line=s=>s.start===s.end?t('frei','unused'):s.start+'–'+s.end+' · '+state(s.state);
+    if(d.choose){
+      add(ed,'p',t('Vorschau wählen · Freigabe für drei Minuten ab Abruf.',
+        'Choose a preview · Valid for three minutes after reading.'));
+      const select=add(ed,'select');
+      select.setAttribute('aria-label',t('Wochentag','Weekday'));
+      const days=[...new Set(item.choices.map(c=>c.day))];
+      for(const day of days) add(select,'option',zpDays[this.l][day]).value=String(day);
+      const group=add(ed,'div',null,'zpnav');
+      select.onchange=()=>{
+        group.replaceChildren();
+        for(const c of item.choices.filter(x=>x.day===Number(select.value))){
+          const [a,b]=c.slots;
+          const prev=item.days[c.day].slots[a.slot];
+          const text=c.move==='merge'?line(a):c.move==='first'?line(a):c.move==='last'?line(b):
+            prev.end+' → '+a.end+' · '+state(b.state);
+          button(group,text,()=>{this.draft={...c,index,token:item.token};this.draw()});
+        }
+      };
+      select.value=String(days[0]);
+      select.onchange();
+    }else{
+      add(ed,'strong',zpDays[this.l][d.day]+t(' · Vorschau',' · Preview'));
+      for(const s of d.slots) add(ed,'p',line(item.days[d.day].slots[s.slot])+' → '+line(s));
+      add(ed,'p',t('Zwei getrennte Schreibvorgänge am Regler. Bei Abbruch kann eine Lücke bleiben.',
+        'Two separate controller writes. Interruption can leave a gap.'));
+      this.submitButton=button(ed,'',()=>this.commit(d));
+      this.updateButton();
+    }
+    button(ed,t('Abbrechen','Cancel'),()=>{this.draft=null;this.draw()});
   }
   editPanel(panel,add,button,t){
     const item=this.cache.get(1);
@@ -244,8 +295,8 @@ class WeeklyView {
     panel.open=!!this.open;
     panel.ontoggle=()=>{if(panel.isConnected)this.open=panel.open};
     add(panel,'summary',t('Zeitprogramme · Wochenansicht','Schedules · Week view'));
-    add(panel,'p',t('Nur ZP Zirk. Pu. ist bearbeitbar. Der Regler kann auch inaktive Kreise melden.',
-      'Only circulation supports editing. The controller may list inactive circuits.'));
+    add(panel,'p',t('Nur geprüfte Schaltzeiten sind bearbeitbar. Der Regler meldet auch inaktive Kreise.',
+      'Only validated switching times can be edited. The controller may list inactive circuits.'));
     const nav=add(panel,'div',null,'zpnav');
     button(nav,this.programs?t('Liste erneuern','Refresh list'):t('Programme laden','Load programmes'),()=>{this.open=true;this.request()});
     for(const p of this.programs||[]){
@@ -263,12 +314,12 @@ class WeeklyView {
     else if(this.error) note.textContent=t('Abruf fehlgeschlagen oder Regler belegt. Bitte erneut versuchen.','Read failed or controller busy. Please try again.');
     else if(this.job) note.textContent=this.job.sent?t('Regler wird gelesen …','Reading controller …'):t('Warte auf das Ende der Abfrage …','Waiting for polling to finish …');
     else if(this.programs?.length===0) note.textContent=t('Keine Programme gemeldet.','No programmes reported.');
-    if(this.outcome==='uncertain') add(panel,'p',t('ZP Zirk. Pu. ungeklärt. Anzeige eventuell veraltet. Nicht erneut schreiben. Am Regler prüfen und Woche neu lesen.',
-      'Circulation unresolved. Display may be stale. Do not retry. Check the controller and refresh the week.'),'provisional');
+    if(this.outcome==='uncertain') add(panel,'p',t('Änderung ungeklärt. Anzeige eventuell veraltet. Nicht erneut schreiben. Am Regler prüfen und Woche neu lesen.',
+      'Change unresolved. Display may be stale. Do not retry. Check the controller and refresh the week.'),'provisional');
     if(this.outcome==='confirmed') note.textContent=t('Die gesamte Woche wurde zurückgelesen und bestätigt. Für weitere Änderungen Woche neu lesen.',
       'Full week verified. Refresh the week before another edit.');
-    if(this.outcome==='refused') note.textContent=t('Keine Änderung. Woche neu lesen und Schaltuhr (SP51) prüfen.',
-      'No change. Refresh the week and check Timer (SP51).');
+    if(this.outcome==='refused') note.textContent=t('Keine Änderung. Woche neu lesen.',
+      'No change. Refresh the week.');
     const p=this.selected;
     if(!p) return;
     const {days,stamp}=this.cache.get(p.index);
@@ -278,6 +329,7 @@ class WeeklyView {
     const actions=add(panel,'div',null,'zpnav');
     button(actions,t('Woche neu lesen','Refresh week'),()=>this.request(p));
     if(p.index===1 && p.name==='Zirkulationspumpe') this.editPanel(panel,add,button,t);
+    else this.weeklyPanel(panel,add,button,t,state);
     button(actions,this.raw?t('Übersicht','Overview'):t('Alle Einträge','All entries'),()=>{this.raw=!this.raw;this.draw()});
     if(days.some(d=>d.overlap)) add(panel,'p',t('Überlappende Einträge. Die wirksame Schaltung ist unklar.','Overlapping entries. The effective schedule is uncertain.'),'provisional');
     for(const {day,slots,overlap} of days){
