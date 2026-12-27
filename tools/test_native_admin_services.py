@@ -23,7 +23,7 @@ stub('homeassistant.config_entries', ConfigEntryState=types.SimpleNamespace(LOAD
 stub('homeassistant.core', SupportsResponse=types.SimpleNamespace(OPTIONAL='optional', ONLY='only'), callback=lambda f:f)
 stub('homeassistant.exceptions', HomeAssistantError=HAError, ServiceValidationError=ValidationError)
 stub('_heliotherm_polling_test.const', DOMAIN='ha_heliotherm', CONF_PROTOCOL='protocol', PROTOCOL_NATIVE='native_tcp')
-from _heliotherm_polling_test.services import async_setup_services, PROVISION, STATUS, REVIEW, SUPERVISED, SNAPSHOT, HEALTH, SCHEDULE
+from _heliotherm_polling_test.services import async_setup_services, PROVISION, STATUS, REVIEW, SUPERVISED, SNAPSHOT, HEALTH, SCHEDULE, CIRCULATION
 
 class ServicesTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -64,9 +64,24 @@ class ServicesTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(self.path.exists())
 
     def test_registered_actions_and_response_modes(self):
-        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH, SCHEDULE})
+        self.assertEqual(set(self.handlers),{PROVISION,STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH, SCHEDULE, CIRCULATION})
         self.assertEqual(self.handlers[PROVISION][1]['supports_response'],'optional')
         for action in (STATUS,REVIEW,SUPERVISED,SNAPSHOT,HEALTH, SCHEDULE):self.assertEqual(self.handlers[action][1]['supports_response'],'only')
+
+    async def test_circulation_scope(self):
+        data=dict(config_entry_id='entry',day=1,edge='end',delta=-15,confirmation=True,edit_token='a'*32)
+        for actor in (None,'member','inactive','unknown'):
+            with self.assertRaises(ValidationError):
+                await self.call(CIRCULATION,user=actor,data=data)
+        for change in (dict(day=True),dict(confirmation=1),dict(delta=30),dict(program=2),
+                       dict(day=7),dict(edge='state'),dict(edit_token='bad')):
+            with self.assertRaises(Invalid):
+                await self.call(CIRCULATION,data={**data,**change})
+        self.hub._closed=False
+        self.hub.available=True
+        self.hub._active_task=None
+        self.hub.diagnostics={'poll_status':'success'}
+        self.assertEqual(await self.call(CIRCULATION,data=data),{'outcome':'stale'})
 
     async def test_admin_only_every_action(self):
         for actor in (None,'member','inactive','unknown'):

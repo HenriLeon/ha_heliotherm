@@ -66,5 +66,44 @@ const tick=()=>new Promise(r=>setImmediate(r));
   await tick();
   assert.equal(view.owner,'resolved');
   assert.match(root.text,/Programme laden/);
-  console.log('Schedule tests passed');
+  const editor=new WeeklyView(new Node());
+  editor.node.isConnected=true;
+  const program={...p,name:'Zirkulationspumpe',index:1,slots:7,states:2};
+  function week(start){
+    const times=['00:00',start,'08:00','24:00','24:00','24:00','24:00','24:00'];
+    return {program,captured_at:new Date().toISOString(),edit_token:'a'.repeat(32),
+      week:Array.from({length:7},(_,day)=>({day,entries:times.slice(1).map((end,slot)=>({
+        slot,start:times[slot],end,state:Number(slot===1)}))}))};
+  }
+  const requests=[];
+  ha.entities.sensor.config_entry_id='entry';
+  ha.callWS=async m=>{
+    requests.push(m);
+    const response=week('06:00');
+    if(m.service==='native_circulation_change'){
+      response.week[4]=week('06:15').week[4];
+      response.outcome='confirmed';
+    }
+    return {response};
+  };
+  ha.states.sensor.last_updated=new Date().toISOString();
+  editor.update(ha,'sensor',0);
+  editor.request(program);
+  await tick();
+  editor.preview(4,'start',15);
+  assert.match(editor.node.text,/Freitag · Zirkulation AN.*06:00–08:00 → 06:15–08:00/);
+  assert.equal(requests.length,1);
+  const draft=editor.draft;
+  ha.states.sensor.last_updated='2000-01-01T00:00:00Z';
+  await editor.commit(draft);
+  assert.equal(requests.length,1);
+  ha.states.sensor.last_updated=new Date().toISOString();
+  await Promise.all([editor.commit(draft),editor.commit(draft)]);
+  assert.equal(requests.length,2);
+  assert.deepEqual(requests[1].service_data,{config_entry_id:'entry',edit_token:'a'.repeat(32),
+    day:4,edge:'start',delta:15,confirmation:true});
+  assert.equal(editor.outcome,'confirmed');
+  assert.equal(editor.cache.get(1).token,undefined);
+  assert.match(editor.node.text,/gesamte Woche/);
+  console.log('Schedule tests and controlled circulation confirmation passed');
 })().catch(err=>{console.error(err);process.exitCode=1});

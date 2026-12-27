@@ -22,6 +22,11 @@ class Menu extends HTMLElement {
       article.expert{background:#f8f3ff;border-left:3px solid #874fc5}p{font-size:14px;margin:10px 0}
       .weekly:not(:empty){padding:12px 12px 0}
       .weekly summary{background:#d9f2ee;color:#124e52}
+      .zpedit{background:#edf5f8;padding:14px;margin:12px 0;border-radius:10px}
+      .zpedit select{display:block;width:100%;margin:12px 0;padding:10px;font:inherit;color:#19354a;background:white}
+      .zpedit button{float:none;background:white;color:#19354a;border:1px solid #a5c4db;margin:4px 4px 4px 0}
+      .zpedit button:disabled{opacity:.65;cursor:wait}
+      .zpedit>button:first-of-type:not(:disabled){background:#145969;color:white}
       .zpnav{display:flex;flex-wrap:wrap;gap:6px}
       .zpnav button{float:none;background:#edf5f8;color:#19354a;font-size:14px}
       .zpnav button[aria-pressed=true],.zpnav button:hover{background:#145969;color:white}

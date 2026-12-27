@@ -1,5 +1,5 @@
 """Administrator-only actions, including on-demand schedule reads."""
-from . import native_schedules
+from . import native_schedules, native_circulation
 import re
 import sqlite3
 import math
@@ -21,6 +21,7 @@ SUPERVISED = 'supervised_sp69_test'
 SNAPSHOT = 'native_configuration_snapshot'
 HEALTH = 'native_operational_review'
 SCHEDULE = 'native_schedule_snapshot'
+CIRCULATION = 'native_circulation_change'
 # Explicit review scope: no credentials, raw frames, identifiers or arbitrary addresses.
 REVIEW_NUMBERS = frozenset((69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 347))
 # Explicit additional review addresses, not a claim of specialist access level.
@@ -66,6 +67,20 @@ def _schedule(data):
     _status({k:v for k,v in data.items() if k != 'program'})
     if 'program' in data and (type(data['program']) is not int or not 0 <= data['program'] < 16):
         raise vol.Invalid('Expected program index 0–15')
+    return data
+
+
+def _circulation(data):
+    if not isinstance(data, dict) or set(data) != {
+            'config_entry_id', 'edit_token', 'day', 'edge', 'delta', 'confirmation'}:
+        raise vol.Invalid('Supply exactly the documented fields')
+    _confirmed({k:data[k] for k in ('config_entry_id','confirmation')})
+    if (type(data['day']) is not int or data['day'] not in range(7)
+            or type(data['delta']) is not int or data['delta'] not in (-15, 15)
+            or data['edge'] not in ('start', 'end')
+            or type(data['edit_token']) is not str
+            or not re.fullmatch('[a-f0-9]{32}', data['edit_token'])):
+        raise vol.Invalid('Invalid circulation change')
     return data
 
 
@@ -203,8 +218,22 @@ def async_setup_services(hass):
             raise HomeAssistantError('Schedule unavailable, busy or unsupported. No automatic retry.') from None
         if _runtime(hass, key) is not runtime:
             raise ServiceValidationError('Runtime changed during schedule read')
+        native_circulation.offer(runtime, call.context.user_id, result)
         return result
 
+    async def circulation(call):
+        runtime = await resolve(call, confirmation=call.data['confirmation'])
+        entry = hass.config_entries.async_get_entry(call.data['config_entry_id'])
+        hub = hass.data[DOMAIN][entry.data['name']]['hub']
+        if (not call.return_response or hub._closed or not hub.available
+                or hub.diagnostics.get('poll_status') != 'success'
+                or getattr(hub, '_schedule_task', None) is not None
+                or (hub._active_task is not None and not hub._active_task.done())):
+            return {'outcome':'refused'}
+        return await native_circulation.apply_change(runtime, call.context.user_id, call.data)
+
+    hass.services.async_register(DOMAIN, CIRCULATION, circulation, schema=vol.Schema(_circulation),
+                                 supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, SCHEDULE, schedule, schema=vol.Schema(_schedule),
                                  supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, HEALTH, health, schema=STATUS_SCHEMA,

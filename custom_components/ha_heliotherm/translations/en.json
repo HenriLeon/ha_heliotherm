@@ -319,6 +319,18 @@
         }
       }
     },
+    "native_circulation_change": {
+      "name": "Change circulation schedule",
+      "description": "Use the weekly dashboard preview. This makes two separate controller writes.",
+      "fields": {
+        "config_entry_id": {"name": "Configuration entry ID"},
+        "edit_token": {"name": "One-time snapshot token"},
+        "day": {"name": "Day (Monday = 0)"},
+        "edge": {"name": "Start or end"},
+        "delta": {"name": "Shift in minutes"},
+        "confirmation": {"name": "Confirm controller change"}
+      }
+    },
     "native_schedule_snapshot": {
       "name": "Read weekly schedules",
       "description": "Leave the index blank to list programmes or select an index to read one week. Administrators only.",

@@ -49,6 +49,42 @@ native_configuration_snapshot:
       selector:
         text:
 
+native_circulation_change:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        text:
+    edit_token:
+      required: true
+      selector:
+        text:
+    day:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 6
+          step: 1
+    edge:
+      required: true
+      selector:
+        select:
+          options:
+            - start
+            - end
+    delta:
+      required: true
+      selector:
+        number:
+          min: -15
+          max: 15
+          step: 30
+    confirmation:
+      required: true
+      selector:
+        boolean:
+
 native_schedule_snapshot:
   fields:
     config_entry_id:

@@ -319,6 +319,18 @@
         }
       }
     },
+    "native_circulation_change": {
+      "name": "ZP Zirk. Pu. ändern",
+      "description": "Nur über die geprüfte Wochenansicht verwenden. Zwei getrennte Schreibvorgänge am Regler.",
+      "fields": {
+        "config_entry_id": {"name": "Konfigurationseintrag"},
+        "edit_token": {"name": "Einmalcode der Wochenansicht"},
+        "day": {"name": "Tag (Montag = 0)"},
+        "edge": {"name": "Beginn oder Ende"},
+        "delta": {"name": "Verschiebung in Minuten"},
+        "confirmation": {"name": "Änderung am Regler bestätigen"}
+      }
+    },
     "native_schedule_snapshot": {
       "name": "Zeitprogramme auslesen",
       "description": "Ohne Index alle Programme auflisten. Mit Index eine Woche auslesen. Nur für Administratoren.",
