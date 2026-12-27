@@ -2,6 +2,7 @@
 import unittest
 import types
 import test_native_hub as hub_tests
+from _heliotherm_polling_test.native_control_preview import control_sections, PREVIEW
 from test_native_hub import stub
 from _heliotherm_polling_test.native_control_preview import (defaults, staged_configuration, preview_bounds, observed_value, deny_change, customer_sp69_limits)
 
@@ -109,7 +110,7 @@ class PreviewTests(unittest.IsolatedAsyncioTestCase):
         root = Path(__file__).resolve().parents[1] / 'custom_components/ha_heliotherm'
         for lang in ('de', 'en'):
             self.hub.parameter_language = lang
-            forms = [json.loads(path.read_text(encoding='utf8'))['options']['step']['terms_'+lang]['data']
+            forms = [json.loads(path.read_text(encoding='utf8'))['options']['step']['terms_'+lang]['sections']
                      for path in (root / 'strings.json', *(root / 'translations').glob('*.json'))]
             for p in self.hub.parameter_index.values():
                 title = display(p,self.hub)
@@ -120,7 +121,9 @@ class PreviewTests(unittest.IsolatedAsyncioTestCase):
                     n = int(match.group())
                     p = next(p for p in self.hub.parameter_index.values() if p.address == ('SP',n))
                     for fields in forms:
-                        self.assertTrue(fields[key].startswith(display(p,self.hub)+' —'),key)
+                        group = fields[f'sp_{n}']
+                        self.assertEqual(group['name'], display(p,self.hub))
+                        self.assertTrue(group['data'][key])
             data = {**configured(),'native_enable_customer_sp69':True}
             control = next(e for e in self.previews(data) if e._parameter.number == 69)
             self.assertEqual(control._attr_name, 'test '+display(control._parameter,self.hub))
@@ -261,9 +264,10 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
             optional[key] = description
             return key
         from _heliotherm_polling_test.native_terms import LANGUAGE, LANGUAGES, language
-        vol = types.SimpleNamespace(Required=lambda key,default: key, Optional=optional_field, In=dict,
+        vol = types.SimpleNamespace(Required=lambda key,default=None: key, Optional=optional_field, In=dict,
             Schema=lambda x:x, All=lambda *a:a, Coerce=lambda x:x, Range=lambda **kw:kw)
         ns = dict(vol=vol, LANGUAGE=LANGUAGE, LANGUAGES=LANGUAGES, language=language,
+            control_sections=control_sections, PREVIEW=PREVIEW, section=lambda schema,opts:schema,
             cv=types.SimpleNamespace(string=str,port=int),
             CONF_PROTOCOL='protocol', DEFAULT_PROTOCOL='modbus', PROTOCOL_NATIVE='native_tcp',
             CONF_HOST='host', CONF_PORT='port', CONF_SCAN_INTERVAL='scan_interval',
@@ -280,13 +284,60 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
             hass=types.SimpleNamespace(config=types.SimpleNamespace(language='en'),
                 config_entries=types.SimpleNamespace(async_update_entry=update,async_reload=reload)),
             async_show_form=lambda **kw:kw,async_create_entry=lambda **kw:kw)
-        return flow,ns['async_step_init'],events
+        async def submit(flow, data=None):
+            if data is not None and protocol=='native_tcp':
+                data = dict(data)
+                data['polling'] = {'scan_interval':90,'native_delay_ms':50,'native_timeout':5}
+                for group, keys in control_sections():
+                    data[group] = {key:data.pop(key) for key in keys if key in data}
+            return await ns['async_step_init'](flow,data)
+        return flow,submit,events
+
+    async def test_installation_protocol_paths(self):
+        import ast
+        from pathlib import Path
+        from _heliotherm_polling_test.native_terms import LANGUAGE, LANGUAGES, language
+        path = Path(__file__).resolve().parents[1] / 'custom_components/ha_heliotherm/config_flow.py'
+        tree = ast.parse(path.read_text(encoding='utf8'))
+        cls = next(node for node in tree.body if getattr(node,'name',None)=='ConfigFlow')
+        methods = [node for node in cls.body if isinstance(node,ast.AsyncFunctionDef)]
+        ns = dict(CONF_HOST='host', CONF_NAME='name', CONF_PROTOCOL='protocol',
+                  PROTOCOL_NATIVE='native_tcp', LANGUAGE=LANGUAGE, LANGUAGES=LANGUAGES,
+                  language=language, host_valid=lambda host:bool(host), DATA_SCHEMA={},
+                  vol=types.SimpleNamespace(Required=lambda key,default:(key,default),
+                                            Schema=dict, In=dict))
+        exec(compile(ast.Module(body=methods,type_ignores=[]),str(path),'exec'),ns)
+        async def set_id(host):
+            self.assertEqual(host,'offline')
+        flow=types.SimpleNamespace(_host_in_configuration_exists=lambda host:False,
+            async_set_unique_id=set_id,_abort_if_unique_id_configured=lambda:None,
+            async_create_entry=lambda **kw:kw,async_show_form=lambda **kw:kw,
+            add_suggested_values_to_schema=lambda schema,data:data)
+        flow.async_step_native=lambda:ns['async_step_native'](flow)
+        data=dict(name='Example',host='offline',port=502,protocol='modbus')
+        self.assertEqual((await ns['async_step_user'](flow,data))['data'],data)
+        invalid=await ns['async_step_user'](flow,dict(data,host=''))
+        self.assertEqual(invalid['errors'],{'host':'invalid_host'})
+        data['protocol']='native_tcp'
+        result=await ns['async_step_user'](flow,data)
+        self.assertEqual(result['step_id'],'native')
+        self.assertEqual(dict(result['data_schema'].keys()),{LANGUAGE:'en','native_full_catalogue':False})
+        choices={LANGUAGE:'de','native_full_catalogue':True}
+        entry=await ns['async_step_native'](flow,choices)
+        self.assertEqual(entry['data'],{**data,**choices})
 
     async def test_native_form_has_staging_fields(self):
         flow,step,events=self.make_flow()
         result=await step(flow)
         self.assertEqual(result['data_schema']['native_parameter_language'], {'de':'Deutsch','en':'English'})
-        self.assertTrue(defaults().keys() <= result['data_schema'].keys())
+        schema = result['data_schema']
+        covered = {PREVIEW}
+        for group,keys in control_sections():
+            self.assertEqual(list(schema[group]),keys)
+            covered.update(keys)
+        self.assertEqual(covered,set(defaults()))
+        self.assertEqual(len(list(control_sections())),24)
+        self.assertEqual(set(schema['polling']),{'scan_interval','native_delay_ms','native_timeout'})
         self.assertFalse(events)
 
     async def test_independent_terminology(self):
@@ -346,6 +397,9 @@ class OptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         await step(flow,configured())
         self.assertEqual(events[0][0],'update')
         self.assertTrue(events[0][1]['native_stage_69'])
+        self.assertEqual(events[0][1]['scan_interval'],90)
+        self.assertNotIn('polling', events[0][1])
+        self.assertNotIn('sp_69', events[0][1])
         self.assertNotIn('approved_writes',events[0][1])
         self.assertEqual(events[1],('reload','offline'))
 

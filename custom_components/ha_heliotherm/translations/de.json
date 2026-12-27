@@ -2,272 +2,603 @@
   "config": {
     "step": {
       "user": {
+        "title": "Wärmepumpe verbinden",
+        "description": "Modbus TCP für das RCG oder natives TCP für ein transparentes RS232-Gateway wählen. Den am Gateway eingestellten Port eingeben.",
         "data": {
           "name": "Name",
-          "host": "Host",
-          "port": "Port",
-          "scan_interval": "Abfrageintervall",
-          "protocol": "Kommunikationsprotokoll"
+          "host": "Hostname oder IP-Adresse des Gateways",
+          "port": "TCP-Port",
+          "protocol": "Protokoll"
+        }
+      },
+      "native": {
+        "title": "Natives TCP einrichten",
+        "data": {
+          "native_parameter_language": "HaHeliotherm-Bezeichnungen",
+          "native_full_catalogue": "Alle 575 Parameter abfragen"
+        },
+        "data_description": {
+          "native_parameter_language": "Gilt für alle Nutzer dieses Eintrags und das Dashboard, unabhängig von der Sprache in Home Assistant.",
+          "native_full_catalogue": "Aktiviert die Hintergrundabfrage. Parameter der Fachmannebene bleiben schreibgeschützt."
         }
       }
+    },
+    "error": {
+      "already_configured": "Dieses Gateway ist bereits eingerichtet.",
+      "invalid_host": "Hostname oder IP-Adresse eingeben."
+    },
+    "abort": {
+      "already_configured": "Dieses Gateway ist bereits eingerichtet."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Optionen",
+        "title": "Modbus TCP · RCG",
         "data": {
-          "host": "Host",
-          "port": "Port"
+          "host": "Hostname oder IP-Adresse des Gateways",
+          "port": "TCP-Port"
         }
       },
       "terms_de": {
-        "title": "Optionen",
+        "title": "Natives TCP konfigurieren",
+        "description": "Speichern lädt die Integration neu. Nach einem Sprachwechsel die Einstellungen erneut öffnen.",
         "data": {
-          "host": "Host",
-          "port": "Port",
-          "scan_interval": "Abfrageintervall (Sekunden)",
-          "native_delay_ms": "Pause zwischen Anfragen (Millisekunden)",
-          "native_timeout": "Kommunikationszeitlimit (Sekunden)",
-          "native_full_catalogue": "Alle 575 Parameter im Hintergrund lesen (nur Anzeige)",
-          "native_parameter_language": "Sprache der Parameternamen (für alle Benutzer)",
-          "native_control_preview": "Native Kundenregler und Vorschauen anzeigen",
-          "native_stage_69": "Heizkreis – Raum-Solltemperatur (SP69) — Vorbereiten",
-          "native_min_69": "Heizkreis – Raum-Solltemperatur (SP69) — Anlagenminimum",
-          "native_max_69": "Heizkreis – Raum-Solltemperatur (SP69) — Anlagenmaximum",
-          "native_stage_71": "Heizkreis – Aufheiztemp. (SP71) — Vorbereiten",
-          "native_min_71": "Heizkreis – Aufheiztemp. (SP71) — Anlagenminimum",
-          "native_max_71": "Heizkreis – Aufheiztemp. (SP71) — Anlagenmaximum",
-          "native_stage_72": "Heizkreis – Absenktemp. (SP72) — Vorbereiten",
-          "native_min_72": "Heizkreis – Absenktemp. (SP72) — Anlagenminimum",
-          "native_max_72": "Heizkreis – Absenktemp. (SP72) — Anlagenmaximum",
-          "native_enable_customer_sp69": "Heizkreis – Raum-Solltemperatur (SP69) — Schreibtest aktivieren (nur Administratoren)",
-          "native_enable_customer_sp71": "Heizkreis – Aufheiztemp. (SP71) — Schreibtest aktivieren (nur Administratoren)",
-          "native_enable_customer_sp72": "Heizkreis – Absenktemp. (SP72) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_76": "Heizgrenze (SP76) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_76": "Heizgrenze (SP76) — Anlagenminimum",
-          "native_max_76": "Heizgrenze (SP76) — Anlagenmaximum",
-          "native_enable_customer_sp76": "Heizgrenze (SP76) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_80": "RL Soll 18 °C (SP80) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_80": "RL Soll 18 °C (SP80) — Anlagenminimum",
-          "native_max_80": "RL Soll 18 °C (SP80) — Anlagenmaximum",
-          "native_enable_customer_sp80": "RL Soll 18 °C (SP80) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_81": "RL Soll 0 °C (SP81) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_81": "RL Soll 0 °C (SP81) — Anlagenminimum",
-          "native_max_81": "RL Soll 0 °C (SP81) — Anlagenmaximum",
-          "native_enable_customer_sp81": "RL Soll 0 °C (SP81) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_82": "RL Soll −15 °C (SP82) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_82": "RL Soll −15 °C (SP82) — Anlagenminimum",
-          "native_max_82": "RL Soll −15 °C (SP82) — Anlagenmaximum",
-          "native_enable_customer_sp82": "RL Soll −15 °C (SP82) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_83": "WW Norm (SP83) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_83": "WW Norm (SP83) — Anlagenminimum",
-          "native_max_83": "WW Norm (SP83) — Anlagenmaximum",
-          "native_enable_customer_sp83": "WW Norm (SP83) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_13": "Betriebsart (SP13) — Vorbereiten (1 ↔ 4)",
-          "native_min_13": "Betriebsart (SP13) — Anlagenminimum",
-          "native_max_13": "Betriebsart (SP13) — Anlagenmaximum",
-          "native_enable_customer_sp13": "Betriebsart (SP13) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp13": "Betriebsart (SP13) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_49": "Einschaltverz. (SP49) — Vorbereiten (zwei benachbarte Werte)",
-          "native_enable_customer_sp49": "Einschaltverz. (SP49) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp49": "Einschaltverz. (SP49) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_min_49": "Einschaltverz. (SP49) — Anlagenminimum",
-          "native_max_49": "Einschaltverz. (SP49) — Anlagenmaximum",
-          "native_stage_50": "Nachl. Zeit (SP50) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_50": "Nachl. Zeit (SP50) — Anlagenminimum",
-          "native_max_50": "Nachl. Zeit (SP50) — Anlagenmaximum",
-          "native_enable_customer_sp50": "Nachl. Zeit (SP50) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp50": "Nachl. Zeit (SP50) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_51": "Schaltuhr (SP51) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_51": "Schaltuhr (SP51) — Anlagenminimum",
-          "native_max_51": "Schaltuhr (SP51) — Anlagenmaximum",
-          "native_enable_customer_sp51": "Schaltuhr (SP51) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp51": "Schaltuhr (SP51) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_85": "WW Min (SP85) — Vorbereiten (zwei benachbarte Werte)",
-          "native_enable_customer_sp85": "WW Min (SP85) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp85": "WW Min (SP85) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_min_85": "WW Min (SP85) — Anlagenminimum",
-          "native_max_85": "WW Min (SP85) — Anlagenmaximum",
-          "native_stage_200": "Mischer 1 – Raum-Solltemperatur (SP200) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_200": "Mischer 1 – Raum-Solltemperatur (SP200) — Anlagenminimum",
-          "native_max_200": "Mischer 1 – Raum-Solltemperatur (SP200) — Anlagenmaximum",
-          "native_enable_customer_sp200": "Mischer 1 – Raum-Solltemperatur (SP200) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp200": "Mischer 1 – Raum-Solltemperatur (SP200) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_202": "Mischer 1 – Aufheiztemp. (SP202) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_202": "Mischer 1 – Aufheiztemp. (SP202) — Anlagenminimum",
-          "native_max_202": "Mischer 1 – Aufheiztemp. (SP202) — Anlagenmaximum",
-          "native_enable_customer_sp202": "Mischer 1 – Aufheiztemp. (SP202) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp202": "Mischer 1 – Aufheiztemp. (SP202) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_203": "Mischer 1 – Absenktemp. (SP203) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_203": "Mischer 1 – Absenktemp. (SP203) — Anlagenminimum",
-          "native_max_203": "Mischer 1 – Absenktemp. (SP203) — Anlagenmaximum",
-          "native_enable_customer_sp203": "Mischer 1 – Absenktemp. (SP203) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp203": "Mischer 1 – Absenktemp. (SP203) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_221": "Mischer 1 – Betriebsart (SP221) — Nur Vorschau",
-          "native_min_221": "Mischer 1 – Betriebsart (SP221) — Anlagenminimum",
-          "native_max_221": "Mischer 1 – Betriebsart (SP221) — Anlagenmaximum",
-          "native_stage_223": "Mischer 2 – Raum-Solltemperatur (SP223) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_223": "Mischer 2 – Raum-Solltemperatur (SP223) — Anlagenminimum",
-          "native_max_223": "Mischer 2 – Raum-Solltemperatur (SP223) — Anlagenmaximum",
-          "native_enable_customer_sp223": "Mischer 2 – Raum-Solltemperatur (SP223) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp223": "Mischer 2 – Raum-Solltemperatur (SP223) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_225": "Mischer 2 – Aufheiztemp. (SP225) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_225": "Mischer 2 – Aufheiztemp. (SP225) — Anlagenminimum",
-          "native_max_225": "Mischer 2 – Aufheiztemp. (SP225) — Anlagenmaximum",
-          "native_enable_customer_sp225": "Mischer 2 – Aufheiztemp. (SP225) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp225": "Mischer 2 – Aufheiztemp. (SP225) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_226": "Mischer 2 – Absenktemp. (SP226) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_226": "Mischer 2 – Absenktemp. (SP226) — Anlagenminimum",
-          "native_max_226": "Mischer 2 – Absenktemp. (SP226) — Anlagenmaximum",
-          "native_enable_customer_sp226": "Mischer 2 – Absenktemp. (SP226) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp226": "Mischer 2 – Absenktemp. (SP226) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_244": "Mischer 2 – Betriebsart (SP244) — Nur Vorschau",
-          "native_min_244": "Mischer 2 – Betriebsart (SP244) — Anlagenminimum",
-          "native_max_244": "Mischer 2 – Betriebsart (SP244) — Anlagenmaximum",
-          "native_stage_249": "Party – RLT min (SP249) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_249": "Party – RLT min (SP249) — Anlagenminimum",
-          "native_max_249": "Party – RLT min (SP249) — Anlagenmaximum",
-          "native_enable_customer_sp249": "Party – RLT min (SP249) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp249": "Party – RLT min (SP249) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_250": "Party M1 – VL_T min (SP250) — Vorbereiten (zwei benachbarte Werte)",
-          "native_enable_customer_sp250": "Party M1 – VL_T min (SP250) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp250": "Party M1 – VL_T min (SP250) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_min_250": "Party M1 – VL_T min (SP250) — Anlagenminimum",
-          "native_max_250": "Party M1 – VL_T min (SP250) — Anlagenmaximum",
-          "native_stage_251": "Party M2 – VLT min (SP251) — Vorbereiten (zwei benachbarte Werte)",
-          "native_enable_customer_sp251": "Party M2 – VLT min (SP251) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp251": "Party M2 – VLT min (SP251) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_min_251": "Party M2 – VLT min (SP251) — Anlagenminimum",
-          "native_max_251": "Party M2 – VLT min (SP251) — Anlagenmaximum"
+          "host": "Hostname oder IP-Adresse des Gateways",
+          "port": "TCP-Port",
+          "native_parameter_language": "HaHeliotherm-Bezeichnungen",
+          "native_full_catalogue": "Alle 575 Parameter abfragen",
+          "native_control_preview": "Kundenparameter und Vorschauen anzeigen"
         },
-        "description": "Die Sprache der Parameternamen gilt nach dem Speichern für diesen Eintrag. Die Sprache von Home Assistant bleibt unverändert."
+        "data_description": {
+          "native_parameter_language": "Gilt für alle Nutzer dieses Eintrags und das Dashboard, unabhängig von der Sprache in Home Assistant.",
+          "native_full_catalogue": "Aktiviert die Hintergrundabfrage. Parameter der Fachmannebene bleiben schreibgeschützt.",
+          "native_control_preview": "Für einen Test zusätzlich den Parameter vorbereiten, beide Grenzen eingeben und die Freigabe im Abschnitt erteilen."
+        },
+        "sections": {
+          "polling": {
+            "name": "Abfrage und Zeitverhalten",
+            "data": {
+              "scan_interval": "Abfrageintervall (Sekunden) · 30–600",
+              "native_delay_ms": "Pause zwischen Anfragen (Millisekunden) · 0–500",
+              "native_timeout": "Kommunikationszeitlimit (Sekunden) · 2–15"
+            }
+          },
+          "sp_13": {
+            "name": "Betriebsart (SP13)",
+            "description": "Test nur zwischen Automatik (1) und Dauerbetrieb (4). 1 und 4 eingeben.",
+            "data": {
+              "native_stage_13": "Vorschau vorbereiten",
+              "native_min_13": "Untergrenze der Anlage",
+              "native_max_13": "Obergrenze der Anlage",
+              "native_verify_customer_sp13": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp13": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_69": {
+            "name": "Heizkreis – Raum-Solltemperatur (SP69)",
+            "description": "Integrationsgrenzen 10–25 °C · Schrittweite 0.5 °C.",
+            "data": {
+              "native_stage_69": "Vorschau vorbereiten",
+              "native_min_69": "Untergrenze der Anlage",
+              "native_max_69": "Obergrenze der Anlage",
+              "native_enable_customer_sp69": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_71": {
+            "name": "Heizkreis – Aufheiztemp. (SP71)",
+            "description": "Integrationsgrenzen 1–10 °C · Schrittweite 1 °C.",
+            "data": {
+              "native_stage_71": "Vorschau vorbereiten",
+              "native_min_71": "Untergrenze der Anlage",
+              "native_max_71": "Obergrenze der Anlage",
+              "native_enable_customer_sp71": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_72": {
+            "name": "Heizkreis – Absenktemp. (SP72)",
+            "description": "Integrationsgrenzen -10–-1 °C · Schrittweite 1 °C.",
+            "data": {
+              "native_stage_72": "Vorschau vorbereiten",
+              "native_min_72": "Untergrenze der Anlage",
+              "native_max_72": "Obergrenze der Anlage",
+              "native_enable_customer_sp72": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_76": {
+            "name": "Heizgrenze (SP76)",
+            "description": "Integrationsgrenzen 0–45 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_76": "Vorschau vorbereiten",
+              "native_min_76": "Untergrenze der Anlage",
+              "native_max_76": "Obergrenze der Anlage",
+              "native_enable_customer_sp76": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_80": {
+            "name": "RL Soll 18 °C (SP80)",
+            "description": "Integrationsgrenzen 15–40 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_80": "Vorschau vorbereiten",
+              "native_min_80": "Untergrenze der Anlage",
+              "native_max_80": "Obergrenze der Anlage",
+              "native_enable_customer_sp80": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_81": {
+            "name": "RL Soll 0 °C (SP81)",
+            "description": "Integrationsgrenzen 20–50 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_81": "Vorschau vorbereiten",
+              "native_min_81": "Untergrenze der Anlage",
+              "native_max_81": "Obergrenze der Anlage",
+              "native_enable_customer_sp81": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_82": {
+            "name": "RL Soll −15 °C (SP82)",
+            "description": "Integrationsgrenzen 25–60 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_82": "Vorschau vorbereiten",
+              "native_min_82": "Untergrenze der Anlage",
+              "native_max_82": "Obergrenze der Anlage",
+              "native_enable_customer_sp82": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_83": {
+            "name": "WW Norm (SP83)",
+            "description": "Integrationsgrenzen 10–75 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_83": "Vorschau vorbereiten",
+              "native_min_83": "Untergrenze der Anlage",
+              "native_max_83": "Obergrenze der Anlage",
+              "native_enable_customer_sp83": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_85": {
+            "name": "WW Min (SP85)",
+            "description": "Integrationsgrenzen 5–45 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_85": "Vorschau vorbereiten",
+              "native_min_85": "Untergrenze der Anlage",
+              "native_max_85": "Obergrenze der Anlage",
+              "native_verify_customer_sp85": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp85": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_49": {
+            "name": "Einschaltverz. (SP49)",
+            "description": "Integrationsgrenzen 0–900 s · Schrittweite 1 s. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_49": "Vorschau vorbereiten",
+              "native_min_49": "Untergrenze der Anlage",
+              "native_max_49": "Obergrenze der Anlage",
+              "native_verify_customer_sp49": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp49": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_50": {
+            "name": "Nachl. Zeit (SP50)",
+            "description": "Integrationsgrenzen 0–600 s · Schrittweite 1 s. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_50": "Vorschau vorbereiten",
+              "native_min_50": "Untergrenze der Anlage",
+              "native_max_50": "Obergrenze der Anlage",
+              "native_verify_customer_sp50": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp50": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_51": {
+            "name": "Schaltuhr (SP51)",
+            "description": "0 (Nein) und 1 (Ja) eingeben.",
+            "data": {
+              "native_stage_51": "Vorschau vorbereiten",
+              "native_min_51": "Untergrenze der Anlage",
+              "native_max_51": "Obergrenze der Anlage",
+              "native_verify_customer_sp51": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp51": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_221": {
+            "name": "Mischer 1 – Betriebsart (SP221)",
+            "description": "Integrationsgrenzen 0–7 · Schrittweite 1. Nur Vorschau. Betriebsart schreibgeschützt.",
+            "data": {
+              "native_stage_221": "Vorschau vorbereiten",
+              "native_min_221": "Untergrenze der Anlage",
+              "native_max_221": "Obergrenze der Anlage"
+            }
+          },
+          "sp_200": {
+            "name": "Mischer 1 – Raum-Solltemperatur (SP200)",
+            "description": "Integrationsgrenzen 10–25 °C · Schrittweite 0.5 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_200": "Vorschau vorbereiten",
+              "native_min_200": "Untergrenze der Anlage",
+              "native_max_200": "Obergrenze der Anlage",
+              "native_verify_customer_sp200": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp200": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_202": {
+            "name": "Mischer 1 – Aufheiztemp. (SP202)",
+            "description": "Integrationsgrenzen 1–10 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_202": "Vorschau vorbereiten",
+              "native_min_202": "Untergrenze der Anlage",
+              "native_max_202": "Obergrenze der Anlage",
+              "native_verify_customer_sp202": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp202": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_203": {
+            "name": "Mischer 1 – Absenktemp. (SP203)",
+            "description": "Integrationsgrenzen -10–-1 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_203": "Vorschau vorbereiten",
+              "native_min_203": "Untergrenze der Anlage",
+              "native_max_203": "Obergrenze der Anlage",
+              "native_verify_customer_sp203": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp203": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_244": {
+            "name": "Mischer 2 – Betriebsart (SP244)",
+            "description": "Integrationsgrenzen 0–7 · Schrittweite 1. Nur Vorschau. Betriebsart schreibgeschützt.",
+            "data": {
+              "native_stage_244": "Vorschau vorbereiten",
+              "native_min_244": "Untergrenze der Anlage",
+              "native_max_244": "Obergrenze der Anlage"
+            }
+          },
+          "sp_223": {
+            "name": "Mischer 2 – Raum-Solltemperatur (SP223)",
+            "description": "Integrationsgrenzen 10–25 °C · Schrittweite 0.5 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_223": "Vorschau vorbereiten",
+              "native_min_223": "Untergrenze der Anlage",
+              "native_max_223": "Obergrenze der Anlage",
+              "native_verify_customer_sp223": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp223": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_225": {
+            "name": "Mischer 2 – Aufheiztemp. (SP225)",
+            "description": "Integrationsgrenzen 1–10 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_225": "Vorschau vorbereiten",
+              "native_min_225": "Untergrenze der Anlage",
+              "native_max_225": "Obergrenze der Anlage",
+              "native_verify_customer_sp225": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp225": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_226": {
+            "name": "Mischer 2 – Absenktemp. (SP226)",
+            "description": "Integrationsgrenzen -10–-1 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_226": "Vorschau vorbereiten",
+              "native_min_226": "Untergrenze der Anlage",
+              "native_max_226": "Obergrenze der Anlage",
+              "native_verify_customer_sp226": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp226": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_249": {
+            "name": "Party – RLT min (SP249)",
+            "description": "Integrationsgrenzen 20–40 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_249": "Vorschau vorbereiten",
+              "native_min_249": "Untergrenze der Anlage",
+              "native_max_249": "Obergrenze der Anlage",
+              "native_verify_customer_sp249": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp249": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_250": {
+            "name": "Party M1 – VL_T min (SP250)",
+            "description": "Integrationsgrenzen 20–40 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_250": "Vorschau vorbereiten",
+              "native_min_250": "Untergrenze der Anlage",
+              "native_max_250": "Obergrenze der Anlage",
+              "native_verify_customer_sp250": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp250": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_251": {
+            "name": "Party M2 – VLT min (SP251)",
+            "description": "Integrationsgrenzen 20–40 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_251": "Vorschau vorbereiten",
+              "native_min_251": "Untergrenze der Anlage",
+              "native_max_251": "Obergrenze der Anlage",
+              "native_verify_customer_sp251": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp251": "Teständerungen durch Administratoren zulassen"
+            }
+          }
+        }
       },
       "terms_en": {
-        "title": "Optionen",
+        "title": "Natives TCP konfigurieren",
+        "description": "Speichern lädt die Integration neu. Nach einem Sprachwechsel die Einstellungen erneut öffnen.",
         "data": {
-          "host": "Host",
-          "port": "Port",
-          "scan_interval": "Abfrageintervall (Sekunden)",
-          "native_delay_ms": "Pause zwischen Anfragen (Millisekunden)",
-          "native_timeout": "Kommunikationszeitlimit (Sekunden)",
-          "native_full_catalogue": "Alle 575 Parameter im Hintergrund lesen (nur Anzeige)",
-          "native_parameter_language": "Sprache der Parameternamen (für alle Benutzer)",
-          "native_control_preview": "Native Kundenregler und Vorschauen anzeigen",
-          "native_stage_69": "Heating circuit room target temperature (SP69) — Vorbereiten",
-          "native_min_69": "Heating circuit room target temperature (SP69) — Anlagenminimum",
-          "native_max_69": "Heating circuit room target temperature (SP69) — Anlagenmaximum",
-          "native_stage_71": "Heating circuit warm-up temperature offset (SP71) — Vorbereiten",
-          "native_min_71": "Heating circuit warm-up temperature offset (SP71) — Anlagenminimum",
-          "native_max_71": "Heating circuit warm-up temperature offset (SP71) — Anlagenmaximum",
-          "native_stage_72": "Heating circuit setback temperature offset (SP72) — Vorbereiten",
-          "native_min_72": "Heating circuit setback temperature offset (SP72) — Anlagenminimum",
-          "native_max_72": "Heating circuit setback temperature offset (SP72) — Anlagenmaximum",
-          "native_enable_customer_sp69": "Heating circuit room target temperature (SP69) — Schreibtest aktivieren (nur Administratoren)",
-          "native_enable_customer_sp71": "Heating circuit warm-up temperature offset (SP71) — Schreibtest aktivieren (nur Administratoren)",
-          "native_enable_customer_sp72": "Heating circuit setback temperature offset (SP72) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_76": "Heating outdoor temperature limit (SP76) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_76": "Heating outdoor temperature limit (SP76) — Anlagenminimum",
-          "native_max_76": "Heating outdoor temperature limit (SP76) — Anlagenmaximum",
-          "native_enable_customer_sp76": "Heating outdoor temperature limit (SP76) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_80": "Return target at 18 °C (SP80) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_80": "Return target at 18 °C (SP80) — Anlagenminimum",
-          "native_max_80": "Return target at 18 °C (SP80) — Anlagenmaximum",
-          "native_enable_customer_sp80": "Return target at 18 °C (SP80) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_81": "Return target at 0 °C (SP81) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_81": "Return target at 0 °C (SP81) — Anlagenminimum",
-          "native_max_81": "Return target at 0 °C (SP81) — Anlagenmaximum",
-          "native_enable_customer_sp81": "Return target at 0 °C (SP81) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_82": "Return target at −15 °C (SP82) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_82": "Return target at −15 °C (SP82) — Anlagenminimum",
-          "native_max_82": "Return target at −15 °C (SP82) — Anlagenmaximum",
-          "native_enable_customer_sp82": "Return target at −15 °C (SP82) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_83": "Normal domestic hot water target (SP83) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_83": "Normal domestic hot water target (SP83) — Anlagenminimum",
-          "native_max_83": "Normal domestic hot water target (SP83) — Anlagenmaximum",
-          "native_enable_customer_sp83": "Normal domestic hot water target (SP83) — Schreibtest aktivieren (nur Administratoren)",
-          "native_stage_13": "Operating mode (SP13) — Vorbereiten (1 ↔ 4)",
-          "native_min_13": "Operating mode (SP13) — Anlagenminimum",
-          "native_max_13": "Operating mode (SP13) — Anlagenmaximum",
-          "native_enable_customer_sp13": "Operating mode (SP13) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp13": "Operating mode (SP13) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_49": "DHW circulation start delay (SP49) — Vorbereiten (zwei benachbarte Werte)",
-          "native_enable_customer_sp49": "DHW circulation start delay (SP49) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp49": "DHW circulation start delay (SP49) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_min_49": "DHW circulation start delay (SP49) — Anlagenminimum",
-          "native_max_49": "DHW circulation start delay (SP49) — Anlagenmaximum",
-          "native_stage_50": "DHW circulation overrun time (SP50) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_50": "DHW circulation overrun time (SP50) — Anlagenminimum",
-          "native_max_50": "DHW circulation overrun time (SP50) — Anlagenmaximum",
-          "native_enable_customer_sp50": "DHW circulation overrun time (SP50) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp50": "DHW circulation overrun time (SP50) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_51": "DHW circulation timer (SP51) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_51": "DHW circulation timer (SP51) — Anlagenminimum",
-          "native_max_51": "DHW circulation timer (SP51) — Anlagenmaximum",
-          "native_enable_customer_sp51": "DHW circulation timer (SP51) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp51": "DHW circulation timer (SP51) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_85": "Minimum domestic hot water target (SP85) — Vorbereiten (zwei benachbarte Werte)",
-          "native_enable_customer_sp85": "Minimum domestic hot water target (SP85) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp85": "Minimum domestic hot water target (SP85) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_min_85": "Minimum domestic hot water target (SP85) — Anlagenminimum",
-          "native_max_85": "Minimum domestic hot water target (SP85) — Anlagenmaximum",
-          "native_stage_200": "Mixing circuit 1 room target temperature (SP200) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_200": "Mixing circuit 1 room target temperature (SP200) — Anlagenminimum",
-          "native_max_200": "Mixing circuit 1 room target temperature (SP200) — Anlagenmaximum",
-          "native_enable_customer_sp200": "Mixing circuit 1 room target temperature (SP200) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp200": "Mixing circuit 1 room target temperature (SP200) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_202": "Mixing circuit 1 warm-up temperature offset (SP202) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_202": "Mixing circuit 1 warm-up temperature offset (SP202) — Anlagenminimum",
-          "native_max_202": "Mixing circuit 1 warm-up temperature offset (SP202) — Anlagenmaximum",
-          "native_enable_customer_sp202": "Mixing circuit 1 warm-up temperature offset (SP202) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp202": "Mixing circuit 1 warm-up temperature offset (SP202) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_203": "Mixing circuit 1 setback temperature offset (SP203) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_203": "Mixing circuit 1 setback temperature offset (SP203) — Anlagenminimum",
-          "native_max_203": "Mixing circuit 1 setback temperature offset (SP203) — Anlagenmaximum",
-          "native_enable_customer_sp203": "Mixing circuit 1 setback temperature offset (SP203) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp203": "Mixing circuit 1 setback temperature offset (SP203) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_221": "Mixing circuit 1 operating mode (SP221) — Nur Vorschau",
-          "native_min_221": "Mixing circuit 1 operating mode (SP221) — Anlagenminimum",
-          "native_max_221": "Mixing circuit 1 operating mode (SP221) — Anlagenmaximum",
-          "native_stage_223": "Mixing circuit 2 room target temperature (SP223) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_223": "Mixing circuit 2 room target temperature (SP223) — Anlagenminimum",
-          "native_max_223": "Mixing circuit 2 room target temperature (SP223) — Anlagenmaximum",
-          "native_enable_customer_sp223": "Mixing circuit 2 room target temperature (SP223) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp223": "Mixing circuit 2 room target temperature (SP223) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_225": "Mixing circuit 2 warm-up temperature offset (SP225) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_225": "Mixing circuit 2 warm-up temperature offset (SP225) — Anlagenminimum",
-          "native_max_225": "Mixing circuit 2 warm-up temperature offset (SP225) — Anlagenmaximum",
-          "native_enable_customer_sp225": "Mixing circuit 2 warm-up temperature offset (SP225) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp225": "Mixing circuit 2 warm-up temperature offset (SP225) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_226": "Mixing circuit 2 setback temperature offset (SP226) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_226": "Mixing circuit 2 setback temperature offset (SP226) — Anlagenminimum",
-          "native_max_226": "Mixing circuit 2 setback temperature offset (SP226) — Anlagenmaximum",
-          "native_enable_customer_sp226": "Mixing circuit 2 setback temperature offset (SP226) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp226": "Mixing circuit 2 setback temperature offset (SP226) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_244": "Mixing circuit 2 operating mode (SP244) — Nur Vorschau",
-          "native_min_244": "Mixing circuit 2 operating mode (SP244) — Anlagenminimum",
-          "native_max_244": "Mixing circuit 2 operating mode (SP244) — Anlagenmaximum",
-          "native_stage_249": "Heating party minimum return target (SP249) — Vorbereiten (zwei benachbarte Werte)",
-          "native_min_249": "Heating party minimum return target (SP249) — Anlagenminimum",
-          "native_max_249": "Heating party minimum return target (SP249) — Anlagenmaximum",
-          "native_enable_customer_sp249": "Heating party minimum return target (SP249) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp249": "Heating party minimum return target (SP249) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_stage_250": "Mixing circuit 1 party minimum flow temperature (SP250) — Vorbereiten (zwei benachbarte Werte)",
-          "native_enable_customer_sp250": "Mixing circuit 1 party minimum flow temperature (SP250) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp250": "Mixing circuit 1 party minimum flow temperature (SP250) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_min_250": "Mixing circuit 1 party minimum flow temperature (SP250) — Anlagenminimum",
-          "native_max_250": "Mixing circuit 1 party minimum flow temperature (SP250) — Anlagenmaximum",
-          "native_stage_251": "Mixing circuit 2 party minimum flow temperature (SP251) — Vorbereiten (zwei benachbarte Werte)",
-          "native_enable_customer_sp251": "Mixing circuit 2 party minimum flow temperature (SP251) — Schreibtest aktivieren (nur Administratoren)",
-          "native_verify_customer_sp251": "Mixing circuit 2 party minimum flow temperature (SP251) — Kundenmenü, Zuordnung, Einheit und Anlageneignung persönlich geprüft",
-          "native_min_251": "Mixing circuit 2 party minimum flow temperature (SP251) — Anlagenminimum",
-          "native_max_251": "Mixing circuit 2 party minimum flow temperature (SP251) — Anlagenmaximum"
+          "host": "Hostname oder IP-Adresse des Gateways",
+          "port": "TCP-Port",
+          "native_parameter_language": "HaHeliotherm-Bezeichnungen",
+          "native_full_catalogue": "Alle 575 Parameter abfragen",
+          "native_control_preview": "Kundenparameter und Vorschauen anzeigen"
         },
-        "description": "Die Sprache der Parameternamen gilt nach dem Speichern für diesen Eintrag. Die Sprache von Home Assistant bleibt unverändert."
+        "data_description": {
+          "native_parameter_language": "Gilt für alle Nutzer dieses Eintrags und das Dashboard, unabhängig von der Sprache in Home Assistant.",
+          "native_full_catalogue": "Aktiviert die Hintergrundabfrage. Parameter der Fachmannebene bleiben schreibgeschützt.",
+          "native_control_preview": "Für einen Test zusätzlich den Parameter vorbereiten, beide Grenzen eingeben und die Freigabe im Abschnitt erteilen."
+        },
+        "sections": {
+          "polling": {
+            "name": "Abfrage und Zeitverhalten",
+            "data": {
+              "scan_interval": "Abfrageintervall (Sekunden) · 30–600",
+              "native_delay_ms": "Pause zwischen Anfragen (Millisekunden) · 0–500",
+              "native_timeout": "Kommunikationszeitlimit (Sekunden) · 2–15"
+            }
+          },
+          "sp_13": {
+            "name": "Operating mode (SP13)",
+            "description": "Test nur zwischen Automatik (1) und Dauerbetrieb (4). 1 und 4 eingeben.",
+            "data": {
+              "native_stage_13": "Vorschau vorbereiten",
+              "native_min_13": "Untergrenze der Anlage",
+              "native_max_13": "Obergrenze der Anlage",
+              "native_verify_customer_sp13": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp13": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_69": {
+            "name": "Heating circuit room target temperature (SP69)",
+            "description": "Integrationsgrenzen 10–25 °C · Schrittweite 0.5 °C.",
+            "data": {
+              "native_stage_69": "Vorschau vorbereiten",
+              "native_min_69": "Untergrenze der Anlage",
+              "native_max_69": "Obergrenze der Anlage",
+              "native_enable_customer_sp69": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_71": {
+            "name": "Heating circuit warm-up temperature offset (SP71)",
+            "description": "Integrationsgrenzen 1–10 °C · Schrittweite 1 °C.",
+            "data": {
+              "native_stage_71": "Vorschau vorbereiten",
+              "native_min_71": "Untergrenze der Anlage",
+              "native_max_71": "Obergrenze der Anlage",
+              "native_enable_customer_sp71": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_72": {
+            "name": "Heating circuit setback temperature offset (SP72)",
+            "description": "Integrationsgrenzen -10–-1 °C · Schrittweite 1 °C.",
+            "data": {
+              "native_stage_72": "Vorschau vorbereiten",
+              "native_min_72": "Untergrenze der Anlage",
+              "native_max_72": "Obergrenze der Anlage",
+              "native_enable_customer_sp72": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_76": {
+            "name": "Heating outdoor temperature limit (SP76)",
+            "description": "Integrationsgrenzen 0–45 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_76": "Vorschau vorbereiten",
+              "native_min_76": "Untergrenze der Anlage",
+              "native_max_76": "Obergrenze der Anlage",
+              "native_enable_customer_sp76": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_80": {
+            "name": "Return target at 18 °C (SP80)",
+            "description": "Integrationsgrenzen 15–40 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_80": "Vorschau vorbereiten",
+              "native_min_80": "Untergrenze der Anlage",
+              "native_max_80": "Obergrenze der Anlage",
+              "native_enable_customer_sp80": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_81": {
+            "name": "Return target at 0 °C (SP81)",
+            "description": "Integrationsgrenzen 20–50 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_81": "Vorschau vorbereiten",
+              "native_min_81": "Untergrenze der Anlage",
+              "native_max_81": "Obergrenze der Anlage",
+              "native_enable_customer_sp81": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_82": {
+            "name": "Return target at −15 °C (SP82)",
+            "description": "Integrationsgrenzen 25–60 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_82": "Vorschau vorbereiten",
+              "native_min_82": "Untergrenze der Anlage",
+              "native_max_82": "Obergrenze der Anlage",
+              "native_enable_customer_sp82": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_83": {
+            "name": "Normal domestic hot water target (SP83)",
+            "description": "Integrationsgrenzen 10–75 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_83": "Vorschau vorbereiten",
+              "native_min_83": "Untergrenze der Anlage",
+              "native_max_83": "Obergrenze der Anlage",
+              "native_enable_customer_sp83": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_85": {
+            "name": "Minimum domestic hot water target (SP85)",
+            "description": "Integrationsgrenzen 5–45 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_85": "Vorschau vorbereiten",
+              "native_min_85": "Untergrenze der Anlage",
+              "native_max_85": "Obergrenze der Anlage",
+              "native_verify_customer_sp85": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp85": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_49": {
+            "name": "DHW circulation start delay (SP49)",
+            "description": "Integrationsgrenzen 0–900 s · Schrittweite 1 s. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_49": "Vorschau vorbereiten",
+              "native_min_49": "Untergrenze der Anlage",
+              "native_max_49": "Obergrenze der Anlage",
+              "native_verify_customer_sp49": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp49": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_50": {
+            "name": "DHW circulation overrun time (SP50)",
+            "description": "Integrationsgrenzen 0–600 s · Schrittweite 1 s. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_50": "Vorschau vorbereiten",
+              "native_min_50": "Untergrenze der Anlage",
+              "native_max_50": "Obergrenze der Anlage",
+              "native_verify_customer_sp50": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp50": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_51": {
+            "name": "DHW circulation timer (SP51)",
+            "description": "0 (Nein) und 1 (Ja) eingeben.",
+            "data": {
+              "native_stage_51": "Vorschau vorbereiten",
+              "native_min_51": "Untergrenze der Anlage",
+              "native_max_51": "Obergrenze der Anlage",
+              "native_verify_customer_sp51": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp51": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_221": {
+            "name": "Mixing circuit 1 operating mode (SP221)",
+            "description": "Integrationsgrenzen 0–7 · Schrittweite 1. Nur Vorschau. Betriebsart schreibgeschützt.",
+            "data": {
+              "native_stage_221": "Vorschau vorbereiten",
+              "native_min_221": "Untergrenze der Anlage",
+              "native_max_221": "Obergrenze der Anlage"
+            }
+          },
+          "sp_200": {
+            "name": "Mixing circuit 1 room target temperature (SP200)",
+            "description": "Integrationsgrenzen 10–25 °C · Schrittweite 0.5 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_200": "Vorschau vorbereiten",
+              "native_min_200": "Untergrenze der Anlage",
+              "native_max_200": "Obergrenze der Anlage",
+              "native_verify_customer_sp200": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp200": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_202": {
+            "name": "Mixing circuit 1 warm-up temperature offset (SP202)",
+            "description": "Integrationsgrenzen 1–10 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_202": "Vorschau vorbereiten",
+              "native_min_202": "Untergrenze der Anlage",
+              "native_max_202": "Obergrenze der Anlage",
+              "native_verify_customer_sp202": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp202": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_203": {
+            "name": "Mixing circuit 1 setback temperature offset (SP203)",
+            "description": "Integrationsgrenzen -10–-1 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_203": "Vorschau vorbereiten",
+              "native_min_203": "Untergrenze der Anlage",
+              "native_max_203": "Obergrenze der Anlage",
+              "native_verify_customer_sp203": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp203": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_244": {
+            "name": "Mixing circuit 2 operating mode (SP244)",
+            "description": "Integrationsgrenzen 0–7 · Schrittweite 1. Nur Vorschau. Betriebsart schreibgeschützt.",
+            "data": {
+              "native_stage_244": "Vorschau vorbereiten",
+              "native_min_244": "Untergrenze der Anlage",
+              "native_max_244": "Obergrenze der Anlage"
+            }
+          },
+          "sp_223": {
+            "name": "Mixing circuit 2 room target temperature (SP223)",
+            "description": "Integrationsgrenzen 10–25 °C · Schrittweite 0.5 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_223": "Vorschau vorbereiten",
+              "native_min_223": "Untergrenze der Anlage",
+              "native_max_223": "Obergrenze der Anlage",
+              "native_verify_customer_sp223": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp223": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_225": {
+            "name": "Mixing circuit 2 warm-up temperature offset (SP225)",
+            "description": "Integrationsgrenzen 1–10 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_225": "Vorschau vorbereiten",
+              "native_min_225": "Untergrenze der Anlage",
+              "native_max_225": "Obergrenze der Anlage",
+              "native_verify_customer_sp225": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp225": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_226": {
+            "name": "Mixing circuit 2 setback temperature offset (SP226)",
+            "description": "Integrationsgrenzen -10–-1 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_226": "Vorschau vorbereiten",
+              "native_min_226": "Untergrenze der Anlage",
+              "native_max_226": "Obergrenze der Anlage",
+              "native_verify_customer_sp226": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp226": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_249": {
+            "name": "Heating party minimum return target (SP249)",
+            "description": "Integrationsgrenzen 20–40 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_249": "Vorschau vorbereiten",
+              "native_min_249": "Untergrenze der Anlage",
+              "native_max_249": "Obergrenze der Anlage",
+              "native_verify_customer_sp249": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp249": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_250": {
+            "name": "Mixing circuit 1 party minimum flow temperature (SP250)",
+            "description": "Integrationsgrenzen 20–40 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_250": "Vorschau vorbereiten",
+              "native_min_250": "Untergrenze der Anlage",
+              "native_max_250": "Obergrenze der Anlage",
+              "native_verify_customer_sp250": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp250": "Teständerungen durch Administratoren zulassen"
+            }
+          },
+          "sp_251": {
+            "name": "Mixing circuit 2 party minimum flow temperature (SP251)",
+            "description": "Integrationsgrenzen 20–40 °C · Schrittweite 1 °C. Zwei benachbarte Werte eingeben.",
+            "data": {
+              "native_stage_251": "Vorschau vorbereiten",
+              "native_min_251": "Untergrenze der Anlage",
+              "native_max_251": "Obergrenze der Anlage",
+              "native_verify_customer_sp251": "Im Kundenmenü dieser Wärmepumpe geprüft",
+              "native_enable_customer_sp251": "Teständerungen durch Administratoren zulassen"
+            }
+          }
+        }
       }
     },
     "error": {
-      "invalid_native_limits": "Ungültige Grenzwerte. Beide Grenzen müssen innerhalb des dokumentierten Bereichs und der Schrittweite liegen."
+      "invalid_native_limits": "Beide Grenzen und Schrittweite prüfen. Teständerungen erfordern Vorschau, Vorbereitung und ggf. Bestätigung am Gerät."
     }
   },
   "services": {

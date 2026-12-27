@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>HaHeliotherm · Sprint 14B</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f7;color:#17334a;font:15px/1.45 system-ui,sans-serif}
+header{background:#102e43;color:white;padding:19px 6%;display:flex;align-items:center;justify-content:space-between}
+header b{font-size:20px;letter-spacing:-.6px}header span{font-size:12px;font-weight:600;letter-spacing:1px;color:#90e6d3}
+main{width:min(980px,94%);margin:32px auto;display:grid;grid-template-columns:255px 1fr;gap:32px;align-items:start}
+aside{position:sticky;top:20px}article{background:white;border-radius:16px;padding:26px;box-shadow:0 6px 26px #163c5010}
+button,select,input{font:inherit;color:inherit}button,select,summary,input[type=checkbox]{cursor:pointer}
+button{border:none;background:#dce9ef;color:#194758;padding:10px 15px;border-radius:9px;font-weight:600}
+nav button{display:block;width:100%;margin-bottom:5px;text-align:left;background:transparent}
+.active,footer button{background:#006c92;color:white}button:hover{filter:brightness(.93)}
+h2{font-size:23px;margin:0 0 8px}h3{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#507285;margin:18px 0 9px}
+small,p{color:#4d6574;display:block;margin:5px 0 14px}small{font-size:13px}
+label{display:block;font-weight:500;margin:13px 0 5px}
+select,input:not([type=checkbox]){width:100%;background:#f2f6f9;padding:11px;border:1px solid #cad9e2;border-radius:7px;margin-top:5px}
+input[type=checkbox]{appearance:none;flex:none;width:38px;height:22px;border-radius:14px;background:#97a9b5;padding:3px}
+input:checked{background:#0085ad}input[type=checkbox]:before{display:block;content:'';width:16px;height:16px;background:white;border-radius:50%}input:checked:before{transform:translateX(16px)}
+.toggle,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+details{border-top:1px solid #dfe8ee}summary{font-weight:550;padding:14px 0;color:#174965}
+details[open]{background:#f5fafc;margin:0 -12px;padding:0 12px 12px;border-radius:8px}
+details[open] input:not([type=checkbox]){background:white}summary::marker{color:#0086ac}
+footer{padding-top:18px;border-top:1px solid #dfe8ee}output{color:#006753;font-size:14px}
+@media(max-width:735px){main{display:block;margin:12px auto}aside{position:static;margin-bottom:16px}nav{display:flex}nav button{font-size:13px;padding:7px}article{padding:18px}header span{font-size:10px}}
+</style>
+<header><b>HaHeliotherm</b><span>14B &nbsp; / &nbsp; OFFLINE REVIEW</span></header>
+<main><aside><h3>Review a screen</h3><nav><button data-view="user">01 &nbsp; Add integration</button><button data-view="terms">02 &nbsp; Native TCP settings</button><button data-view="init">03 &nbsp; Modbus TCP settings</button></nav>
+<label>Home Assistant language<select id="ui"><option value="en">English</option><option value="de">Deutsch</option></select></label>
+<h3>Review notes</h3><small>These are sample values. Nothing connects to your gateway or saves changes. The layout approximates Home Assistant. Validation runs only in HA.</small>
+<small>Here, changing terminology updates labels immediately. In HA, save and reopen the settings.</small>
+<button id="reset">Reset examples</button></aside><article id="panel"></article></main>
+<script>
+const texts=__TEXTS__;
+const q=s=>document.querySelector(s), panel=q('#panel'), ui=q('#ui');
+let view='terms', state, opened;
+const lang='native_parameter_language';
+function reset(){
+ state={terms:{host:'192.0.2.10',port:502,[lang]:'de',native_full_catalogue:true,scan_interval:60,native_delay_ms:50,native_timeout:5},init:{host:'192.0.2.11',port:502},user:{name:'Heliotherm Heatpump',port:502,protocol:'modbus',[lang]:'en'}};
+ opened=new Set(); ui.value='en';view='terms';draw()
+}
+const choices={protocol:{modbus:'Modbus TCP (RCG)',native_tcp:'Native Heliotherm TCP (RS232)'},[lang]:{de:'Deutsch',en:'English'}};
+function draw(){
+ const t=texts[ui.value],de=ui.value==='de', page=view==='native'?'user':view, v=state[page];
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===page));
+ const f=page==='user'?t.config.step[view]:t.options.step[view==='terms'?'terms_'+v[lang]:view];
+ function inputs(group){
+ return Object.entries(group.data).map(([k,label])=>{
+ const flag=/^native_(full_|control_|stage_|verify_|enable_)/.test(k);
+ let control=flag?'<input type="checkbox">':choices[k]?'<select>'+Object.entries(choices[k]).map(([a,b])=>'<option value="'+a+'">'+b+'</option>').join('')+'</select>':'<input>';
+ return '<label class="'+(flag?'toggle':'')+'">'+label+control.replace(/^<(input|select)/,'<$1 name="'+k+'"')+'</label>'+(group.data_description?.[k]?'<small>'+group.data_description[k]+'</small>':'')
+ }).join('')
+ }
+ const next=view==='user'&&v.protocol==='native_tcp';
+ panel.innerHTML='<h2>'+f.title+'</h2>'+(f.description?'<p>'+f.description+'</p>':'')+inputs(f)+Object.entries(f.sections||{}).map(([id,g])=>'<details id="'+id+'" '+(opened.has(id)?'open':'')+'><summary>'+g.name+'</summary><small>'+(g.description||'')+'</small>'+inputs(g)+'</details>').join('')+
+ '<footer><output></output><button>'+(next?(de?'Weiter':'Next'):(de?'Vorschau beenden':'Finish preview'))+'</button></footer>';
+ panel.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(d.isConnected)d.open?opened.add(d.id):opened.delete(d.id)});
+ panel.querySelectorAll('[name]').forEach(el=>{
+ const key=el.name,flag=el.type==='checkbox';
+ if(flag)el.checked=!!v[key];else el.value=v[key]??'';
+ el.oninput=()=>{v[key]=flag?el.checked:el.value;q('output').textContent='';if(choices[key])draw()}
+ });
+ q('footer button').onclick=()=>{if(next){view='native';draw()}else q('output').textContent=de?'Nur Vorschau. Nichts gespeichert.':'Preview only. Nothing saved.'}
+}
+q('#reset').onclick=reset;ui.onchange=draw;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;draw()});reset()
+</script></html>

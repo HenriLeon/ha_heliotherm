@@ -2,272 +2,603 @@
   "config": {
     "step": {
       "user": {
+        "title": "Connect the heat pump",
+        "description": "Choose Modbus TCP for an RCG or native TCP for a transparent RS232 gateway. Enter the port configured on the gateway.",
         "data": {
           "name": "Name",
-          "host": "Host",
-          "port": "Port",
-          "scan_interval": "Scan interval",
-          "protocol": "Communication protocol"
+          "host": "Gateway host or IP address",
+          "port": "TCP port",
+          "protocol": "Protocol"
+        }
+      },
+      "native": {
+        "title": "Native TCP preferences",
+        "data": {
+          "native_parameter_language": "HaHeliotherm terminology",
+          "native_full_catalogue": "Read all 575 parameters"
+        },
+        "data_description": {
+          "native_parameter_language": "Applies to all users of this entry and its dashboard, independently of the Home Assistant language.",
+          "native_full_catalogue": "Adds background polling. Specialist parameters remain read-only."
         }
       }
+    },
+    "error": {
+      "already_configured": "This gateway is already configured.",
+      "invalid_host": "Enter a hostname or IP address."
+    },
+    "abort": {
+      "already_configured": "This gateway is already configured."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Options",
+        "title": "Modbus TCP · RCG",
         "data": {
-          "host": "Host",
-          "port": "Port"
+          "host": "Gateway host or IP address",
+          "port": "TCP port"
         }
       },
       "terms_de": {
-        "title": "Options",
+        "title": "Native TCP settings",
+        "description": "Saving reloads the integration. Reopen settings after changing terminology to see the new labels.",
         "data": {
-          "host": "Host",
-          "port": "Port",
-          "scan_interval": "Polling interval (seconds)",
-          "native_delay_ms": "Inter-request delay (milliseconds)",
-          "native_timeout": "Communication timeout (seconds)",
-          "native_full_catalogue": "Read all 575 parameters in the background (read-only)",
-          "native_parameter_language": "Parameter name language (shared by all users)",
-          "native_control_preview": "Show native customer controls and previews",
-          "native_stage_69": "Heizkreis – Raum-Solltemperatur (SP69) — Stage",
-          "native_min_69": "Heizkreis – Raum-Solltemperatur (SP69) — Installation minimum",
-          "native_max_69": "Heizkreis – Raum-Solltemperatur (SP69) — Installation maximum",
-          "native_stage_71": "Heizkreis – Aufheiztemp. (SP71) — Stage",
-          "native_min_71": "Heizkreis – Aufheiztemp. (SP71) — Installation minimum",
-          "native_max_71": "Heizkreis – Aufheiztemp. (SP71) — Installation maximum",
-          "native_stage_72": "Heizkreis – Absenktemp. (SP72) — Stage",
-          "native_min_72": "Heizkreis – Absenktemp. (SP72) — Installation minimum",
-          "native_max_72": "Heizkreis – Absenktemp. (SP72) — Installation maximum",
-          "native_enable_customer_sp69": "Heizkreis – Raum-Solltemperatur (SP69) — Enable write trial (administrators only)",
-          "native_enable_customer_sp71": "Heizkreis – Aufheiztemp. (SP71) — Enable write trial (administrators only)",
-          "native_enable_customer_sp72": "Heizkreis – Absenktemp. (SP72) — Enable write trial (administrators only)",
-          "native_stage_76": "Heizgrenze (SP76) — Stage (two adjacent values)",
-          "native_min_76": "Heizgrenze (SP76) — Installation minimum",
-          "native_max_76": "Heizgrenze (SP76) — Installation maximum",
-          "native_enable_customer_sp76": "Heizgrenze (SP76) — Enable write trial (administrators only)",
-          "native_stage_80": "RL Soll 18 °C (SP80) — Stage (two adjacent values)",
-          "native_min_80": "RL Soll 18 °C (SP80) — Installation minimum",
-          "native_max_80": "RL Soll 18 °C (SP80) — Installation maximum",
-          "native_enable_customer_sp80": "RL Soll 18 °C (SP80) — Enable write trial (administrators only)",
-          "native_stage_81": "RL Soll 0 °C (SP81) — Stage (two adjacent values)",
-          "native_min_81": "RL Soll 0 °C (SP81) — Installation minimum",
-          "native_max_81": "RL Soll 0 °C (SP81) — Installation maximum",
-          "native_enable_customer_sp81": "RL Soll 0 °C (SP81) — Enable write trial (administrators only)",
-          "native_stage_82": "RL Soll −15 °C (SP82) — Stage (two adjacent values)",
-          "native_min_82": "RL Soll −15 °C (SP82) — Installation minimum",
-          "native_max_82": "RL Soll −15 °C (SP82) — Installation maximum",
-          "native_enable_customer_sp82": "RL Soll −15 °C (SP82) — Enable write trial (administrators only)",
-          "native_stage_83": "WW Norm (SP83) — Stage (two adjacent values)",
-          "native_min_83": "WW Norm (SP83) — Installation minimum",
-          "native_max_83": "WW Norm (SP83) — Installation maximum",
-          "native_enable_customer_sp83": "WW Norm (SP83) — Enable write trial (administrators only)",
-          "native_stage_13": "Betriebsart (SP13) — Stage (1 ↔ 4)",
-          "native_min_13": "Betriebsart (SP13) — Installation minimum",
-          "native_max_13": "Betriebsart (SP13) — Installation maximum",
-          "native_enable_customer_sp13": "Betriebsart (SP13) — Enable write trial (administrators only)",
-          "native_verify_customer_sp13": "Betriebsart (SP13) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_49": "Einschaltverz. (SP49) — Stage (two adjacent values)",
-          "native_enable_customer_sp49": "Einschaltverz. (SP49) — Enable write trial (administrators only)",
-          "native_verify_customer_sp49": "Einschaltverz. (SP49) — Personally verified customer access, mapping, unit and equipment",
-          "native_min_49": "Einschaltverz. (SP49) — Installation minimum",
-          "native_max_49": "Einschaltverz. (SP49) — Installation maximum",
-          "native_stage_50": "Nachl. Zeit (SP50) — Stage (two adjacent values)",
-          "native_min_50": "Nachl. Zeit (SP50) — Installation minimum",
-          "native_max_50": "Nachl. Zeit (SP50) — Installation maximum",
-          "native_enable_customer_sp50": "Nachl. Zeit (SP50) — Enable write trial (administrators only)",
-          "native_verify_customer_sp50": "Nachl. Zeit (SP50) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_51": "Schaltuhr (SP51) — Stage (two adjacent values)",
-          "native_min_51": "Schaltuhr (SP51) — Installation minimum",
-          "native_max_51": "Schaltuhr (SP51) — Installation maximum",
-          "native_enable_customer_sp51": "Schaltuhr (SP51) — Enable write trial (administrators only)",
-          "native_verify_customer_sp51": "Schaltuhr (SP51) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_85": "WW Min (SP85) — Stage (two adjacent values)",
-          "native_enable_customer_sp85": "WW Min (SP85) — Enable write trial (administrators only)",
-          "native_verify_customer_sp85": "WW Min (SP85) — Personally verified customer access, mapping, unit and equipment",
-          "native_min_85": "WW Min (SP85) — Installation minimum",
-          "native_max_85": "WW Min (SP85) — Installation maximum",
-          "native_stage_200": "Mischer 1 – Raum-Solltemperatur (SP200) — Stage (two adjacent values)",
-          "native_min_200": "Mischer 1 – Raum-Solltemperatur (SP200) — Installation minimum",
-          "native_max_200": "Mischer 1 – Raum-Solltemperatur (SP200) — Installation maximum",
-          "native_enable_customer_sp200": "Mischer 1 – Raum-Solltemperatur (SP200) — Enable write trial (administrators only)",
-          "native_verify_customer_sp200": "Mischer 1 – Raum-Solltemperatur (SP200) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_202": "Mischer 1 – Aufheiztemp. (SP202) — Stage (two adjacent values)",
-          "native_min_202": "Mischer 1 – Aufheiztemp. (SP202) — Installation minimum",
-          "native_max_202": "Mischer 1 – Aufheiztemp. (SP202) — Installation maximum",
-          "native_enable_customer_sp202": "Mischer 1 – Aufheiztemp. (SP202) — Enable write trial (administrators only)",
-          "native_verify_customer_sp202": "Mischer 1 – Aufheiztemp. (SP202) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_203": "Mischer 1 – Absenktemp. (SP203) — Stage (two adjacent values)",
-          "native_min_203": "Mischer 1 – Absenktemp. (SP203) — Installation minimum",
-          "native_max_203": "Mischer 1 – Absenktemp. (SP203) — Installation maximum",
-          "native_enable_customer_sp203": "Mischer 1 – Absenktemp. (SP203) — Enable write trial (administrators only)",
-          "native_verify_customer_sp203": "Mischer 1 – Absenktemp. (SP203) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_221": "Mischer 1 – Betriebsart (SP221) — Preview only",
-          "native_min_221": "Mischer 1 – Betriebsart (SP221) — Installation minimum",
-          "native_max_221": "Mischer 1 – Betriebsart (SP221) — Installation maximum",
-          "native_stage_223": "Mischer 2 – Raum-Solltemperatur (SP223) — Stage (two adjacent values)",
-          "native_min_223": "Mischer 2 – Raum-Solltemperatur (SP223) — Installation minimum",
-          "native_max_223": "Mischer 2 – Raum-Solltemperatur (SP223) — Installation maximum",
-          "native_enable_customer_sp223": "Mischer 2 – Raum-Solltemperatur (SP223) — Enable write trial (administrators only)",
-          "native_verify_customer_sp223": "Mischer 2 – Raum-Solltemperatur (SP223) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_225": "Mischer 2 – Aufheiztemp. (SP225) — Stage (two adjacent values)",
-          "native_min_225": "Mischer 2 – Aufheiztemp. (SP225) — Installation minimum",
-          "native_max_225": "Mischer 2 – Aufheiztemp. (SP225) — Installation maximum",
-          "native_enable_customer_sp225": "Mischer 2 – Aufheiztemp. (SP225) — Enable write trial (administrators only)",
-          "native_verify_customer_sp225": "Mischer 2 – Aufheiztemp. (SP225) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_226": "Mischer 2 – Absenktemp. (SP226) — Stage (two adjacent values)",
-          "native_min_226": "Mischer 2 – Absenktemp. (SP226) — Installation minimum",
-          "native_max_226": "Mischer 2 – Absenktemp. (SP226) — Installation maximum",
-          "native_enable_customer_sp226": "Mischer 2 – Absenktemp. (SP226) — Enable write trial (administrators only)",
-          "native_verify_customer_sp226": "Mischer 2 – Absenktemp. (SP226) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_244": "Mischer 2 – Betriebsart (SP244) — Preview only",
-          "native_min_244": "Mischer 2 – Betriebsart (SP244) — Installation minimum",
-          "native_max_244": "Mischer 2 – Betriebsart (SP244) — Installation maximum",
-          "native_stage_249": "Party – RLT min (SP249) — Stage (two adjacent values)",
-          "native_min_249": "Party – RLT min (SP249) — Installation minimum",
-          "native_max_249": "Party – RLT min (SP249) — Installation maximum",
-          "native_enable_customer_sp249": "Party – RLT min (SP249) — Enable write trial (administrators only)",
-          "native_verify_customer_sp249": "Party – RLT min (SP249) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_250": "Party M1 – VL_T min (SP250) — Stage (two adjacent values)",
-          "native_enable_customer_sp250": "Party M1 – VL_T min (SP250) — Enable write trial (administrators only)",
-          "native_verify_customer_sp250": "Party M1 – VL_T min (SP250) — Personally verified customer access, mapping, unit and equipment",
-          "native_min_250": "Party M1 – VL_T min (SP250) — Installation minimum",
-          "native_max_250": "Party M1 – VL_T min (SP250) — Installation maximum",
-          "native_stage_251": "Party M2 – VLT min (SP251) — Stage (two adjacent values)",
-          "native_enable_customer_sp251": "Party M2 – VLT min (SP251) — Enable write trial (administrators only)",
-          "native_verify_customer_sp251": "Party M2 – VLT min (SP251) — Personally verified customer access, mapping, unit and equipment",
-          "native_min_251": "Party M2 – VLT min (SP251) — Installation minimum",
-          "native_max_251": "Party M2 – VLT min (SP251) — Installation maximum"
+          "host": "Gateway host or IP address",
+          "port": "TCP port",
+          "native_parameter_language": "HaHeliotherm terminology",
+          "native_full_catalogue": "Read all 575 parameters",
+          "native_control_preview": "Show customer controls and previews"
         },
-        "description": "Parameter names use the selected language after saving. Reopen Configure to see the new terms. Home Assistant keeps its own language."
+        "data_description": {
+          "native_parameter_language": "Applies to all users of this entry and its dashboard, independently of the Home Assistant language.",
+          "native_full_catalogue": "Adds background polling. Specialist parameters remain read-only.",
+          "native_control_preview": "To allow a trial, also prepare the parameter, set both limits and grant permission in its section."
+        },
+        "sections": {
+          "polling": {
+            "name": "Polling and timing",
+            "data": {
+              "scan_interval": "Polling interval (seconds) · 30–600",
+              "native_delay_ms": "Inter-request delay (milliseconds) · 0–500",
+              "native_timeout": "Communication timeout (seconds) · 2–15"
+            }
+          },
+          "sp_13": {
+            "name": "Betriebsart (SP13)",
+            "description": "Trial only between automatic (1) and continuous operation (4). Enter 1 and 4.",
+            "data": {
+              "native_stage_13": "Prepare preview",
+              "native_min_13": "Installation minimum",
+              "native_max_13": "Installation maximum",
+              "native_verify_customer_sp13": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp13": "Allow trial writes by administrators"
+            }
+          },
+          "sp_69": {
+            "name": "Heizkreis – Raum-Solltemperatur (SP69)",
+            "description": "Integration limits 10–25 °C · step 0.5 °C.",
+            "data": {
+              "native_stage_69": "Prepare preview",
+              "native_min_69": "Installation minimum",
+              "native_max_69": "Installation maximum",
+              "native_enable_customer_sp69": "Allow trial writes by administrators"
+            }
+          },
+          "sp_71": {
+            "name": "Heizkreis – Aufheiztemp. (SP71)",
+            "description": "Integration limits 1–10 °C · step 1 °C.",
+            "data": {
+              "native_stage_71": "Prepare preview",
+              "native_min_71": "Installation minimum",
+              "native_max_71": "Installation maximum",
+              "native_enable_customer_sp71": "Allow trial writes by administrators"
+            }
+          },
+          "sp_72": {
+            "name": "Heizkreis – Absenktemp. (SP72)",
+            "description": "Integration limits -10–-1 °C · step 1 °C.",
+            "data": {
+              "native_stage_72": "Prepare preview",
+              "native_min_72": "Installation minimum",
+              "native_max_72": "Installation maximum",
+              "native_enable_customer_sp72": "Allow trial writes by administrators"
+            }
+          },
+          "sp_76": {
+            "name": "Heizgrenze (SP76)",
+            "description": "Integration limits 0–45 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_76": "Prepare preview",
+              "native_min_76": "Installation minimum",
+              "native_max_76": "Installation maximum",
+              "native_enable_customer_sp76": "Allow trial writes by administrators"
+            }
+          },
+          "sp_80": {
+            "name": "RL Soll 18 °C (SP80)",
+            "description": "Integration limits 15–40 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_80": "Prepare preview",
+              "native_min_80": "Installation minimum",
+              "native_max_80": "Installation maximum",
+              "native_enable_customer_sp80": "Allow trial writes by administrators"
+            }
+          },
+          "sp_81": {
+            "name": "RL Soll 0 °C (SP81)",
+            "description": "Integration limits 20–50 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_81": "Prepare preview",
+              "native_min_81": "Installation minimum",
+              "native_max_81": "Installation maximum",
+              "native_enable_customer_sp81": "Allow trial writes by administrators"
+            }
+          },
+          "sp_82": {
+            "name": "RL Soll −15 °C (SP82)",
+            "description": "Integration limits 25–60 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_82": "Prepare preview",
+              "native_min_82": "Installation minimum",
+              "native_max_82": "Installation maximum",
+              "native_enable_customer_sp82": "Allow trial writes by administrators"
+            }
+          },
+          "sp_83": {
+            "name": "WW Norm (SP83)",
+            "description": "Integration limits 10–75 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_83": "Prepare preview",
+              "native_min_83": "Installation minimum",
+              "native_max_83": "Installation maximum",
+              "native_enable_customer_sp83": "Allow trial writes by administrators"
+            }
+          },
+          "sp_85": {
+            "name": "WW Min (SP85)",
+            "description": "Integration limits 5–45 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_85": "Prepare preview",
+              "native_min_85": "Installation minimum",
+              "native_max_85": "Installation maximum",
+              "native_verify_customer_sp85": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp85": "Allow trial writes by administrators"
+            }
+          },
+          "sp_49": {
+            "name": "Einschaltverz. (SP49)",
+            "description": "Integration limits 0–900 s · step 1 s. Use two adjacent values.",
+            "data": {
+              "native_stage_49": "Prepare preview",
+              "native_min_49": "Installation minimum",
+              "native_max_49": "Installation maximum",
+              "native_verify_customer_sp49": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp49": "Allow trial writes by administrators"
+            }
+          },
+          "sp_50": {
+            "name": "Nachl. Zeit (SP50)",
+            "description": "Integration limits 0–600 s · step 1 s. Use two adjacent values.",
+            "data": {
+              "native_stage_50": "Prepare preview",
+              "native_min_50": "Installation minimum",
+              "native_max_50": "Installation maximum",
+              "native_verify_customer_sp50": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp50": "Allow trial writes by administrators"
+            }
+          },
+          "sp_51": {
+            "name": "Schaltuhr (SP51)",
+            "description": "Enter 0 (No) and 1 (Yes).",
+            "data": {
+              "native_stage_51": "Prepare preview",
+              "native_min_51": "Installation minimum",
+              "native_max_51": "Installation maximum",
+              "native_verify_customer_sp51": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp51": "Allow trial writes by administrators"
+            }
+          },
+          "sp_221": {
+            "name": "Mischer 1 – Betriebsart (SP221)",
+            "description": "Integration limits 0–7 · step 1. Preview only. Read-only mode.",
+            "data": {
+              "native_stage_221": "Prepare preview",
+              "native_min_221": "Installation minimum",
+              "native_max_221": "Installation maximum"
+            }
+          },
+          "sp_200": {
+            "name": "Mischer 1 – Raum-Solltemperatur (SP200)",
+            "description": "Integration limits 10–25 °C · step 0.5 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_200": "Prepare preview",
+              "native_min_200": "Installation minimum",
+              "native_max_200": "Installation maximum",
+              "native_verify_customer_sp200": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp200": "Allow trial writes by administrators"
+            }
+          },
+          "sp_202": {
+            "name": "Mischer 1 – Aufheiztemp. (SP202)",
+            "description": "Integration limits 1–10 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_202": "Prepare preview",
+              "native_min_202": "Installation minimum",
+              "native_max_202": "Installation maximum",
+              "native_verify_customer_sp202": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp202": "Allow trial writes by administrators"
+            }
+          },
+          "sp_203": {
+            "name": "Mischer 1 – Absenktemp. (SP203)",
+            "description": "Integration limits -10–-1 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_203": "Prepare preview",
+              "native_min_203": "Installation minimum",
+              "native_max_203": "Installation maximum",
+              "native_verify_customer_sp203": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp203": "Allow trial writes by administrators"
+            }
+          },
+          "sp_244": {
+            "name": "Mischer 2 – Betriebsart (SP244)",
+            "description": "Integration limits 0–7 · step 1. Preview only. Read-only mode.",
+            "data": {
+              "native_stage_244": "Prepare preview",
+              "native_min_244": "Installation minimum",
+              "native_max_244": "Installation maximum"
+            }
+          },
+          "sp_223": {
+            "name": "Mischer 2 – Raum-Solltemperatur (SP223)",
+            "description": "Integration limits 10–25 °C · step 0.5 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_223": "Prepare preview",
+              "native_min_223": "Installation minimum",
+              "native_max_223": "Installation maximum",
+              "native_verify_customer_sp223": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp223": "Allow trial writes by administrators"
+            }
+          },
+          "sp_225": {
+            "name": "Mischer 2 – Aufheiztemp. (SP225)",
+            "description": "Integration limits 1–10 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_225": "Prepare preview",
+              "native_min_225": "Installation minimum",
+              "native_max_225": "Installation maximum",
+              "native_verify_customer_sp225": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp225": "Allow trial writes by administrators"
+            }
+          },
+          "sp_226": {
+            "name": "Mischer 2 – Absenktemp. (SP226)",
+            "description": "Integration limits -10–-1 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_226": "Prepare preview",
+              "native_min_226": "Installation minimum",
+              "native_max_226": "Installation maximum",
+              "native_verify_customer_sp226": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp226": "Allow trial writes by administrators"
+            }
+          },
+          "sp_249": {
+            "name": "Party – RLT min (SP249)",
+            "description": "Integration limits 20–40 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_249": "Prepare preview",
+              "native_min_249": "Installation minimum",
+              "native_max_249": "Installation maximum",
+              "native_verify_customer_sp249": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp249": "Allow trial writes by administrators"
+            }
+          },
+          "sp_250": {
+            "name": "Party M1 – VL_T min (SP250)",
+            "description": "Integration limits 20–40 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_250": "Prepare preview",
+              "native_min_250": "Installation minimum",
+              "native_max_250": "Installation maximum",
+              "native_verify_customer_sp250": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp250": "Allow trial writes by administrators"
+            }
+          },
+          "sp_251": {
+            "name": "Party M2 – VLT min (SP251)",
+            "description": "Integration limits 20–40 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_251": "Prepare preview",
+              "native_min_251": "Installation minimum",
+              "native_max_251": "Installation maximum",
+              "native_verify_customer_sp251": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp251": "Allow trial writes by administrators"
+            }
+          }
+        }
       },
       "terms_en": {
-        "title": "Options",
+        "title": "Native TCP settings",
+        "description": "Saving reloads the integration. Reopen settings after changing terminology to see the new labels.",
         "data": {
-          "host": "Host",
-          "port": "Port",
-          "scan_interval": "Polling interval (seconds)",
-          "native_delay_ms": "Inter-request delay (milliseconds)",
-          "native_timeout": "Communication timeout (seconds)",
-          "native_full_catalogue": "Read all 575 parameters in the background (read-only)",
-          "native_parameter_language": "Parameter name language (shared by all users)",
-          "native_control_preview": "Show native customer controls and previews",
-          "native_stage_69": "Heating circuit room target temperature (SP69) — Stage",
-          "native_min_69": "Heating circuit room target temperature (SP69) — Installation minimum",
-          "native_max_69": "Heating circuit room target temperature (SP69) — Installation maximum",
-          "native_stage_71": "Heating circuit warm-up temperature offset (SP71) — Stage",
-          "native_min_71": "Heating circuit warm-up temperature offset (SP71) — Installation minimum",
-          "native_max_71": "Heating circuit warm-up temperature offset (SP71) — Installation maximum",
-          "native_stage_72": "Heating circuit setback temperature offset (SP72) — Stage",
-          "native_min_72": "Heating circuit setback temperature offset (SP72) — Installation minimum",
-          "native_max_72": "Heating circuit setback temperature offset (SP72) — Installation maximum",
-          "native_enable_customer_sp69": "Heating circuit room target temperature (SP69) — Enable write trial (administrators only)",
-          "native_enable_customer_sp71": "Heating circuit warm-up temperature offset (SP71) — Enable write trial (administrators only)",
-          "native_enable_customer_sp72": "Heating circuit setback temperature offset (SP72) — Enable write trial (administrators only)",
-          "native_stage_76": "Heating outdoor temperature limit (SP76) — Stage (two adjacent values)",
-          "native_min_76": "Heating outdoor temperature limit (SP76) — Installation minimum",
-          "native_max_76": "Heating outdoor temperature limit (SP76) — Installation maximum",
-          "native_enable_customer_sp76": "Heating outdoor temperature limit (SP76) — Enable write trial (administrators only)",
-          "native_stage_80": "Return target at 18 °C (SP80) — Stage (two adjacent values)",
-          "native_min_80": "Return target at 18 °C (SP80) — Installation minimum",
-          "native_max_80": "Return target at 18 °C (SP80) — Installation maximum",
-          "native_enable_customer_sp80": "Return target at 18 °C (SP80) — Enable write trial (administrators only)",
-          "native_stage_81": "Return target at 0 °C (SP81) — Stage (two adjacent values)",
-          "native_min_81": "Return target at 0 °C (SP81) — Installation minimum",
-          "native_max_81": "Return target at 0 °C (SP81) — Installation maximum",
-          "native_enable_customer_sp81": "Return target at 0 °C (SP81) — Enable write trial (administrators only)",
-          "native_stage_82": "Return target at −15 °C (SP82) — Stage (two adjacent values)",
-          "native_min_82": "Return target at −15 °C (SP82) — Installation minimum",
-          "native_max_82": "Return target at −15 °C (SP82) — Installation maximum",
-          "native_enable_customer_sp82": "Return target at −15 °C (SP82) — Enable write trial (administrators only)",
-          "native_stage_83": "Normal domestic hot water target (SP83) — Stage (two adjacent values)",
-          "native_min_83": "Normal domestic hot water target (SP83) — Installation minimum",
-          "native_max_83": "Normal domestic hot water target (SP83) — Installation maximum",
-          "native_enable_customer_sp83": "Normal domestic hot water target (SP83) — Enable write trial (administrators only)",
-          "native_stage_13": "Operating mode (SP13) — Stage (1 ↔ 4)",
-          "native_min_13": "Operating mode (SP13) — Installation minimum",
-          "native_max_13": "Operating mode (SP13) — Installation maximum",
-          "native_enable_customer_sp13": "Operating mode (SP13) — Enable write trial (administrators only)",
-          "native_verify_customer_sp13": "Operating mode (SP13) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_49": "DHW circulation start delay (SP49) — Stage (two adjacent values)",
-          "native_enable_customer_sp49": "DHW circulation start delay (SP49) — Enable write trial (administrators only)",
-          "native_verify_customer_sp49": "DHW circulation start delay (SP49) — Personally verified customer access, mapping, unit and equipment",
-          "native_min_49": "DHW circulation start delay (SP49) — Installation minimum",
-          "native_max_49": "DHW circulation start delay (SP49) — Installation maximum",
-          "native_stage_50": "DHW circulation overrun time (SP50) — Stage (two adjacent values)",
-          "native_min_50": "DHW circulation overrun time (SP50) — Installation minimum",
-          "native_max_50": "DHW circulation overrun time (SP50) — Installation maximum",
-          "native_enable_customer_sp50": "DHW circulation overrun time (SP50) — Enable write trial (administrators only)",
-          "native_verify_customer_sp50": "DHW circulation overrun time (SP50) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_51": "DHW circulation timer (SP51) — Stage (two adjacent values)",
-          "native_min_51": "DHW circulation timer (SP51) — Installation minimum",
-          "native_max_51": "DHW circulation timer (SP51) — Installation maximum",
-          "native_enable_customer_sp51": "DHW circulation timer (SP51) — Enable write trial (administrators only)",
-          "native_verify_customer_sp51": "DHW circulation timer (SP51) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_85": "Minimum domestic hot water target (SP85) — Stage (two adjacent values)",
-          "native_enable_customer_sp85": "Minimum domestic hot water target (SP85) — Enable write trial (administrators only)",
-          "native_verify_customer_sp85": "Minimum domestic hot water target (SP85) — Personally verified customer access, mapping, unit and equipment",
-          "native_min_85": "Minimum domestic hot water target (SP85) — Installation minimum",
-          "native_max_85": "Minimum domestic hot water target (SP85) — Installation maximum",
-          "native_stage_200": "Mixing circuit 1 room target temperature (SP200) — Stage (two adjacent values)",
-          "native_min_200": "Mixing circuit 1 room target temperature (SP200) — Installation minimum",
-          "native_max_200": "Mixing circuit 1 room target temperature (SP200) — Installation maximum",
-          "native_enable_customer_sp200": "Mixing circuit 1 room target temperature (SP200) — Enable write trial (administrators only)",
-          "native_verify_customer_sp200": "Mixing circuit 1 room target temperature (SP200) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_202": "Mixing circuit 1 warm-up temperature offset (SP202) — Stage (two adjacent values)",
-          "native_min_202": "Mixing circuit 1 warm-up temperature offset (SP202) — Installation minimum",
-          "native_max_202": "Mixing circuit 1 warm-up temperature offset (SP202) — Installation maximum",
-          "native_enable_customer_sp202": "Mixing circuit 1 warm-up temperature offset (SP202) — Enable write trial (administrators only)",
-          "native_verify_customer_sp202": "Mixing circuit 1 warm-up temperature offset (SP202) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_203": "Mixing circuit 1 setback temperature offset (SP203) — Stage (two adjacent values)",
-          "native_min_203": "Mixing circuit 1 setback temperature offset (SP203) — Installation minimum",
-          "native_max_203": "Mixing circuit 1 setback temperature offset (SP203) — Installation maximum",
-          "native_enable_customer_sp203": "Mixing circuit 1 setback temperature offset (SP203) — Enable write trial (administrators only)",
-          "native_verify_customer_sp203": "Mixing circuit 1 setback temperature offset (SP203) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_221": "Mixing circuit 1 operating mode (SP221) — Preview only",
-          "native_min_221": "Mixing circuit 1 operating mode (SP221) — Installation minimum",
-          "native_max_221": "Mixing circuit 1 operating mode (SP221) — Installation maximum",
-          "native_stage_223": "Mixing circuit 2 room target temperature (SP223) — Stage (two adjacent values)",
-          "native_min_223": "Mixing circuit 2 room target temperature (SP223) — Installation minimum",
-          "native_max_223": "Mixing circuit 2 room target temperature (SP223) — Installation maximum",
-          "native_enable_customer_sp223": "Mixing circuit 2 room target temperature (SP223) — Enable write trial (administrators only)",
-          "native_verify_customer_sp223": "Mixing circuit 2 room target temperature (SP223) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_225": "Mixing circuit 2 warm-up temperature offset (SP225) — Stage (two adjacent values)",
-          "native_min_225": "Mixing circuit 2 warm-up temperature offset (SP225) — Installation minimum",
-          "native_max_225": "Mixing circuit 2 warm-up temperature offset (SP225) — Installation maximum",
-          "native_enable_customer_sp225": "Mixing circuit 2 warm-up temperature offset (SP225) — Enable write trial (administrators only)",
-          "native_verify_customer_sp225": "Mixing circuit 2 warm-up temperature offset (SP225) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_226": "Mixing circuit 2 setback temperature offset (SP226) — Stage (two adjacent values)",
-          "native_min_226": "Mixing circuit 2 setback temperature offset (SP226) — Installation minimum",
-          "native_max_226": "Mixing circuit 2 setback temperature offset (SP226) — Installation maximum",
-          "native_enable_customer_sp226": "Mixing circuit 2 setback temperature offset (SP226) — Enable write trial (administrators only)",
-          "native_verify_customer_sp226": "Mixing circuit 2 setback temperature offset (SP226) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_244": "Mixing circuit 2 operating mode (SP244) — Preview only",
-          "native_min_244": "Mixing circuit 2 operating mode (SP244) — Installation minimum",
-          "native_max_244": "Mixing circuit 2 operating mode (SP244) — Installation maximum",
-          "native_stage_249": "Heating party minimum return target (SP249) — Stage (two adjacent values)",
-          "native_min_249": "Heating party minimum return target (SP249) — Installation minimum",
-          "native_max_249": "Heating party minimum return target (SP249) — Installation maximum",
-          "native_enable_customer_sp249": "Heating party minimum return target (SP249) — Enable write trial (administrators only)",
-          "native_verify_customer_sp249": "Heating party minimum return target (SP249) — Personally verified customer access, mapping, unit and equipment",
-          "native_stage_250": "Mixing circuit 1 party minimum flow temperature (SP250) — Stage (two adjacent values)",
-          "native_enable_customer_sp250": "Mixing circuit 1 party minimum flow temperature (SP250) — Enable write trial (administrators only)",
-          "native_verify_customer_sp250": "Mixing circuit 1 party minimum flow temperature (SP250) — Personally verified customer access, mapping, unit and equipment",
-          "native_min_250": "Mixing circuit 1 party minimum flow temperature (SP250) — Installation minimum",
-          "native_max_250": "Mixing circuit 1 party minimum flow temperature (SP250) — Installation maximum",
-          "native_stage_251": "Mixing circuit 2 party minimum flow temperature (SP251) — Stage (two adjacent values)",
-          "native_enable_customer_sp251": "Mixing circuit 2 party minimum flow temperature (SP251) — Enable write trial (administrators only)",
-          "native_verify_customer_sp251": "Mixing circuit 2 party minimum flow temperature (SP251) — Personally verified customer access, mapping, unit and equipment",
-          "native_min_251": "Mixing circuit 2 party minimum flow temperature (SP251) — Installation minimum",
-          "native_max_251": "Mixing circuit 2 party minimum flow temperature (SP251) — Installation maximum"
+          "host": "Gateway host or IP address",
+          "port": "TCP port",
+          "native_parameter_language": "HaHeliotherm terminology",
+          "native_full_catalogue": "Read all 575 parameters",
+          "native_control_preview": "Show customer controls and previews"
         },
-        "description": "Parameter names use the selected language after saving. Reopen Configure to see the new terms. Home Assistant keeps its own language."
+        "data_description": {
+          "native_parameter_language": "Applies to all users of this entry and its dashboard, independently of the Home Assistant language.",
+          "native_full_catalogue": "Adds background polling. Specialist parameters remain read-only.",
+          "native_control_preview": "To allow a trial, also prepare the parameter, set both limits and grant permission in its section."
+        },
+        "sections": {
+          "polling": {
+            "name": "Polling and timing",
+            "data": {
+              "scan_interval": "Polling interval (seconds) · 30–600",
+              "native_delay_ms": "Inter-request delay (milliseconds) · 0–500",
+              "native_timeout": "Communication timeout (seconds) · 2–15"
+            }
+          },
+          "sp_13": {
+            "name": "Operating mode (SP13)",
+            "description": "Trial only between automatic (1) and continuous operation (4). Enter 1 and 4.",
+            "data": {
+              "native_stage_13": "Prepare preview",
+              "native_min_13": "Installation minimum",
+              "native_max_13": "Installation maximum",
+              "native_verify_customer_sp13": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp13": "Allow trial writes by administrators"
+            }
+          },
+          "sp_69": {
+            "name": "Heating circuit room target temperature (SP69)",
+            "description": "Integration limits 10–25 °C · step 0.5 °C.",
+            "data": {
+              "native_stage_69": "Prepare preview",
+              "native_min_69": "Installation minimum",
+              "native_max_69": "Installation maximum",
+              "native_enable_customer_sp69": "Allow trial writes by administrators"
+            }
+          },
+          "sp_71": {
+            "name": "Heating circuit warm-up temperature offset (SP71)",
+            "description": "Integration limits 1–10 °C · step 1 °C.",
+            "data": {
+              "native_stage_71": "Prepare preview",
+              "native_min_71": "Installation minimum",
+              "native_max_71": "Installation maximum",
+              "native_enable_customer_sp71": "Allow trial writes by administrators"
+            }
+          },
+          "sp_72": {
+            "name": "Heating circuit setback temperature offset (SP72)",
+            "description": "Integration limits -10–-1 °C · step 1 °C.",
+            "data": {
+              "native_stage_72": "Prepare preview",
+              "native_min_72": "Installation minimum",
+              "native_max_72": "Installation maximum",
+              "native_enable_customer_sp72": "Allow trial writes by administrators"
+            }
+          },
+          "sp_76": {
+            "name": "Heating outdoor temperature limit (SP76)",
+            "description": "Integration limits 0–45 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_76": "Prepare preview",
+              "native_min_76": "Installation minimum",
+              "native_max_76": "Installation maximum",
+              "native_enable_customer_sp76": "Allow trial writes by administrators"
+            }
+          },
+          "sp_80": {
+            "name": "Return target at 18 °C (SP80)",
+            "description": "Integration limits 15–40 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_80": "Prepare preview",
+              "native_min_80": "Installation minimum",
+              "native_max_80": "Installation maximum",
+              "native_enable_customer_sp80": "Allow trial writes by administrators"
+            }
+          },
+          "sp_81": {
+            "name": "Return target at 0 °C (SP81)",
+            "description": "Integration limits 20–50 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_81": "Prepare preview",
+              "native_min_81": "Installation minimum",
+              "native_max_81": "Installation maximum",
+              "native_enable_customer_sp81": "Allow trial writes by administrators"
+            }
+          },
+          "sp_82": {
+            "name": "Return target at −15 °C (SP82)",
+            "description": "Integration limits 25–60 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_82": "Prepare preview",
+              "native_min_82": "Installation minimum",
+              "native_max_82": "Installation maximum",
+              "native_enable_customer_sp82": "Allow trial writes by administrators"
+            }
+          },
+          "sp_83": {
+            "name": "Normal domestic hot water target (SP83)",
+            "description": "Integration limits 10–75 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_83": "Prepare preview",
+              "native_min_83": "Installation minimum",
+              "native_max_83": "Installation maximum",
+              "native_enable_customer_sp83": "Allow trial writes by administrators"
+            }
+          },
+          "sp_85": {
+            "name": "Minimum domestic hot water target (SP85)",
+            "description": "Integration limits 5–45 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_85": "Prepare preview",
+              "native_min_85": "Installation minimum",
+              "native_max_85": "Installation maximum",
+              "native_verify_customer_sp85": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp85": "Allow trial writes by administrators"
+            }
+          },
+          "sp_49": {
+            "name": "DHW circulation start delay (SP49)",
+            "description": "Integration limits 0–900 s · step 1 s. Use two adjacent values.",
+            "data": {
+              "native_stage_49": "Prepare preview",
+              "native_min_49": "Installation minimum",
+              "native_max_49": "Installation maximum",
+              "native_verify_customer_sp49": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp49": "Allow trial writes by administrators"
+            }
+          },
+          "sp_50": {
+            "name": "DHW circulation overrun time (SP50)",
+            "description": "Integration limits 0–600 s · step 1 s. Use two adjacent values.",
+            "data": {
+              "native_stage_50": "Prepare preview",
+              "native_min_50": "Installation minimum",
+              "native_max_50": "Installation maximum",
+              "native_verify_customer_sp50": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp50": "Allow trial writes by administrators"
+            }
+          },
+          "sp_51": {
+            "name": "DHW circulation timer (SP51)",
+            "description": "Enter 0 (No) and 1 (Yes).",
+            "data": {
+              "native_stage_51": "Prepare preview",
+              "native_min_51": "Installation minimum",
+              "native_max_51": "Installation maximum",
+              "native_verify_customer_sp51": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp51": "Allow trial writes by administrators"
+            }
+          },
+          "sp_221": {
+            "name": "Mixing circuit 1 operating mode (SP221)",
+            "description": "Integration limits 0–7 · step 1. Preview only. Read-only mode.",
+            "data": {
+              "native_stage_221": "Prepare preview",
+              "native_min_221": "Installation minimum",
+              "native_max_221": "Installation maximum"
+            }
+          },
+          "sp_200": {
+            "name": "Mixing circuit 1 room target temperature (SP200)",
+            "description": "Integration limits 10–25 °C · step 0.5 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_200": "Prepare preview",
+              "native_min_200": "Installation minimum",
+              "native_max_200": "Installation maximum",
+              "native_verify_customer_sp200": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp200": "Allow trial writes by administrators"
+            }
+          },
+          "sp_202": {
+            "name": "Mixing circuit 1 warm-up temperature offset (SP202)",
+            "description": "Integration limits 1–10 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_202": "Prepare preview",
+              "native_min_202": "Installation minimum",
+              "native_max_202": "Installation maximum",
+              "native_verify_customer_sp202": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp202": "Allow trial writes by administrators"
+            }
+          },
+          "sp_203": {
+            "name": "Mixing circuit 1 setback temperature offset (SP203)",
+            "description": "Integration limits -10–-1 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_203": "Prepare preview",
+              "native_min_203": "Installation minimum",
+              "native_max_203": "Installation maximum",
+              "native_verify_customer_sp203": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp203": "Allow trial writes by administrators"
+            }
+          },
+          "sp_244": {
+            "name": "Mixing circuit 2 operating mode (SP244)",
+            "description": "Integration limits 0–7 · step 1. Preview only. Read-only mode.",
+            "data": {
+              "native_stage_244": "Prepare preview",
+              "native_min_244": "Installation minimum",
+              "native_max_244": "Installation maximum"
+            }
+          },
+          "sp_223": {
+            "name": "Mixing circuit 2 room target temperature (SP223)",
+            "description": "Integration limits 10–25 °C · step 0.5 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_223": "Prepare preview",
+              "native_min_223": "Installation minimum",
+              "native_max_223": "Installation maximum",
+              "native_verify_customer_sp223": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp223": "Allow trial writes by administrators"
+            }
+          },
+          "sp_225": {
+            "name": "Mixing circuit 2 warm-up temperature offset (SP225)",
+            "description": "Integration limits 1–10 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_225": "Prepare preview",
+              "native_min_225": "Installation minimum",
+              "native_max_225": "Installation maximum",
+              "native_verify_customer_sp225": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp225": "Allow trial writes by administrators"
+            }
+          },
+          "sp_226": {
+            "name": "Mixing circuit 2 setback temperature offset (SP226)",
+            "description": "Integration limits -10–-1 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_226": "Prepare preview",
+              "native_min_226": "Installation minimum",
+              "native_max_226": "Installation maximum",
+              "native_verify_customer_sp226": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp226": "Allow trial writes by administrators"
+            }
+          },
+          "sp_249": {
+            "name": "Heating party minimum return target (SP249)",
+            "description": "Integration limits 20–40 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_249": "Prepare preview",
+              "native_min_249": "Installation minimum",
+              "native_max_249": "Installation maximum",
+              "native_verify_customer_sp249": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp249": "Allow trial writes by administrators"
+            }
+          },
+          "sp_250": {
+            "name": "Mixing circuit 1 party minimum flow temperature (SP250)",
+            "description": "Integration limits 20–40 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_250": "Prepare preview",
+              "native_min_250": "Installation minimum",
+              "native_max_250": "Installation maximum",
+              "native_verify_customer_sp250": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp250": "Allow trial writes by administrators"
+            }
+          },
+          "sp_251": {
+            "name": "Mixing circuit 2 party minimum flow temperature (SP251)",
+            "description": "Integration limits 20–40 °C · step 1 °C. Use two adjacent values.",
+            "data": {
+              "native_stage_251": "Prepare preview",
+              "native_min_251": "Installation minimum",
+              "native_max_251": "Installation maximum",
+              "native_verify_customer_sp251": "I verified this control in the customer menu on this heat pump",
+              "native_enable_customer_sp251": "Allow trial writes by administrators"
+            }
+          }
+        }
       }
     },
     "error": {
-      "invalid_native_limits": "Invalid staged limits. Supply both bounds within the documented range and increment."
+      "invalid_native_limits": "Check both limits and the step size. Write trials also require previews, preparation and any requested local confirmation."
     }
   },
   "services": {

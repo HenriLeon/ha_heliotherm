@@ -9,6 +9,17 @@ CUSTOMER_KEYS = {n: f'native_enable_customer_sp{n}' for n in LIVE_TRIAL_NUMBERS}
 LOCAL_VERIFICATION = {n: f'native_verify_customer_sp{n}' for n in (200,202,203,223,225,226,13,49,50,51,85,249,250,251)}
 
 
+def control_sections():
+    """Keep the controller menu order and put write permission last."""
+    for n in (13, 69, 71, 72, 76, 80, 81, 82, 83, 85, 49, 50, 51,
+              221, 200, 202, 203, 244, 223, 225, 226, 249, 250, 251):
+        keys = [f'native_stage_{n}', f'native_min_{n}', f'native_max_{n}']
+        for mapping in (LOCAL_VERIFICATION, CUSTOMER_KEYS):
+            if n in mapping:
+                keys.append(mapping[n])
+        yield f'sp_{n}', keys
+
+
 def defaults():
     fields = {PREVIEW: False, **{key: False for key in CUSTOMER_KEYS.values()},
               **{key: False for key in LOCAL_VERIFICATION.values()}}
