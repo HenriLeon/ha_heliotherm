@@ -2,7 +2,7 @@
 
 [Deutsch](PARAMETER_DE.md) · [Catalogue](PARAMETERS.md)
 
-**575 parameters** · 375 linked to menu topics · 200 provisional placements.
+**575 parameters** · 378 linked to menu topics · 197 provisional placements.
 
 Search by name or code, such as **Operating mode (SP13)**. Paths start at the main menu. Pages refer to Brötje installation manual 7709620-05. Addresses come from the project catalogue.
 
@@ -15,6 +15,14 @@ Bounds are raw metadata from a BSW NEO 12 with DI 3.1.5. They do not authorise c
 **Schedules › Mixer 2** may be hidden at the controller when the circuit is absent. Seven identical full-day slots per day are then unused defaults. No correction is required.
 
 On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (SP51) and mixing circuit 1 party minimum flow temperature (SP250) were changed and restored through HA. Both states were checked at the controller. Its mixer display uses VL_T despite the raw RLT label. These checks do not enable writes.
+
+## Interpreting menu entries
+
+- Pages 43 and 52 identify menu groups. RT4 (MP19) requires mixer 2 with room unit 4 (p. 73). GTO temperature (MP96) and minimum defrost modulation (SP460) appear under compressor modulation (p. 78). These topic references do not verify device addresses.
+- The heating curve on p. 45 lists the return target at 18 °C (SP80) separately from the heating limit (SP76). On the RL_T or PU_T line the target is on the right (p. 38). Identical rounded values cannot distinguish MP57 from MP66.
+- On the tested unit SP11 counted up during operation and down during lockout. SP174 may update later. The source of the running timer remains unconfirmed.
+- On the tested unit MP75 and MP84 matched the rounded sums for heating and hot water (p. 59). Count either the total or its components in energy reports.
+- Page 74 lists annual counters for both compressor and second stage. SP395 matched the date shown in YYMMDD format. SP396 matched compressor hours accumulated since that date in one comparison. The counter identity and ordering of SP397 and SP398 remain unconfirmed.
 
 ## Basic operation · p. 41
 
@@ -67,6 +75,12 @@ On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (S
 | Solar collector temperature KT1 (MP43) | Solar KT1 | Standard | °C | -30.0 … 120.0 | — |
 | Mixing circuit 1 flow temperature (MP63) | MKR1_Temp. VLT | Standard | °C | 0.0 … 70.0 | — |
 | Mixing circuit 2 flow temperature (MP69) | MKR2_Temp. VLT | Standard | °C | 0.0 … 70.0 | — |
+
+## Temperatures › Room temperature › RT4 · p. 43
+
+| Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
+|---|---|---|---|---|---|
+| Room sensor 4 temperature (MP19) | Temp. Raumfuehler4 | Standard | °C | 0.0 … 60.0 | — |
 
 ## Operating hours › Compressor · p. 44
 
@@ -399,6 +413,18 @@ On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (S
 | Compressor modulation during cooling (SP381) | n bei Kuehlen (%) | Specialist | % | 0 … 100 | — |
 | Second compressor startup modulation (SP416) | n Start_Drehzahl 2 (%) | Specialist | % | 30 … 60 | — |
 | Second startup modulation delay (SP417) | Verz.Start_Drehzahl 2(sec) | Specialist | s | 10 … 30 | — |
+
+## System data › I/O › Analog outputs › Compressor modulation › Defrost › Minimum · p. 52
+
+| Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
+|---|---|---|---|---|---|
+| Minimum compressor modulation during defrost (SP460) | n min bei Abtauung(%) | Specialist | % | 10 … 50 | — |
+
+## System data › I/O › Analog outputs › Compressor modulation › GTO temperature · p. 52
+
+| Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
+|---|---|---|---|---|---|
+| Op GTO temperature (scale unverified) (MP96) | OpGTO_Temperatur | Specialist | — | 0.0 … 500.0 | — |
 
 ## System data › I/O › Analog outputs › Fresh water pump · p. 52
 
@@ -1004,7 +1030,6 @@ On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (S
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
 | Op compressor (encoding unknown) (MP91) | OpVerdichter | Unknown | — | 0 … 10 | — |
-| Op GTO temperature (scale unverified) (MP96) | OpGTO_Temperatur | Unknown | — | 0.0 … 500.0 | — |
 | Op status (encoding unknown) (MP107) | OpStatus | Unknown | — | 0 … 32768 | — |
 | Compressor status (SP10) | Verdichter_Status | Unknown | — | 0 … 11 | 0 = Off or restart lockout · 3 = Compressor warm-up or pre-injection · 6 = Circulation pump pre-run · 7 = Starting or pre-regulation · 9 = Running or pump-down · 10 = Overrun |
 | Current compressor runtime (SP11) | Verdichter laeuft seit | Restricted | s | 10 … 100000 | — |
@@ -1075,7 +1100,6 @@ On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (S
 | Defrost pre-control duration (SP442) † | Abtauung Vorregelzeit (sec) | Unknown | — | 10 … 1000 | — |
 | Defrost pre-control value (SP443) † | Abtauung Vorregelwert (%) | Unknown | — | 10 … 100 | — |
 | Defrost KUEV differential pressure (SP446) † | Abtauung KUEV pdiff(bar) | Restricted | — | 0.0 … 20.0 | — |
-| Minimum compressor modulation during defrost (SP460) | n min bei Abtauung(%) | Restricted | % | 10 … 50 | — |
 
 ## System data › Diagnostics · provisional
 
@@ -1113,5 +1137,4 @@ On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (S
 | Parameter | Controller | Menu level | Unit | Min … Max | Step or states |
 |---|---|---|---|---|---|
 | Temperature sensor TF22 (assignment unknown) (MP10) | TF 22 | Unknown | °C | -8.0 … 8.0 | — |
-| Room sensor 4 temperature (MP19) | Temp. Raumfuehler4 | Unknown | °C | 0.0 … 60.0 | — |
 | TF22 offset (SP329) † | TF22 Offset | Restricted | — | 0 … 5 | — |

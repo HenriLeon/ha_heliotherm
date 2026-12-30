@@ -4,6 +4,7 @@ import sys
 import threading
 import types
 import unittest
+from unittest.mock import Mock
 from datetime import datetime
 
 from test_native_polling import FakeHeatpump, NativePollingEngine, PollSettings, load_catalogue
@@ -85,7 +86,7 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(index['sp_013'].describe(hub.data['sp_013']), 'Unknown (12)')
         await hub.async_shutdown()
 
-    async def test_optional_description_sensors(self):
+    def install_sensor_stubs(self):
         # Import the actual sensor classes with minimal HA stubs, not a live HA instance.
         stub('homeassistant.const', CONF_NAME='name', EntityCategory=types.SimpleNamespace(DIAGNOSTIC='diagnostic'))
         stub('homeassistant.components')
@@ -98,6 +99,68 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         stub('homeassistant.util')
         stub('homeassistant.util.dt')
         stub('_heliotherm_polling_test.const', ATTR_MANUFACTURER='Heliotherm', DOMAIN='ha_heliotherm', SENSOR_TYPES={}, HaHeliothermSensorEntityDescription=object)
+
+    async def test_gateway_outage_and_fresh_session_recovery(self):
+        self.install_sensor_stubs()
+        from _heliotherm_polling_test.sensor import NativeCatalogueSensor, NativeCalculatedSensor
+        from _heliotherm_polling_test.native_efficiency import CALCULATIONS
+
+        index = load_catalogue()
+        healthy, dropped, refused, timeout, recovered = sessions = [
+            FakeHeatpump(index) for _ in range(5)]
+        factory = Mock(side_effect=sessions)
+        engine = NativePollingEngine(factory, PollSettings(delay_ms=0))
+        hub = HaHeliothermNativeHub(FakeHass(), 'test', engine)
+        self.addAsyncCleanup(hub.async_shutdown)
+        power = NativeCatalogueSensor('test', hub, {}, index['mp_083'])
+        cop = NativeCalculatedSensor('test', hub, {}, CALCULATIONS[0])
+        await power.async_added_to_hass()
+        await cop.async_added_to_hass()
+        events = []
+        hub.async_add_haheliotherm_modbus_sensor(
+            lambda: events.append((power.available, cop.available)))
+        healthy.overrides.update({('MP', 83): '2000', ('MP', 89): '8'})
+        recovered.overrides.update({('MP', 83): '3000', ('MP', 89): '9'})
+        # Drop the connection after a valid prefix, with a delayed reply still queued.
+        original = dropped.read_response
+        def delayed_stream():
+            yield original()
+            yield ConnectionResetError('simulated disconnect')
+            yield original()
+        dropped.read_response = Mock(side_effect=delayed_stream())
+        refused.open_connection = Mock(side_effect=ConnectionRefusedError())
+        timeout.login = Mock(side_effect=TimeoutError())
+
+        self.assertTrue(await hub.async_refresh_modbus_data())
+        self.assertEqual((power.native_value, cop.native_value), (2000, 4))
+        last_good = hub.diagnostics['poll_last_success']
+        for streak, error in enumerate(('ConnectionResetError', 'ConnectionRefusedError',
+                                        'TimeoutError'), 1):
+            self.assertFalse(await hub.async_refresh_modbus_data())
+            self.assertEqual(factory.call_count, streak + 1)
+            self.assertEqual(hub.data, {})
+            self.assertEqual(events[-1], (False, False))
+            self.assertEqual(hub.diagnostics['poll_received'], 0)
+            self.assertEqual(hub.diagnostics['poll_error_type'], error)
+            self.assertEqual(hub.diagnostics['poll_last_success'], last_good)
+            self.assertEqual(hub.diagnostics['poll_incomplete_streak'], streak)
+        self.assertTrue(dropped.closed and timeout.closed)
+        self.assertFalse(dropped.logged_out or timeout.logged_out)
+        self.assertEqual(refused.requests + timeout.requests, [])
+        self.assertTrue(await hub.async_refresh_modbus_data())
+        self.assertEqual(dropped.read_response.call_count, 2)
+        self.assertEqual((power.native_value, cop.native_value), (3000, 3))
+        self.assertEqual(events, [(True, True)] + [(False, False)] * 3 + [(True, True)])
+        self.assertEqual(hub.diagnostics['poll_incomplete_streak'], 0)
+        self.assertEqual(hub.diagnostics['poll_max_incomplete_streak'], 3)
+        self.assertIsNone(hub.diagnostics['poll_error_type'])
+        self.assertTrue(recovered.logged_out and recovered.closed)
+        await hub.async_shutdown()
+        self.assertFalse(await hub.async_refresh_modbus_data())
+        self.assertEqual(factory.call_count, 5)
+
+    async def test_optional_description_sensors(self):
+        self.install_sensor_stubs()
         from _heliotherm_polling_test.sensor import NativeCatalogueSensor, NativeDescriptionSensor
         hub, hp = self.make_hub()
         from _heliotherm_polling_test.sensor import NativePollingDiagnostic
@@ -292,8 +355,58 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
         for p in extras.values():
             self.assertNotIn(p.address, {('SP', 8), ('SP', 14), ('SP', 286), ('SP', 415)})
 
+    async def test_energy_statistics_and_meter_recovery(self):
+        self.install_sensor_stubs()
+        from _heliotherm_polling_test.sensor import NativeCalculatedSensor, NativeCatalogueSensor
+        from _heliotherm_polling_test.native_efficiency import CALCULATIONS
+        hub, hp = self.make_hub()
+        self.addAsyncCleanup(hub.async_shutdown)
+        raw = {}
+        for n in (52, 53, 54, 55, 75, 83, 84, 89):
+            point = hub.parameter_index[f'mp_{n:03}']
+            entity = raw[n] = NativeCatalogueSensor('test', hub, {}, point)
+            await entity.async_added_to_hass()
+            self.assertEqual(entity._attr_native_unit_of_measurement,
+                             {83: 'W', 89: 'kW'}.get(n, 'kWh'))
+            self.assertEqual(entity._attr_device_class, 'POWER' if n in (83, 89) else 'ENERGY')
+            expected = ('measurement' if n in (83, 89) else
+                        'total_increasing' if n in (53, 55, 75) else None)
+            self.assertEqual(getattr(entity, '_attr_state_class', None), expected)
+        calculated = {}
+        for c in CALCULATIONS:
+            sensor = calculated[c.key] = NativeCalculatedSensor('test', hub, {}, c)
+            await sensor.async_added_to_hass()
+            self.assertEqual(getattr(sensor, '_attr_state_class', None),
+                             'measurement' if c.instantaneous else None)
+
+        for heat, electricity, key in ((52, 53, 'cop_heating_cumulative'),
+                                       (54, 55, 'cop_dhw_cumulative'),
+                                       (84, 75, 'cop_overall_cumulative')):
+            with self.subTest(meter=electricity):
+                for thermal, consumption, expected_raw, expected_cop in (
+                    ('400', '100', 100, 4), ('408', '102', 102, 4),
+                    ('410', 'nan', None, None), ('412', '-1', None, None),
+                    ('416', '104', 104, 4), ('0', '0', 0, None),
+                    ('7', '2', 2, 3.5), ('invalid', '3', 3, None),
+                    ('12', '4', 4, 3),
+                ):
+                    hp.overrides.update({('MP', heat): thermal, ('MP', electricity): consumption})
+                    self.assertTrue(await hub.async_refresh_modbus_data())
+                    self.assertEqual(raw[electricity].available, expected_raw is not None)
+                    self.assertEqual(raw[electricity].native_value, expected_raw)
+                    self.assertEqual(calculated[key].native_value, expected_cop)
+                    self.assertTrue(raw[83].available)
+                    if expected_raw is None:
+                        self.assertEqual(hub.diagnostics['conversion_failure_addresses'],
+                                         [f'MP {electricity}'])
+
+        hp.overrides[('MP', 89)] = '-2.5'
+        self.assertTrue(await hub.async_refresh_modbus_data())
+        self.assertEqual(raw[89].native_value, -2.5)
+        self.assertFalse(calculated['cop_instantaneous'].available)
+
     async def test_efficiency_subscriptions_and_metadata(self):
-        await self.test_optional_description_sensors()
+        self.install_sensor_stubs()
         from _heliotherm_polling_test.sensor import NativeCalculatedSensor, NativeCatalogueSensor
         from _heliotherm_polling_test.native_efficiency import CALCULATIONS
         hub, hp = self.make_hub()

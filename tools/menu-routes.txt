@@ -3,6 +3,7 @@
 42|Zeitprogramme › Party M1|Time programs › Party M1|250
 42|Zeitprogramme › Party M2|Time programs › Party M2|251
 43|Temperaturen|Temperatures|M0 M2-9 M11-18 M20-21 M43 M63 M69
+43|Temperaturen › Raumtemp. › RT4|Temperatures › Room temperature › RT4|M19
 44|Betriebsstunden › BSZ Verdichter|Operating hours › Compressor|M41 171-173 375
 44|Betriebsstunden › BSZ Pumpen|Operating hours › Pumps|153 155-156 158-159 161-162 164-165 167-168 170 254 277 279-280 282 287 321 323
 44|Betriebsstunden › BSZ 2. Stufe|Operating hours › Second stage|176-178 180
@@ -34,6 +35,8 @@
 51|Gesamtdaten › Ein-/Ausgänge › Fühler|System data › I/O › Sensors|M1 M64 M70 288-291 447
 52|Gesamtdaten › Ein-/Ausgänge › Eing. Digital|System data › I/O › Digital inputs|M33-35 M37 M39
 52|Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › VD-Mod|System data › I/O › Analog outputs › Compressor modulation|M88 M90 M94-95 245-248 311 345-346 367-368 381 416-417
+52|Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › VD-Mod › GTO-Temp.|System data › I/O › Analog outputs › Compressor modulation › GTO temperature|M96
+52|Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › VD-Mod › Abtauung › Minwert|System data › I/O › Analog outputs › Compressor modulation › Defrost › Minimum|460
 52|Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › FWS-Pumpe|System data › I/O › Analog outputs › Fresh water pump|431
 53|Gesamtdaten › Ein-/Ausgänge › HKP-A01|System data › I/O › Heating pump A01|M47 356-359 369 391-392 429
 53|Gesamtdaten › Ein-/Ausgänge › EQ-A02|System data › I/O › Heat source A02|M48 312-314 327 370-374 393-394 430
@@ -64,7 +67,7 @@
 59|Effizienz › Parameter|Efficiency › Parameters|149-150 286 400
 59|Entstörung|Fault reset|14
 60|Modem|Modem|2 252 418
--|Temperaturen › Weitere Fühler|Temperatures › Other sensors|M10 M19 329
+-|Temperaturen › Weitere Fühler|Temperatures › Other sensors|M10 329
 -|Grundbedienung › Anforderung|Basic operation › Demand|M25 M49 M56
 -|Heizkreis › Regelung|Heating circuit › Control|M57 256 437
 -|Heizkreis › Ausheizen|Heating circuit › Screed drying|269
@@ -80,13 +83,13 @@
 -|Effizienz › Gesamtzähler|Efficiency › Totals|M75 M84
 -|Effizienz › PV|Efficiency › Photovoltaics|436
 -|Gesamtdaten › Systemdiagnose|System data › Diagnostics|M40 M42 M111 1 8 9 151 463
--|Gesamtdaten › Verdichter › Status|System data › Compressor › Status|M91 M96 M107 10-12
+-|Gesamtdaten › Verdichter › Status|System data › Compressor › Status|M91 M107 10-12
 -|Gesamtdaten › Verdichter › Drehzahl|System data › Compressor › Speed|212 257 335 380 452 457
 -|Gesamtdaten › Verdichter › Fehler|System data › Compressor › Faults|M93 M97-102 M108-110
 -|Gesamtdaten › Differenzen|System data › Differences|M59-62
 -|Gesamtdaten › Pumpen und Ausgänge|System data › Pumps and outputs|M112 141 338 461
 -|Gesamtdaten › DSI › EXV|System data › DSI › EXV|M58 22 309-310 344 376
--|Gesamtdaten › Abtauung|System data › Defrost|M106 140 142-143 145-146 148 195-198 255 302 326 337 382-384 387 442-443 446 460
+-|Gesamtdaten › Abtauung|System data › Defrost|M106 140 142-143 145-146 148 195-198 255 302 326 337 382-384 387 442-443 446
 -|Gesamtdaten › Kühlventil|System data › Cooling valve|M103 349 404 419-423 426-427 439-441
 -|Gesamtdaten › Kühlen › EQ-Pumpe|System data › Cooling › Source pump|353 448-451
 -|Schutzfunktionen › Hochdruckschalter|Protection › High pressure switch|94-96

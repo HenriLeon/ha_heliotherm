@@ -1,14 +1,17 @@
 name: Validate release candidate (no publication)
 on:
   push:
-    branches: [native-tcp-dev4]
+    branches: [native-tcp-dev4, native-tcp-alpha-acceptance]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
@@ -17,7 +20,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: python tools/run_offline_tests.py
+      - run: python tools/build_menu_preview.py
+      - run: node tools/test-menu-card.cjs
+      - run: node tools/test-weekly-view.cjs
       - run: python tools/build_release_candidate.py
       # No upload, tag creation, release creation or publication.
 

@@ -53,11 +53,29 @@ already measures the same heat pump consumption, avoid counting both sources.
 Thermal output is not electrical consumption. The integration does not configure
 the Energy Dashboard automatically.
 
-References: [HA sensor state classes](https://contributors.home-assistant.io/core/entities/sensor/),
-[HA Energy FAQ](https://www.home-assistant.io/docs/energy/faq/).
+Negative MP 53, MP 55 and MP 75 readings are excluded from the polling snapshot.
+The affected sensor and its dependent COP become unavailable. Diagnostics list
+the failed address. A valid zero remains visible and the next valid reading
+passes through without an offset. Signed thermal power is preserved.
+
+If only one energy counter resets, a later ratio can look plausible while
+covering different periods. Check the source histories before interpreting it.
+The integration cannot distinguish a spurious zero from a real reset. It does
+not rewrite statistics or join meter histories across controller replacements.
+
+See [HA sensor state classes](https://developers.home-assistant.io/docs/core/entity/sensor/)
+and [Recorder statistics](https://www.home-assistant.io/integrations/recorder/).
 
 ## Validation
 
-Offline: `python tools/test_native_efficiency.py` and
-`python tools/test_native_hub.py`. Live entity registration, statistics,
-reset semantics and measurement comparison remain to be verified.
+Run `python tools/test_native_efficiency.py` and `python tools/test_native_hub.py`.
+The tests cover unit conversion, state classes, missing samples, negative
+consumption, zero resets and subsequent fresh readings. They exercise the
+integration with HA stubs. Recorder itself is outside the simulator.
+
+For a read-only installation check, compare the hourly changes from
+`recorder.get_statistics` for MP 75 and MP 53 plus MP 55 over identical
+completed hours. Compare differences at the precision of the counters.
+Use the ratio of energy changes for a period COP only when both counters
+cover that period without a reset. Averaging instantaneous COP samples
+gives each sample equal weight regardless of consumption.

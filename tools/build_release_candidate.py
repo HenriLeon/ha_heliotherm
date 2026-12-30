@@ -10,7 +10,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = 'ha_heliotherm'
 REQUIRED = {'__init__.py', 'manifest.json', 'parameter_catalogue.json', 'strings.json',
-            'config_flow.py', 'native_hub.py', 'native_efficiency.py', 'translations/en.json', 'services.py', 'services.yaml'}
+            'config_flow.py', 'native_hub.py', 'native_efficiency.py', 'translations/en.json',
+            'translations/de.json', 'services.py', 'services.yaml', 'sensor.py', 'number.py', 'select.py'}
 
 
 def collect(root, tag=None):
@@ -25,6 +26,7 @@ def collect(root, tag=None):
     if hacs.get('zip_release') is not True or hacs.get('filename') != DOMAIN + '.zip':
         raise ValueError('HACS ZIP configuration mismatch')
     files = {}
+    required = REQUIRED.copy()
     for path in sorted(base.rglob('*')):
         if path.is_symlink():
             raise ValueError(f'Symlink not allowed: {path.name}')
@@ -40,10 +42,13 @@ def collect(root, tag=None):
         if path.suffix == '.json':
             json.loads(data)
         elif path.suffix == '.py':
-            ast.parse(data, filename=rel)
+            for node in ast.walk(ast.parse(data, filename=rel)):
+                # "from . import X" can refer to a class exported by __init__.
+                if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module:
+                    required.add(node.module.split('.')[0] + '.py')
         files[rel] = data
-    if not REQUIRED <= files.keys():
-        raise ValueError(f'Missing required files: {REQUIRED - files.keys()}')
+    if not required <= files.keys():
+        raise ValueError(f'Missing required files: {required - files.keys()}')
     return files
 
 

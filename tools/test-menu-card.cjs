@@ -30,8 +30,10 @@ global.customElements={define:(name,Card)=>{
     assert.deepEqual(allCodes().sort(),[...codes].sort());
     const row=code=>rows()[allCodes().indexOf(code)];
     assert.equal(row('SP13').children[0].textContent,lang==='de'?'Betriebsart (SP13)':'Operating mode (SP13)');
-    assert.equal(row('SP199').className,'expert');
-    assert.match(row('SP199').children[0].children[0].textContent,/read-only|nur Anzeige/);
+    for (const code of ['SP199','MP96','SP460']) {
+      assert.equal(row(code).className,'expert');
+      assert.match(row(code).children[0].children[0].textContent,lang==='de'?/nur Anzeige/:/read-only/);
+    }
     assert.ok(rows().every(r=>!r.onclick && r.children[1].tag==='b'));
   }
   card.input.value='SP252';

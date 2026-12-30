@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 
 from .native_client import NativeTcpHeatpump
+from .native_efficiency import ELECTRICAL_TOTALS
 from .native_polling import NativePollingEngine, PollSettings
 from .native_write_runtime import NativeWriteRuntime
 
@@ -233,6 +234,10 @@ class HaHeliothermNativeHub:
                 else:
                     try:
                         value = int(raw) if parameter.value_type == "integer" else float(raw)
+                        # A reset can report zero. Negative consumption totals must
+                        # never reach Recorder as a new meter cycle.
+                        if parameter.address in ELECTRICAL_TOTALS and value < 0:
+                            continue
                         if math.isfinite(value):
                             values[key] = value
                     except (TypeError, ValueError):
@@ -288,6 +293,8 @@ class HaHeliothermNativeHub:
             _LOGGER.exception("Native polling adapter failed")
             return False
         finally:
+            if not self.available and self.background is not None:
+                self.background.invalidate()
             self._notify()
 
     async def async_refresh_modbus_data(self, _now=None):

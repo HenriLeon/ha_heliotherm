@@ -56,6 +56,18 @@ def render_guides(rows, source, md):
             'An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP51) und Party M1 – VL_T min (SP250) über HA geändert und zurückgestellt. Beide Zustände wurden am Regler bestätigt. Bei Party M1 zeigte das Gerät VL_T, obwohl der Rohtext RLT nennt. Die Tests erteilen keine Schreibfreigabe.',
             'On the tested BSW NEO 12 (DI 3.1.5), operating mode (SP13), circulation timer (SP51) and mixing circuit 1 party minimum flow temperature (SP250) were changed and restored through HA. Both states were checked at the controller. Its mixer display uses VL_T despite the raw RLT label. These checks do not enable writes.'
         ), ''])
+        lines.extend([
+            t('## Hinweise zur Zuordnung', '## Interpreting menu entries'), '',
+            t('- Die Seiten 43 und 52 bezeichnen Menügruppen. RT4 (MP19) setzt Mischer 2 mit Raumbedienteil 4 voraus (S. 73). GTO-Temp. (MP96) und der Minwert bei Abtauung (SP460) stehen unter VD-Mod (S. 78). Diese Themenverweise belegen keine Adressen am Gerät.',
+              '- Pages 43 and 52 identify menu groups. RT4 (MP19) requires mixer 2 with room unit 4 (p. 73). GTO temperature (MP96) and minimum defrost modulation (SP460) appear under compressor modulation (p. 78). These topic references do not verify device addresses.'),
+            t('- Die Heizkurve auf S. 45 führt RL Soll 18 °C (SP80) und Heizgrenze (SP76) getrennt. Bei RL_T oder PU_T steht der Sollwert rechts (S. 38). Gleiche gerundete Werte unterscheiden MP57 und MP66 nicht.',
+              '- The heating curve on p. 45 lists the return target at 18 °C (SP80) separately from the heating limit (SP76). On the RL_T or PU_T line the target is on the right (p. 38). Identical rounded values cannot distinguish MP57 from MP66.'),
+            t('- SP11 zählt im beobachteten Lauf aufwärts und bei Sperrzeit abwärts. SP174 kann zeitversetzt aktualisiert werden. Die Zuordnung zu „Läuft seit“ bleibt offen.',
+              '- On the tested unit SP11 counted up during operation and down during lockout. SP174 may update later. The source of the running timer remains unconfirmed.'),
+            t('- MP75 und MP84 entsprechen auf der geprüften Anlage den gerundeten Summen aus Heizkreis und Warmwasser (S. 59). Für die Bilanz entweder die Summe oder die Teilwerte verwenden.',
+              '- On the tested unit MP75 and MP84 matched the rounded sums for heating and hot water (p. 59). Count either the total or its components in energy reports.'),
+            t('- S. 74 nennt Jahreswerte für Verdichter und zweite Stufe. SP395 passt zum angezeigten Datum im Format JJMMTT. SP396 stimmt beim Vergleich mit den Verdichterstunden seit diesem Datum überein. Zählerzuordnung und Reihenfolge von SP397 und SP398 bleiben offen.',
+              '- Page 74 lists annual counters for both compressor and second stage. SP395 matched the date shown in YYMMDD format. SP396 matched compressor hours accumulated since that date in one comparison. The counter identity and ordering of SP397 and SP398 remain unconfirmed.'), ''])
         for (page, path), members in sorted(groups.items(), key=lambda g:(g[0][0] or 999, g[0][1][idx])):
             ref = (t('S. ', 'p. ') + str(page)) if page else t('vorläufig','provisional')
             lines.extend([f'## {path[idx]} · {ref}', '',

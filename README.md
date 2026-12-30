@@ -1,33 +1,47 @@
-# HaHeliotherm — Sprint 10B development preview
+# HaHeliotherm for Home Assistant
 
-HaHeliotherm builds on [Michael Buchberger’s original Home Assistant integration](https://github.com/mbuchber/ha_heliotherm). Thank you to Michael and the upstream contributors.
+[Installation](docs/INSTALLATION.md) · [Parameter auf Deutsch](docs/PARAMETER_DE.md) · [Parameters in English](docs/PARAMETER_EN.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
-**Sprint 14** · Browse the native menu in [Deutsch](docs/PARAMETER_DE.md) or
-[English](docs/PARAMETER_EN.md). Both guides cover 575 public addresses.
-[Language settings](docs/PARAMETER_LANGUAGE.md) explain how to choose terms independently of the HA profile.
-The [schedule editor](SPRINT13E.md) supports controlled administrator changes.
+Monitor a Heliotherm or compatible Brötje heat pump in Home Assistant. The native integration groups readings by controller menu, shows energy use and supports selected customer settings and weekly schedules.
 
-**17 December 2026** · [Sprint 10B diagnostics and control review](docs/SPRINT_10B.md) records the earlier diagnostics work.
+> [!NOTE]
+> **Alpha preview · 1.0.45-dev.1**
+> This branch is available for review. The [live upgrade](docs/ALPHA_VALIDATION.md) passed on one installation. Hardware coverage is limited and HACS distribution remains under review.
 
-## Earlier dev.3 baseline
+## Which gateway do you have?
 
-Experimental fork of [mbuchber/ha_heliotherm](https://github.com/mbuchber/ha_heliotherm), retaining original Modbus support and adding native Heliotherm RS232 over transparent TCP. Original author and contributors retain their attribution. Development version: `1.0.45-dev.1`.
-
-**Not a public release yet.** Redistribution permission, combined live validation, and release packaging checks remain open. No licence file was found in the supplied original or development source archive. Do not infer permission from public visibility of a repository. See [release checklist](docs/RELEASE_CHECKLIST.md).
-
-| Protocol | Functionality | Evidence |
+| Your connection | Select in Home Assistant | Setup guide |
 | --- | --- | --- |
-| Native Heliotherm TCP | Read-only monitoring, optional calculated sensors | Earlier dev.3 tested on DI 3.1.5; latest changes offline tested |
-| Modbus TCP | Original read/write controls | Source comparison and simulated regression tests; hardware validation pending |
+| Transparent RS232 gateway, such as a Waveshare TCP server | **Native Heliotherm TCP (RS232)** | [Serial and network settings](docs/NATIVE_TCP.md) |
+| Heliotherm RCG with Modbus TCP enabled | **Modbus TCP (RCG)** | [RCG setup and checks](docs/RCG_MODBUS.md) |
 
-Native TCP is not Modbus TCP, even when both use port 502. Do not use competing clients on one serial connection.
+Both can listen on port 502. Choose the protocol from the gateway configuration. Only one polling client should use a given serial connection.
 
-## Documentation
+1. [Back up Home Assistant and install the component](docs/INSTALLATION.md).
+2. Add **HaHeliotherm** under **Settings → Devices & services**. Existing users should keep their current entry.
+3. Follow the guide for your gateway and compare the first readings with the controller.
 
-- [Installation](docs/INSTALLATION.md), [native TCP configuration](docs/NATIVE_TCP.md)
-- [Architecture](docs/ARCHITECTURE.md), [benchmarks](docs/BENCHMARKS.md), [troubleshooting](docs/TROUBLESHOOTING.md)
-- [Compatibility](docs/COMPATIBILITY.md), [testing](docs/TESTING.md), [Modbus regression](docs/MODBUS_REGRESSION.md)
-- [Parameter reference](docs/PARAMETERS.md), [CSV](docs/PARAMETERS.csv), [energy monitoring](docs/ENERGY.md)
-- [Roadmap](docs/ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md)
+## Explore the native integration
 
-Native configuration sensors are read-only, including protection settings. Proposed future permissions in the catalogue do not grant writes. Keep gateways on trusted local networks; never expose raw TCP ports publicly. Do not reset counters or change protective settings merely to test monitoring.
+| I want to… | Start here |
+| --- | --- |
+| Find a parameter by name or MP/SP code | [Deutsch](docs/PARAMETER_DE.md) · [English](docs/PARAMETER_EN.md) · [CSV](docs/PARAMETERS.csv) |
+| Change the terminology independently of my HA profile | [Language settings](docs/PARAMETER_LANGUAGE.md) |
+| Browse the controller menus in a dashboard | [Menu card](docs/MENU_CARD.md) |
+| Understand electricity, heat and COP readings | [Energy monitoring](docs/ENERGY.md) |
+| Review weekly programmes and administrator controls | [Schedules](SPRINT13D.md) · [Second mixer](SPRINT13E.md) · [Journal checks](docs/NATIVE_ADMIN_SERVICES.md) |
+| Diagnose missing values or connection problems | [Troubleshooting](docs/TROUBLESHOOTING.md) · [Gateway recovery](docs/NATIVE_GATEWAY_RECOVERY.md) |
+
+The menu card is read-only. Purple entries identify specialist settings. A parameter appearing in the catalogue does not grant permission to change it.
+
+## What has been tested?
+
+The native upgrade on a **Brötje BSW NEO 12** with DI 3.1.5 and Core 2026.12.2 restored all **575 readings**. The RCG path has simulated regression coverage. See [compatibility](docs/COMPATIBILITY.md) and [validation results](docs/ALPHA_VALIDATION.md) for the limits of these results.
+
+## Review this preview
+
+For feedback on wording or layout, include the page link, section heading, language and what you expected to find. For technical issues, use the [alpha feedback template](.github/ISSUE_TEMPLATE/alpha-feedback.md). Remove addresses and identifiers from examples.
+
+[Roadmap](docs/ROADMAP.md) · [Changes](CHANGELOG.md) · [Release checklist](docs/RELEASE_CHECKLIST.md) · [Contributing](CONTRIBUTING.md) · [All documentation](docs/)
+
+HaHeliotherm builds on [Michael Buchberger’s original integration](https://github.com/mbuchber/ha_heliotherm). Thank you to Michael and the upstream contributors. Redistribution rights and third-party assets remain under review.

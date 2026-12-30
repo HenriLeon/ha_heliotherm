@@ -5,6 +5,16 @@ from _heliotherm_polling_test.native_efficiency import CALCULATIONS
 
 
 class EfficiencyTests(unittest.TestCase):
+    def test_controller_and_recorder_examples(self):
+        readings = dict(mp_083=2190, mp_089=9.0, on_off_verdichter='on',
+                        mp_052=6395.79, mp_053=1430.61, mp_054=929.08,
+                        mp_055=286.82, mp_084=7324.9, mp_075=1717.4)
+        for total, heating, dhw in [('mp_084', 'mp_052', 'mp_054'),
+                                   ('mp_075', 'mp_053', 'mp_055')]:
+            self.assertEqual(round(readings[heating] + readings[dhw], 1), readings[total])
+        self.assertEqual([c.calculate(readings) for c in CALCULATIONS[:4]],
+                         [4.11, 4.47, 3.24, 4.27])
+
     def test_examples(self):
         data = dict(mp_089=9.2, mp_083=2170, on_off_verdichter='on', mp_052=5053.52,
                     mp_053=1113.39, mp_054=817.66, mp_055=252.17, mp_084=5871.2,

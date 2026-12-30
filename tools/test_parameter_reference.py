@@ -45,6 +45,20 @@ class ReferenceTests(unittest.TestCase):
             self.assertIn('1 = Ja' if 'DE' in name else '1 = Yes', text)
         self.assertTrue(all(r['translation_status']=='present' for r in self.rows))
 
+    def test_manual_topics_and_unresolved_addresses(self):
+        from build_menu_preview import catalogue
+        items = {item['code']: item for item in catalogue(self.rows)}
+        for code, page, de, en in [('MP19', 43, 'RT4', 'RT4'),
+                                   ('MP96', 52, 'GTO-Temp.', 'GTO temperature'),
+                                   ('SP460', 52, 'Minwert', 'Minimum')]:
+            item = items[code]
+            self.assertEqual(item['page'], page)
+            self.assertEqual(item['specialist'], page == 52)
+            self.assertEqual([path.split(' › ')[-1] for path in item['path']], [de, en])
+        for code in ('MP57', 'MP66', 'MP75', 'MP84', 'SP10', 'SP11', 'SP174',
+                     'SP395', 'SP396', 'SP397', 'SP398'):
+            self.assertIsNone(items[code]['page'], code)
+
     def test_reviewed_terminology(self):
         from menu_reference import OPEN_TERMS, render_guides
         import re

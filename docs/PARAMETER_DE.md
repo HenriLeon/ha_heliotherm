@@ -2,7 +2,7 @@
 
 [English](PARAMETER_EN.md) · [Katalog](PARAMETERS.md)
 
-**575 Parameter** · 375 mit Menübezug · 200 vorläufig zugeordnet.
+**575 Parameter** · 378 mit Menübezug · 197 vorläufig zugeordnet.
 
 Suche nach einem Namen oder Code, etwa **Betriebsart (SP13)**. Die Menüpfade beginnen im Hauptmenü. Die Seiten beziehen sich auf das Brötje Installationshandbuch 7709620-05. Die Adressen stammen aus dem Projektkatalog.
 
@@ -15,6 +15,14 @@ Grenzen sind Rohdaten einer BSW NEO 12 mit DI 3.1.5. Daraus ergibt sich keine Sc
 **Zeitprogramme › ZP Mischer 2** kann bei fehlendem Mischkreis am Gerät ausgeblendet sein. Sieben identische Ganztagseinträge pro Tag sind dann Standardwerte. Es ist keine Korrektur nötig.
 
 An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP51) und Party M1 – VL_T min (SP250) über HA geändert und zurückgestellt. Beide Zustände wurden am Regler bestätigt. Bei Party M1 zeigte das Gerät VL_T, obwohl der Rohtext RLT nennt. Die Tests erteilen keine Schreibfreigabe.
+
+## Hinweise zur Zuordnung
+
+- Die Seiten 43 und 52 bezeichnen Menügruppen. RT4 (MP19) setzt Mischer 2 mit Raumbedienteil 4 voraus (S. 73). GTO-Temp. (MP96) und der Minwert bei Abtauung (SP460) stehen unter VD-Mod (S. 78). Diese Themenverweise belegen keine Adressen am Gerät.
+- Die Heizkurve auf S. 45 führt RL Soll 18 °C (SP80) und Heizgrenze (SP76) getrennt. Bei RL_T oder PU_T steht der Sollwert rechts (S. 38). Gleiche gerundete Werte unterscheiden MP57 und MP66 nicht.
+- SP11 zählt im beobachteten Lauf aufwärts und bei Sperrzeit abwärts. SP174 kann zeitversetzt aktualisiert werden. Die Zuordnung zu „Läuft seit“ bleibt offen.
+- MP75 und MP84 entsprechen auf der geprüften Anlage den gerundeten Summen aus Heizkreis und Warmwasser (S. 59). Für die Bilanz entweder die Summe oder die Teilwerte verwenden.
+- S. 74 nennt Jahreswerte für Verdichter und zweite Stufe. SP395 passt zum angezeigten Datum im Format JJMMTT. SP396 stimmt beim Vergleich mit den Verdichterstunden seit diesem Datum überein. Zählerzuordnung und Reihenfolge von SP397 und SP398 bleiben offen.
 
 ## Grundbedienung · S. 41
 
@@ -67,6 +75,12 @@ An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP
 | Solar-Kollektortemperatur KT1 (MP43) | Solar KT1 | Standard | °C | -30.0 … 120.0 | — |
 | Mischerkreis 1 Vorlauftemperatur (MP63) | MKR1_Temp. VLT | Standard | °C | 0.0 … 70.0 | — |
 | Mischerkreis 2 Vorlauftemperatur (MP69) | MKR2_Temp. VLT | Standard | °C | 0.0 … 70.0 | — |
+
+## Temperaturen › Raumtemp. › RT4 · S. 43
+
+| Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
+|---|---|---|---|---|---|
+| Raumfühler 4 (MP19) | Temp. Raumfuehler4 | Standard | °C | 0.0 … 60.0 | — |
 
 ## Betriebsstunden › BSZ 2. Stufe · S. 44
 
@@ -405,6 +419,18 @@ An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP
 | Verdichtermodulation bei Kühlung (SP381) | n bei Kuehlen (%) | Fachmann | % | 0 … 100 | — |
 | Zweite Verdichter-Startdrehzahl (SP416) | n Start_Drehzahl 2 (%) | Fachmann | % | 30 … 60 | — |
 | Verzögerung zweite Startdrehzahl (SP417) | Verz.Start_Drehzahl 2(sec) | Fachmann | s | 10 … 30 | — |
+
+## Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › VD-Mod › Abtauung › Minwert · S. 52
+
+| Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
+|---|---|---|---|---|---|
+| Minimale Verdichtermodulation bei Abtauung (SP460) | n min bei Abtauung(%) | Fachmann | % | 10 … 50 | — |
+
+## Gesamtdaten › Ein-/Ausgänge › Ausg. Analog › VD-Mod › GTO-Temp. · S. 52
+
+| Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
+|---|---|---|---|---|---|
+| Op-GTO-Temperatur (MP96) | OpGTO_Temperatur | Fachmann | — | 0.0 … 500.0 | — |
 
 ## Gesamtdaten › Ein-/Ausgänge › Eing. Digital · S. 52
 
@@ -800,7 +826,6 @@ An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP
 | Abtauung – Vorregelzeit (SP442) † | Abtauung Vorregelzeit (sec) | Offen | — | 10 … 1000 | — |
 | Abtauung – Vorregelwert (SP443) † | Abtauung Vorregelwert (%) | Offen | — | 10 … 100 | — |
 | Abtauung – KUEV-Differenzdruck (SP446) † | Abtauung KUEV pdiff(bar) | Eingeschränkt | — | 0.0 … 20.0 | — |
-| Minimale Verdichtermodulation bei Abtauung (SP460) | n min bei Abtauung(%) | Eingeschränkt | % | 10 … 50 | — |
 
 ## Gesamtdaten › DSI › EXV · vorläufig
 
@@ -903,7 +928,6 @@ An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
 | OpVerdichter (Kodierung offen) (MP91) | OpVerdichter | Offen | — | 0 … 10 | — |
-| Op-GTO-Temperatur (MP96) | OpGTO_Temperatur | Offen | — | 0.0 … 500.0 | — |
 | OpStatus (Kodierung offen) (MP107) | OpStatus | Offen | — | 0 … 32768 | — |
 | Verdichterstatus (SP10) | Verdichter_Status | Offen | — | 0 … 11 | 0 = Aus oder Sperrzeit · 3 = Kompressoraufheizung oder Voreinspritzung · 6 = Umwälzpumpenvorlauf · 7 = Start oder Vorregelung · 9 = Lauf oder Absaugen · 10 = Nachlauf |
 | Aktuelle Verdichterlaufzeit (SP11) | Verdichter laeuft seit | Eingeschränkt | s | 10 … 100000 | — |
@@ -1096,7 +1120,6 @@ An der geprüften BSW NEO 12 (DI 3.1.5) wurden Betriebsart (SP13), Schaltuhr (SP
 | Bezeichnung | Regler | Menüebene | Einheit | Min … Max | Schritt oder Zustände |
 |---|---|---|---|---|---|
 | Temperaturfühler TF22 (Zuordnung offen) (MP10) | TF 22 | Offen | °C | -8.0 … 8.0 | — |
-| Raumfühler 4 (MP19) | Temp. Raumfuehler4 | Offen | °C | 0.0 … 60.0 | — |
 | TF22 – Offset (SP329) † | TF22 Offset | Eingeschränkt | — | 0 … 5 | — |
 
 ## Warmwasser › Enthitzung · vorläufig

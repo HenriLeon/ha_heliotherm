@@ -50,6 +50,13 @@ class Background:
                           last_batch_seconds=None, last_error=None, missing=[],
                           last_full_sweep=None, complete_sweeps=0, max_batch_seconds=0)
 
+    def invalidate(self):
+        """Discard pre-outage readings without starving later batches on repeated drops."""
+        self.values.clear()
+        self.stamps.clear()
+        self.stats.update(target=len(self.plan), received=0, missing=sorted(self.plan),
+                          remaining=len(self.pending))
+
     def diagnostics(self):
         return {**self.stats, "fresh": sum(self.fresh(c) for c in self.values)}
 
@@ -62,8 +69,7 @@ class Background:
         if self.plan != plan:
             self.plan = plan
             self.pending = []
-            self.values.clear()
-            self.stamps.clear()
+            self.invalidate()
         if not plan:
             return
         if duration > self.engine.settings.interval * .6:

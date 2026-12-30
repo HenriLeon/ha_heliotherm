@@ -53,6 +53,34 @@ class ActualRuntimeFramingTests(unittest.TestCase):
         session.login();self.assertEqual(session.exchange(69).value,20);session.finish()
         self.assertEqual(wire.sent,[create('LIN'),create('SP,NR=69'),create('LOUT')]);self.assertTrue(wire.closed)
 
+    def test_buffered_frames_and_reconnect_after_eof(self):
+        first = original.frame()
+        second = original.frame(original.BODY.replace('VAL=20.0', 'VAL=21.0'))
+        for cut in (0, 3, 7, len(first) - 1):
+            with self.subTest(cut=cut):
+                wire = MemorySocket(first[:cut])
+                exchange = BoundedNativeExchange(wire, self.codec)
+                with self.assertRaises(IOError):
+                    exchange.exchange(69, deadline=monotonic() + 5)
+                self.assertTrue(wire.closed)
+                wire.data = first[cut:]
+                with self.assertRaises(IOError):
+                    exchange.exchange(69, deadline=monotonic() + 5)
+                self.assertEqual(wire.data, first[cut:])
+                self.assertEqual(len(wire.sent), 1)
+
+        # Two complete replies in a single buffer, delivered in small fragments.
+        wire = MemorySocket(second + first)
+        exchange = BoundedNativeExchange(wire, self.codec)
+        try:
+            self.assertEqual(exchange.exchange(69, deadline=monotonic() + 5).value, 21)
+            self.assertEqual(wire.data, first)
+            self.assertEqual(exchange.exchange(69, deadline=monotonic() + 5).value, 20)
+            self.assertEqual(wire.data, b'')
+        finally:
+            exchange.close()
+        self.assertTrue(wire.closed)
+
     def test_actual_library_checksum_bad_logout_quarantines(self):
         bad=original.frame('OK');bad=bad[:-1]+bytes([bad[-1]^1])
         wire=MemorySocket(original.frame('OK')+bad)
