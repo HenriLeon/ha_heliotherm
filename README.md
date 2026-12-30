@@ -34,7 +34,9 @@ Both can listen on port 502. Choose the protocol from the gateway configuration.
 
 The menu card is read-only. Purple entries identify specialist settings. A parameter appearing in the catalogue does not grant permission to change it.
 
-## Brötje manuals
+## Manufacturer documentation
+
+[Brötje manuals](docs/MANUFACTURER_DOCUMENTATION.md#brötje) · [Heliotherm RCG support](docs/MANUFACTURER_DOCUMENTATION.md#heliotherm) · [Waveshare serial servers](docs/MANUFACTURER_DOCUMENTATION.md#waveshare)
 
 The parameter guides use the German [BSW NEO 8–20 installation manual](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf) (7709620-05, 26 July 2022). Open the [controller menus on page 40](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=40) or [weekly programmes on page 42](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=42) directly on Brötje’s POLO site. Check the edition against your controller. MP and SP addresses come from the project catalogue.
 

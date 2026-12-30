@@ -1,5 +1,7 @@
 # Installation and upgrade (development only)
 
+[Manufacturer documentation](MANUFACTURER_DOCUMENTATION.md)
+
 Choose the guide for the installed gateway. Both types can use port 502.
 
 | Gateway | Setup |

@@ -1,5 +1,7 @@
 # RCG installation over Modbus TCP
 
+[Heliotherm support and register documentation](MANUFACTURER_DOCUMENTATION.md#heliotherm)
+
 The original RCG path has [simulated regression coverage](MODBUS_REGRESSION.md).
 Physical RCG installation, upgrade and recovery still require verification.
 

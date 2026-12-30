@@ -1,5 +1,7 @@
 # Native Heliotherm TCP
 
+[Waveshare model and configuration resources](MANUFACTURER_DOCUMENTATION.md#waveshare)
+
 Reference hardware: Brötje BSW NEO 12, DI 3.1.5, Waveshare RS232/485/422 TO POE ETH in transparent TCP server mode. Use controller-specific serial settings and the correct RS232 wiring per equipment documentation; do not assume RS485 or Modbus conversion. Avoid opening energised enclosures. Keep the gateway isolated from untrusted networks.
 
 ## Waveshare reference configuration
