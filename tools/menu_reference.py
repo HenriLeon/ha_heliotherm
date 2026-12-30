@@ -34,9 +34,9 @@ def render_guides(rows, source, md):
             t(f'**{len(items)} Parameter** · {cited} mit Menübezug · {len(items)-cited} vorläufig zugeordnet.',
               f'**{len(items)} parameters** · {cited} linked to menu topics · {len(items)-cited} provisional placements.'), '',
             t('Suche nach einem Namen oder Code, etwa **Betriebsart (SP13)**. Die Menüpfade beginnen im Hauptmenü. '
-              'Die Seiten beziehen sich auf das Brötje Installationshandbuch 7709620-05. Die Adressen stammen aus dem Projektkatalog.',
+              'Die Seiten beziehen sich auf das [Brötje Installationshandbuch 7709620-05](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=40) ([Zeitprogramme, S. 42](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=42)). Die Adressen stammen aus dem Projektkatalog.',
               'Search by name or code, such as **Operating mode (SP13)**. Paths start at the main menu. '
-              'Pages refer to Brötje installation manual 7709620-05. Addresses come from the project catalogue.'), '',
+              'Pages refer to [Brötje installation manual 7709620-05](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=40) ([Schedules, p. 42](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=42)). Addresses come from the project catalogue.'), '',
             t('**Fachmann** kennzeichnet die violette, schreibgeschützte Ansicht. Die Zuordnung ist eine Orientierung. '
               'Der Regler kann je nach Ausstattung Menüs ausblenden. Die Spalte „Regler“ enthält die technische Originalbezeichnung.',
               '**Specialist** identifies the purple read-only view. Classification is a guide. '

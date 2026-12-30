@@ -4,7 +4,7 @@
 
 **575 parameters** · 378 linked to menu topics · 197 provisional placements.
 
-Search by name or code, such as **Operating mode (SP13)**. Paths start at the main menu. Pages refer to Brötje installation manual 7709620-05. Addresses come from the project catalogue.
+Search by name or code, such as **Operating mode (SP13)**. Paths start at the main menu. Pages refer to [Brötje installation manual 7709620-05](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=40) ([Schedules, p. 42](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=42)). Addresses come from the project catalogue.
 
 **Specialist** identifies the purple read-only view. Classification is a guide. The controller may hide menus depending on equipment. The controller column preserves the original technical label.
 

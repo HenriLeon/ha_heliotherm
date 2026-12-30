@@ -4,7 +4,7 @@
 
 **575 Parameter** · 378 mit Menübezug · 197 vorläufig zugeordnet.
 
-Suche nach einem Namen oder Code, etwa **Betriebsart (SP13)**. Die Menüpfade beginnen im Hauptmenü. Die Seiten beziehen sich auf das Brötje Installationshandbuch 7709620-05. Die Adressen stammen aus dem Projektkatalog.
+Suche nach einem Namen oder Code, etwa **Betriebsart (SP13)**. Die Menüpfade beginnen im Hauptmenü. Die Seiten beziehen sich auf das [Brötje Installationshandbuch 7709620-05](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=40) ([Zeitprogramme, S. 42](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=42)). Die Adressen stammen aus dem Projektkatalog.
 
 **Fachmann** kennzeichnet die violette, schreibgeschützte Ansicht. Die Zuordnung ist eine Orientierung. Der Regler kann je nach Ausstattung Menüs ausblenden. Die Spalte „Regler“ enthält die technische Originalbezeichnung.
 

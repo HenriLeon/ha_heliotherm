@@ -34,6 +34,10 @@ Both can listen on port 502. Choose the protocol from the gateway configuration.
 
 The menu card is read-only. Purple entries identify specialist settings. A parameter appearing in the catalogue does not grant permission to change it.
 
+## Brötje manuals
+
+The parameter guides use the German [BSW NEO 8–20 installation manual](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf) (7709620-05, 26 July 2022). Open the [controller menus on page 40](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=40) or [weekly programmes on page 42](https://polo.broetje.de/pdf/7709620%3D1%3Dpdf_%28bdr_a4_manual%29%3Dde-de_ih_bsw_neo.pdf#page=42) directly on Brötje’s POLO site. Check the edition against your controller. MP and SP addresses come from the project catalogue.
+
 ## What has been tested?
 
 The native upgrade on a **Brötje BSW NEO 12** with DI 3.1.5 and Core 2026.12.2 restored all **575 readings**. The RCG path has simulated regression coverage. See [compatibility](docs/COMPATIBILITY.md) and [validation results](docs/ALPHA_VALIDATION.md) for the limits of these results.
